@@ -137,7 +137,7 @@ table.t tr:last-child td{border-bottom:0}
 <header>
   <div class="top">
     <div class="brand">My Hub</div>
-    <span class="vbadge" id="vbadge">HUB v1.02</span>
+    <span class="vbadge" id="vbadge">HUB v1.03</span>
     <div class="spacer"></div>
     <div class="pill" id="epPill" title="Your Embroidery Portal Excel"><span class="dot"></span><span>Embroidery Portal</span></div>
     <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
@@ -147,6 +147,7 @@ table.t tr:last-child td{border-bottom:0}
     <button class="tab on" data-tab="dash">Dashboard</button>
     <button class="tab" data-tab="today">Today</button>
     <button class="tab" data-tab="numbers">My numbers</button>
+    <button class="tab" data-tab="turn">Turnaround</button>
     <button class="tab" data-tab="time">My time</button>
     <button class="tab" data-tab="projects">Projects</button>
     <button class="tab" data-tab="map">Folder map</button>
@@ -171,7 +172,7 @@ table.t tr:last-child td{border-bottom:0}
 
 <script>
 'use strict';
-const VERSION = 'HUB v1.02';
+const VERSION = 'HUB v1.03';
 const LS_KEY = 'myHub_data_v1', LS_UI = 'myHub_ui_v1';
 const PATHS = {
   ep: 'Embroidery Portal/Embroidery Portal.xlsx',
@@ -193,7 +194,7 @@ const SITE_LINKS = [
 ];
 const FIXED_CATS = ['Logo requests (portal)', 'Email & messages', 'Meetings not on calendar', 'Admin & other'];
 const PROJ_STATUSES = ['Active', 'Waiting', 'On hold', 'Done'];
-const DEFAULT_SETTINGS = {dayStart:'08:30', dayEnd:'17:00', routineHours:'1.5', minPerLogo:'20', minPerTask:'30', defaultProjectHours:'4', countFrom:'2026-11-10', localPath:''};
+const DEFAULT_SETTINGS = {dayStart:'08:30', dayEnd:'17:00', routineHours:'1.5', minPerLogo:'20', minPerTask:'30', defaultProjectHours:'4', countFrom:'2026-11-10', localPath:'', goalLow:'48', goalHigh:'72'};
 
 let rootDir = null, claudeDir = null;   // CLAUDE AI folder + CLAUDE folder
 let HUB = {timeLog:[], projects:{}, links:[], settings:{...DEFAULT_SETTINGS}, extraSheets:{}};
@@ -272,12 +273,12 @@ async function tryAuto(){
 async function afterConnect(){
   $('#connectCard').classList.add('hide');
   await loadHub();
-  await Promise.all([loadEP(), loadIndex(), loadCal(), loadMap()]);
+  await Promise.all([loadEP(), loadIndex(), loadCal(), loadMap(), loadLive()]);
   render();
   setInterval(refreshAll, 120000);
   addEventListener('focus', refreshAll);
 }
-async function refreshAll(){ if(!claudeDir) return; await Promise.all([loadEP(), loadCal(), loadIndex(), loadMap()]); render(); }
+async function refreshAll(){ if(!claudeDir) return; await Promise.all([loadEP(), loadCal(), loadIndex(), loadMap(), loadLive()]); render(); }
 
 /* ---------- My Hub.xlsx ---------- */
 function sheetRows(wb, name){
@@ -473,7 +474,7 @@ function render(){
   renderBanners();
   const v = $('#view');
   if(!claudeDir){ v.innerHTML = ''; return; }
-  v.innerHTML = ({dash:vDash, today:vToday, numbers:vNumbers, time:vTime, projects:vProjects, map:vMap, links:vLinks}[UI.tab]||vDash)();
+  v.innerHTML = ({dash:vDash, today:vToday, numbers:vNumbers, turn:vTurn, time:vTime, projects:vProjects, map:vMap, links:vLinks}[UI.tab]||vDash)();
   if(UI.tab==='numbers') drawWeekChart();
   if(UI.tab==='time') drawTimeChart();
 }
@@ -722,6 +723,112 @@ function vLinks(){
     <div id="linkForm"></div></div></div>`;
 }
 
+
+/* ---------- Turnaround (live NetSuite portal, from live-portal.json; HUB v1.03) ---------- */
+// Business hours = weekday hours (weekends don't count), same as the 11/10 baseline with Will.
+const T_PAUSE = ['Sent for Approval', 'Waiting on Reply', 'On Hold'];               // rep's turn: not on the 48-72 clock
+const T_AFTER = ['Need to Upload', 'Upload / Send', 'Send Invoice', 'Completed', 'Archive'];   // after approval: not on the clock
+const tActive = st => !T_PAUSE.includes(st) && !T_AFTER.includes(st) && !/revision/i.test(st);
+const tHolder = st => st === 'Digitizing' ? 'Digitizer' : st === 'Pending Sew Out' ? 'Barrett' : 'Me';
+function bizH(a, b){ if(!a || !b || b <= a) return 0; let ms = 0; const t = new Date(a);
+  while(t < b){ const end = new Date(t); end.setHours(24,0,0,0); const stop = end < b ? end : b; const w = t.getDay(); if(w && w !== 6) ms += stop - t; t.setTime(stop); }
+  return ms/3600000; }
+let LIVE = null;
+async function loadLive(){ const t = await readText(claudeDir, (await hubDir())+'/live-portal.json'); if(t){ try{ LIVE = JSON.parse(t); }catch(e){} } }
+function tSpans(r){   // time in each status, from the portal's status changes
+  const out = []; let st = 'New Request', from = parseLocal(r.created);
+  if(!from) return out;
+  for(const [at, , to] of (r.ev||[])){ const d = parseLocal(at); if(!d || d < from) continue; if(to === st) continue;
+    out.push({st, from, to:d, next:to, done:true}); st = to; from = d; }
+  out.push({st, from, to:new Date(), next:'', done:false});
+  return out;
+}
+function tCycles(r){   // cycle 1 = the original request; a new cycle starts when it comes back after Sent for Approval (revision)
+  const cycles = []; let cur = null, sentOnce = false;
+  for(const s of tSpans(r)){
+    if(tActive(s.st)){
+      if(!cur) cur = {n:cycles.length+1, start:s.from, hours:0, by:{Me:0, Digitizer:0, Barrett:0}, end:null, revision:sentOnce};
+      const h = bizH(s.from, s.to); cur.hours += h; cur.by[tHolder(s.st)] += h;
+      if(s.done && s.next === 'Sent for Approval'){ cur.end = s.to; cycles.push(cur); cur = null; sentOnce = true; }
+    } else if(s.st === 'Sent for Approval') sentOnce = true;
+  }
+  if(cur) cycles.push(cur);
+  return cycles;
+}
+const tAvg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const tMed = a => { if(!a.length) return null; const b=[...a].sort((x,y)=>x-y), m=Math.floor(b.length/2); return b.length%2 ? b[m] : (b[m-1]+b[m])/2; };
+const tPct = (a, lim) => a.length ? Math.round(a.filter(x=>x<=lim).length/a.length*100)+'%' : '\u2013';
+const tH = h => h==null ? '\u2013' : (h<10 ? (Math.round(h*10)/10) : Math.round(h)) + ' h';
+function tLevel(h){ const lo = num(setting('goalLow'),48), hi = num(setting('goalHigh'),72); return h<=lo ? 'green' : h<=hi ? 'med' : 'high'; }
+function tStats(){
+  const from = parseLocal(LIVE.trackFrom) || new Date(), recs = Object.entries(LIVE.items||{}).map(([id,r])=>({id, ...r}));
+  const goal = [], goalBy = {Me:[], Digitizer:[], Barrett:[]}, revision = [], first = [], steps = {}, barrett = [], digit = [], approval = [], reply = [], complete = [];
+  for(const r of recs){
+    const created = parseLocal(r.created), spans = tSpans(r), cyc = tCycles(r);
+    if(created && created >= from){
+      const c1 = cyc.find(c=>!c.revision); if(c1 && c1.end){ goal.push(c1.hours); for(const k in goalBy) goalBy[k].push(c1.by[k]); }
+      const fm = parseLocal(r.firstMe); if(fm) first.push(bizH(created, fm));
+      const done = spans.find(s=>s.done && s.next==='Completed'); if(done) complete.push(bizH(created, done.to));
+    }
+    cyc.filter(c=>c.revision && c.end && c.start >= from).forEach(c=>revision.push(c.hours));
+    for(const s of spans){ if(!s.done || s.from < from) continue; const h = bizH(s.from, s.to);
+      (steps[s.st] = steps[s.st] || []).push(h);
+      if(s.st==='Pending Sew Out' && s.next==='Review Sew Out') barrett.push(h);
+      if(s.st==='Digitizing') digit.push(h);
+      if(s.st==='Sent for Approval') approval.push(h);
+      if(s.st==='Waiting on Reply') reply.push(h); }
+  }
+  return {from, goal, goalBy, revision, first, steps, barrett, digit, approval, reply, complete, recs};
+}
+function vTurn(){
+  if(!LIVE) return `<h1>Turnaround</h1><div class="card"><p>No live-portal data yet. Claude reads the live portal (read only) on weekdays at 8 AM, 3 PM and an end-of-day sweep at 4:55 PM, and saves it to <b>My Hub\\live-portal.json</b>.</p></div>`;
+  const S = tStats(), lo = num(setting('goalLow'),48), hi = num(setting('goalHigh'),72), now = new Date();
+  const upd = parseLocal(LIVE.updated);
+  const open = (LIVE.open||[]).map(id=>({id, ...(LIVE.items[id]||{})})).filter(r=>r.created).map(r=>{
+    const sp = tSpans(r), last = sp[sp.length-1], cyc = tCycles(r), c = cyc[cyc.length-1];
+    const onClock = tActive(last.st);
+    return {r, st:last.st, inStep:bizH(last.from, now), age:bizH(parseLocal(r.created), now), clock: onClock && c ? c.hours : null, revision: !!(c && c.revision), who: onClock ? tHolder(last.st) : (last.st==='Waiting on Reply' || last.st==='Sent for Approval') ? 'Rep' : ''};
+  });
+  const mine = open.filter(o=>o.clock!=null).sort((a,b)=>b.clock-a.clock), paused = open.filter(o=>o.clock==null).sort((a,b)=>b.inStep-a.inStep);
+  const met = S.goal.filter(h=>h<=hi).length;
+  const row = o => `<tr><td><b>${esc(o.r.logo||'')}</b><div class="tiny muted">#${esc(o.r.id)} \u00b7 ${esc(o.r.acct||'')} \u00b7 ${esc(o.r.rep||'')}</div></td><td>${esc(o.st)}${o.revision?' <span class="tag gray">Revision</span>':''}</td><td>${esc(o.who)}</td><td class="n">${tH(o.inStep)}</td>`;
+  const stepRows = Object.entries(S.steps).sort((a,b)=>tAvg(b[1])-tAvg(a[1]));
+  const card = (lbl, val, sub) => `<div class="card tight"><div class="stat">${val}</div><div class="stat-lbl">${lbl}</div>${sub?`<div class="tiny muted">${sub}</div>`:''}</div>`;
+  return `<h1>Turnaround</h1><p class="sub">From the live NetSuite portal. Business hours (weekends don't count). Goal: ${lo}\u2013${hi} hrs from submission until it's sent for approval, not counting time waiting on the rep or revisions.<br>
+    <span class="tiny">Tracking since ${esc(fmtDay(ymd(S.from)))} ${esc(hm(S.from))}. Last read ${upd ? esc(fmtDay(ymd(upd))+' '+hm(upd)) : '\u2013'}. Averages fill in as requests move.</span></p>
+  <div class="grid g3" style="margin-bottom:16px">
+    ${card('Average time to send for approval (goal clock)', tH(tAvg(S.goal)), S.goal.length ? `${S.goal.length} requests \u00b7 median ${tH(tMed(S.goal))}` : 'No finished requests yet')}
+    ${card('Within ' + hi + ' hrs', S.goal.length ? Math.round(met/S.goal.length*100)+'%' : '\u2013', S.goal.length ? `${tPct(S.goal, lo)} within ${lo} hrs` : '')}
+    ${card('Average time until I get to a request', tH(tAvg(S.first)), S.first.length ? `${S.first.length} requests \u00b7 median ${tH(tMed(S.first))}` : 'No new requests yet')}
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>On the clock now <span class="muted small" style="font-weight:400">(${mine.length})</span></h2>
+    ${mine.length ? `<table class="t"><tr><th>Request</th><th>Status</th><th>With</th><th class="n">In this step</th><th class="n">Goal clock</th><th class="n">Since submitted</th></tr>
+      ${mine.map(o=>row(o)+`<td class="n"><span class="tag ${tLevel(o.clock)}">${tH(o.clock)}</span></td><td class="n muted">${tH(o.age)}</td></tr>`).join('')}</table>` : '<p class="empty">Nothing on the clock.</p>'}
+    <p class="tiny muted" style="margin:8px 0 0">Goal clock = business hours this request has been with you, the digitizer or Barrett. Green up to ${lo} h, yellow up to ${hi} h, red after.</p></div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Where the time goes (goal clock)</h2>
+      <table class="t"><tr><th></th><th class="n">Average</th></tr>
+        <tr><td>Me</td><td class="n">${tH(tAvg(S.goalBy.Me))}</td></tr>
+        <tr><td>Digitizer</td><td class="n">${tH(tAvg(S.goalBy.Digitizer))}</td></tr>
+        <tr><td>Barrett</td><td class="n">${tH(tAvg(S.goalBy.Barrett))}</td></tr></table>
+      <h3>Time at each step</h3>
+      ${stepRows.length ? `<table class="t"><tr><th>Step</th><th class="n">Average</th><th class="n">Times</th></tr>${stepRows.map(([st,a])=>`<tr><td>${esc(st)}</td><td class="n">${tH(tAvg(a))}</td><td class="n muted">${a.length}</td></tr>`).join('')}</table>` : '<p class="empty">No finished steps yet.</p>'}
+    </div>
+    <div class="card"><h2>Barrett + digitizer</h2>
+      <table class="t"><tr><th></th><th class="n">Average</th><th class="n">Median</th><th class="n">Within 24 h</th><th class="n">Within 48 h</th><th class="n">Times</th></tr>
+        <tr><td>Barrett: sew-out back</td><td class="n">${tH(tAvg(S.barrett))}</td><td class="n">${tH(tMed(S.barrett))}</td><td class="n">${tPct(S.barrett,24)}</td><td class="n">${tPct(S.barrett,48)}</td><td class="n muted">${S.barrett.length}</td></tr>
+        <tr><td>Digitizer: digitizing</td><td class="n">${tH(tAvg(S.digit))}</td><td class="n">${tH(tMed(S.digit))}</td><td class="n">${tPct(S.digit,24)}</td><td class="n">${tPct(S.digit,48)}</td><td class="n muted">${S.digit.length}</td></tr></table>
+      <h3>Not on the goal clock</h3>
+      <table class="t"><tr><th></th><th class="n">Average</th><th class="n">Times</th></tr>
+        <tr><td>Rep approving (Sent for Approval)</td><td class="n">${tH(tAvg(S.approval))}</td><td class="n muted">${S.approval.length}</td></tr>
+        <tr><td>Rep answering a question (Waiting on Reply)</td><td class="n">${tH(tAvg(S.reply))}</td><td class="n muted">${S.reply.length}</td></tr>
+        <tr><td>Revisions (back to sent for approval)</td><td class="n">${tH(tAvg(S.revision))}</td><td class="n muted">${S.revision.length}</td></tr>
+        <tr><td>Whole request (submitted to Completed)</td><td class="n">${tH(tAvg(S.complete))}</td><td class="n muted">${S.complete.length}</td></tr></table>
+    </div></div>
+  <div class="card"><h2>Waiting on the rep <span class="muted small" style="font-weight:400">(${paused.length}, not on the clock)</span></h2>
+    ${paused.length ? `<table class="t"><tr><th>Request</th><th>Status</th><th>With</th><th class="n">In this step</th><th class="n">Since submitted</th></tr>${paused.map(o=>row(o)+`<td class="n muted">${tH(o.age)}</td></tr>`).join('')}</table>` : '<p class="empty">Nothing waiting on reps.</p>'}</div>`;
+}
+
 /* ---------- tiny markdown ---------- */
 function inline(s, paths){
   s = esc(s);
@@ -771,7 +878,7 @@ async function copyPath(p){
 
 /* ---------- settings ---------- */
 function openSettings(){
-  const labels = {dayStart:'Workday starts', dayEnd:'Workday ends', routineHours:'Hours a day for email + routine work', minPerLogo:'Minutes per open logo (workload)', minPerTask:'Minutes per open Planner task (workload)', defaultProjectHours:'Hours to guess for a project with no estimate', countFrom:'Count averages from', localPath:'CLAUDE AI folder on this laptop (for copying paths)'};
+  const labels = {dayStart:'Workday starts', dayEnd:'Workday ends', routineHours:'Hours a day for email + routine work', minPerLogo:'Minutes per open logo (workload)', minPerTask:'Minutes per open Planner task (workload)', defaultProjectHours:'Hours to guess for a project with no estimate', countFrom:'Count averages from', localPath:'CLAUDE AI folder on this laptop (for copying paths)', goalLow:'Turnaround goal: low end (business hrs)', goalHigh:'Turnaround goal: high end (business hrs)'};
   const type = {dayStart:'time', dayEnd:'time', countFrom:'date', localPath:'text'};
   $('#drTitle').textContent = 'Settings'; $('#drExtra').innerHTML = '';
   $('#drBody').innerHTML = `<div class="grid">${Object.keys(DEFAULT_SETTINGS).map(k=>`<label class="small"><b>${labels[k]}</b><input class="fld" type="${type[k]||'number'}" step="any" data-set="${k}" value="${esc(setting(k))}"></label>`).join('')}
