@@ -135,7 +135,7 @@ table.t tr:last-child td{border-bottom:0}
 <header>
   <div class="top">
     <div class="brand">My Hub</div>
-    <span class="vbadge" id="vbadge">HUB v1.00</span>
+    <span class="vbadge" id="vbadge">HUB v1.01</span>
     <div class="spacer"></div>
     <div class="pill" id="epPill" title="Your Embroidery Portal Excel"><span class="dot"></span><span>Embroidery Portal</span></div>
     <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
@@ -154,7 +154,7 @@ table.t tr:last-child td{border-bottom:0}
 <div class="wrap">
   <div id="connectCard" class="card" style="margin-top:24px">
     <h2>Connect your CLAUDE AI folder</h2>
-    <p class="muted small" style="margin:0 0 12px">My Hub reads your Embroidery Portal, project logs, and folder map straight from OneDrive on this laptop. It saves your time tracking to <b>CLAUDE\My Hub\My Hub.xlsx</b>. Nothing is stored on GitHub.<br>Pick the <b>CLAUDE AI</b> folder (the one that holds the CLAUDE folder and the folder map). After the first time, you just click Reconnect once per visit.</p>
+    <p class="muted small" style="margin:0 0 12px">My Hub reads your Embroidery Portal, project logs, and folder map straight from OneDrive on this laptop. It saves your time tracking to <b>My Hub.xlsx</b> in your My Hub folder. Nothing is stored on GitHub.<br>Pick the <b>CLAUDE AI</b> folder (the one that holds the CLAUDE folder and the folder map). After the first time, you just click Reconnect once per visit.</p>
     <button class="btn primary" id="connectBtn">Connect folder</button>
     <span class="muted small" id="connectMsg"></span>
   </div>
@@ -168,7 +168,7 @@ table.t tr:last-child td{border-bottom:0}
 
 <script>
 'use strict';
-const VERSION = 'HUB v1.00';
+const VERSION = 'HUB v1.01';
 const LS_KEY = 'myHub_data_v1', LS_UI = 'myHub_ui_v1';
 const PATHS = {
   ep: 'Embroidery Portal/Embroidery Portal.xlsx',
@@ -230,6 +230,11 @@ async function walk(dir, path, opts={}){
   try{ return await d.getFileHandle(parts[parts.length-1], {create:!!opts.create}); }catch(e){ return null; }
 }
 async function readText(dir, path){ const h=await walk(dir,path); if(!h) return null; try{ return await (await h.getFile()).text(); }catch(e){ return null; } }
+// Data folders may sit in CLAUDE\ or CLAUDE\Projects\ (folder cleanup 12/4): use whichever exists
+async function dirAt(dir, path){ let d = dir; for(const p of path.split('/')){ d = await child(d, p); if(!d) return null; } return d; }
+async function locate(rel){ for(const base of ['', 'Projects/']){ if(await walk(claudeDir, base+rel)) return base+rel; } return null; }
+let HUB_DIR = null;
+async function hubDir(){ if(!HUB_DIR) HUB_DIR = (await dirAt(claudeDir, 'Projects/My Hub')) ? 'Projects/My Hub' : 'My Hub'; return HUB_DIR; }
 async function readBuf(dir, path){ const h=await walk(dir,path); if(!h) return null; try{ return await (await h.getFile()).arrayBuffer(); }catch(e){ return null; } }
 
 async function useFolder(picked){
@@ -276,7 +281,7 @@ function sheetRows(wb, name){
   return XLSX.utils.sheet_to_json(ws, {defval:'', raw:false});
 }
 async function loadHub(){
-  const buf = await readBuf(claudeDir, PATHS.hub);
+  HUB_DIR = null; const buf = await readBuf(claudeDir, (await hubDir())+'/My Hub.xlsx');
   if(!buf){
     const cached = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if(cached) HUB = Object.assign(HUB, cached);
@@ -317,7 +322,7 @@ async function saveHub(){
   clearTimeout(saveRetry);
   try{
     const out = XLSX.write(buildHubWorkbook(), {bookType:'xlsx', type:'array'});
-    const fh = await walk(claudeDir, PATHS.hub, {create:true});
+    const fh = await walk(claudeDir, (await hubDir())+'/My Hub.xlsx', {create:true});
     const w = await fh.createWritable(); await w.write(out); await w.close();
     lastSaved = new Date(); saveErr = '';
   }catch(e){
@@ -335,7 +340,7 @@ function setSavePill(){
 
 /* ---------- Embroidery Portal (read only) ---------- */
 async function loadEP(){
-  const buf = await readBuf(claudeDir, PATHS.ep);
+  const ep = await locate(PATHS.ep); const buf = ep ? await readBuf(claudeDir, ep) : null;
   const pill = $('#epPill');
   if(!buf){ pill.innerHTML = '<span class="dot bad"></span><span>Embroidery Portal Excel not found</span>'; return; }
   try{
@@ -388,7 +393,7 @@ async function loadIndex(){
   for(const p of IDX) if(!HUB.projects[p.folder]){ HUB.projects[p.folder] = {status:'', hours:'', notes:''}; changed = true; }
   if(changed) scheduleSave();
 }
-async function loadCal(){ const t = await readText(claudeDir, PATHS.cal); if(t){ try{ CAL = JSON.parse(t); }catch(e){} } }
+async function loadCal(){ const t = await readText(claudeDir, (await hubDir())+'/calendar.json'); if(t){ try{ CAL = JSON.parse(t); }catch(e){} } }
 async function loadMap(){ MAP = rootDir ? await readText(rootDir, PATHS.map) : null; }
 function plainStatus(s){ return String(s).replace(/\*\*/g,'').replace(/`/g,'').replace(/\s+/g,' ').trim(); }
 
