@@ -125,6 +125,8 @@ table.t tr:last-child td{border-bottom:0}
 .drawer .db{padding:16px 20px;overflow:auto}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191919;color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:60}
 .empty{color:var(--ink2);font-size:14px;padding:6px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 18px}
+.quick a{font-size:17px;font-weight:600}
 .hide{display:none!important}
 .blocks td{padding:6px 4px}
 .blocks td select{max-width:170px}
@@ -135,14 +137,15 @@ table.t tr:last-child td{border-bottom:0}
 <header>
   <div class="top">
     <div class="brand">My Hub</div>
-    <span class="vbadge" id="vbadge">HUB v1.01</span>
+    <span class="vbadge" id="vbadge">HUB v1.02</span>
     <div class="spacer"></div>
     <div class="pill" id="epPill" title="Your Embroidery Portal Excel"><span class="dot"></span><span>Embroidery Portal</span></div>
     <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
     <button class="btn" id="setBtn" title="Settings">Settings</button>
   </div>
   <nav class="tabs" id="tabs">
-    <button class="tab on" data-tab="today">Today</button>
+    <button class="tab on" data-tab="dash">Dashboard</button>
+    <button class="tab" data-tab="today">Today</button>
     <button class="tab" data-tab="numbers">My numbers</button>
     <button class="tab" data-tab="time">My time</button>
     <button class="tab" data-tab="projects">Projects</button>
@@ -168,7 +171,7 @@ table.t tr:last-child td{border-bottom:0}
 
 <script>
 'use strict';
-const VERSION = 'HUB v1.01';
+const VERSION = 'HUB v1.02';
 const LS_KEY = 'myHub_data_v1', LS_UI = 'myHub_ui_v1';
 const PATHS = {
   ep: 'Embroidery Portal/Embroidery Portal.xlsx',
@@ -195,7 +198,8 @@ const DEFAULT_SETTINGS = {dayStart:'08:30', dayEnd:'17:00', routineHours:'1.5', 
 let rootDir = null, claudeDir = null;   // CLAUDE AI folder + CLAUDE folder
 let HUB = {timeLog:[], projects:{}, links:[], settings:{...DEFAULT_SETTINGS}, extraSheets:{}};
 let EP = null, IDX = [], CAL = null, MAP = null;
-let UI = Object.assign({tab:'today', numMetric:'logos', timeRange:'week', fixDay:ymd(new Date())}, JSON.parse(localStorage.getItem(LS_UI) || '{}'));
+let UI = Object.assign({tab:'dash', numMetric:'logos', timeRange:'week', fixDay:ymd(new Date())}, JSON.parse(localStorage.getItem(LS_UI) || '{}'));
+if(!UI.v102){ if(UI.tab==='today') UI.tab = 'dash'; UI.v102 = true; }   // the old Today page is now Dashboard
 let saveTimer = null, saveRetry = null, lastSaved = null, saveErr = '';
 
 /* ---------- small helpers ---------- */
@@ -469,7 +473,7 @@ function render(){
   renderBanners();
   const v = $('#view');
   if(!claudeDir){ v.innerHTML = ''; return; }
-  v.innerHTML = ({today:vToday, numbers:vNumbers, time:vTime, projects:vProjects, map:vMap, links:vLinks}[UI.tab]||vToday)();
+  v.innerHTML = ({dash:vDash, today:vToday, numbers:vNumbers, time:vTime, projects:vProjects, map:vMap, links:vLinks}[UI.tab]||vDash)();
   if(UI.tab==='numbers') drawWeekChart();
   if(UI.tab==='time') drawTimeChart();
 }
@@ -517,11 +521,14 @@ function calCard(day){
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Calendar</h2><span class="tiny muted">${esc(upd)}</span></div>
     ${ev.length ? `<ul class="list" style="margin-top:8px">${ev.map(e=>`<li><span class="time">${e.allDay||e.kind==='off' ? 'All day' : esc(hm(e.s)+' – '+hm(e.e))}</span><span style="flex:1">${esc(e.subject)}</span>${e.kind==='meeting'?'<span class="tag blue">Meeting</span>':e.kind==='block'?'<span class="tag gray">Blocked</span>':e.kind==='off'?'<span class="tag med">Out</span>':''}</li>`).join('')}</ul>` : `<p class="empty">Nothing on your calendar today.</p>`}</div>`;
 }
+function todayTasks(){
+  const today = ymd(new Date()), pri = {High:0, Medium:1};
+  return epOpenTasks().filter(t=>!t['To-do date'] || t['To-do date']<=today)
+    .sort((a,b)=>(pri[a['Priority']]??2)-(pri[b['Priority']]??2) || String(a['Due date']||'9').localeCompare(String(b['Due date']||'9')));
+}
 function tasksCard(){
   const today = ymd(new Date());
-  const pri = {High:0, Medium:1};
-  const tasks = epOpenTasks().filter(t=>!t['To-do date'] || t['To-do date']<=today)
-    .sort((a,b)=>(pri[a['Priority']]??2)-(pri[b['Priority']]??2) || String(a['Due date']||'9').localeCompare(String(b['Due date']||'9')));
+  const tasks = todayTasks();
   const secs = todayList();
   const logoSecs = secs ? Object.entries(secs).filter(([k,v])=>v&&v.length) : [];
   const open = epOpenLogos(); const byStatus = {};
@@ -535,21 +542,39 @@ function tasksCard(){
     <h3>Open logos by status</h3>
     <div class="row">${Object.entries(byStatus).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<span class="tag gray">${esc(s)} <b>${n}</b></span>`).join('') || '<span class="empty">No open logos.</span>'}</div></div>`;
 }
-function vToday(){
+function vDash(){
   const now = new Date(), m = epMetrics(), today = ymd(now);
   const hello = now.getHours()<12 ? 'Good morning' : now.getHours()<17 ? 'Good afternoon' : 'Good evening';
   const tracked = blocksOn(today).reduce((s,b)=>s+minutesOf(b),0);
   return `<h1>${hello}, Noelle</h1><p class="sub">${esc(now.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'}))}</p>
+  ${quickLinks()}
   <div class="grid g3" style="margin-bottom:16px">
     <div class="card tight"><div class="stat">${m.logos[today]||0}</div><div class="stat-lbl">Logos completed today</div></div>
     <div class="card tight"><div class="stat">${m.tasks[today]||0}</div><div class="stat-lbl">Tasks done today</div></div>
     <div class="card tight"><div class="stat">${dur(tracked)}</div><div class="stat-lbl">Time tracked today</div></div>
   </div>
   <div class="grid" style="margin-bottom:16px">${woCard()}</div>
-  <div class="grid g2"><div class="grid">${tasksCard()}</div><div class="grid">${calCard(today)}${workloadCard()}${quickLinks()}</div></div>`;
+  <div class="grid g2"><div class="grid">${tasksCard()}</div><div class="grid">${calCard(today)}${workloadCard()}</div></div>`;
 }
+const QUICK = ['Embroidery Portal', 'Logo Library', 'Thread Color Matrix', 'Barrett portal demo'];
 function quickLinks(){
-  return `<div class="card"><h2>Quick links</h2><div class="row">${SITE_LINKS.map(l=>`<a class="btn" href="${l.url}">${esc(l.name)}</a>`).join('')}${HUB.links.slice(0,6).map(l=>`<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join('')}</div></div>`;
+  return `<div class="quick">${QUICK.map(n=>SITE_LINKS.find(l=>l.name===n)).filter(Boolean).map(l=>`<a href="${l.url}">${esc(l.name)}</a>`).join('')}</div>`;
+}
+// Today = just what's on my list today
+function vToday(){
+  const now = new Date(), today = ymd(now), tasks = todayTasks(), secs = todayList();
+  const logoSecs = secs ? Object.entries(secs).filter(([k,v])=>v&&v.length) : [];
+  const nLogos = logoSecs.reduce((s,[k,v])=>s+v.length,0);
+  return `<h1>Today</h1><p class="sub">${esc(now.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'}))} \u00b7 ${tasks.length} task${tasks.length===1?'':'s'} \u00b7 ${nLogos} logo${nLogos===1?'':'s'}</p>
+  <div class="grid g2">
+    <div class="card"><h2>My tasks</h2>
+      ${tasks.length ? `<ul class="list">${tasks.map(t=>{ const due=t['Due date'], late = due && due<today;
+        return `<li><span style="flex:1">${esc(t['Task'])}</span>${t['Priority']==='High'?'<span class="tag high">High</span>':t['Priority']==='Medium'?'<span class="tag med">Medium</span>':''}${due?`<span class="tag ${late?'high':'gray'}">${late?'Late \u00b7 ':''}Due ${esc(fmtDay(due))}</span>`:''}</li>`; }).join('')}</ul>` : `<p class="empty">Nothing on your task list today.</p>`}
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My logo list</h2><a class="small" href="/embroidery-portal/">Open Embroidery Portal \u2192</a></div>
+      ${logoSecs.length ? logoSecs.map(([k,v])=>`<h3>${esc(k)}</h3><ul class="list">${v.map(x=>`<li>${esc(x.text)}${x.id?` <span class="tiny muted">${esc(x.id)}</span>`:''}</li>`).join('')}</ul>`).join('') : `<p class="empty">${secs ? 'Nothing on today\u2019s logo list.' : 'Open your Embroidery Portal To Do to start today\u2019s list.'}</p>`}
+    </div>
+  </div>`;
 }
 
 /* numbers */
