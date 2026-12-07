@@ -534,7 +534,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
     <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.70</span>
+    <span class="vbadge">EP v2.71</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -553,7 +553,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.70';
+const VERSION = 'EP v2.71';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -1622,8 +1622,8 @@ function renderSubmit(tab){
   }
   const typeCard = (k, title, to, desc) => '<div class="sf-card' + pick(sf.type === k) + '" data-sf="type" data-v="' + k + '"><div class="sf-title">' + title + ' <span class="sf-to">&rarr; ' + to + '</span></div><div class="sf-desc">' + desc + '</div>' +
     (k === 'digitize' && sf.type === 'digitize' ? '<div class="sf-size" data-stop="1"><div class="sf-size-lbl">Size <span class="req">*</span> <i>&mdash; enter a height, a width, or size notes</i></div>' +
-      '<div class="sf-hw"><div><div class="sf-mini">Height</div><div class="sf-unit"><input class="sf-in" placeholder="0.00" inputmode="decimal" data-num="1" data-sfv="h" value="' + v('h') + '"><span>in</span></div></div><div class="sf-x">&times;</div>' +
-      '<div><div class="sf-mini">Width</div><div class="sf-unit"><input class="sf-in" placeholder="0.00" inputmode="decimal" data-num="1" data-sfv="w" value="' + v('w') + '"><span>in</span></div></div></div>' +
+      '<div class="sf-hw"><div><div class="sf-mini">Width</div><div class="sf-unit"><input class="sf-in" placeholder="0.00" inputmode="decimal" data-num="1" data-sfv="w" value="' + v('w') + '"><span>in</span></div></div><div class="sf-x">&times;</div>' +   // EP v2.71: Width on the left
+      '<div><div class="sf-mini">Height</div><div class="sf-unit"><input class="sf-in" placeholder="0.00" inputmode="decimal" data-num="1" data-sfv="h" value="' + v('h') + '"><span>in</span></div></div></div>' +
       '<div class="sf-mini" style="margin-top:8px">Size notes</div><input class="sf-in" data-sfv="sizeNotes" value="' + v('sizeNotes') + '" placeholder="please use best judgement for size (artist discretion)"></div>' : '') + '</div>';
   const club = sf.color === 'Club Colors';
   const notesOptional = sf.dept !== 'Wholesale' || (sf.count === '1 color' && sf.color === 'Color Coordinate');   // EP v2.08: Thread Color Notes only required for Wholesale
