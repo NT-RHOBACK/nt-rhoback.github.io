@@ -534,7 +534,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
     <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.72</span>
+    <span class="vbadge">EP v2.73</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -553,7 +553,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.72';
+const VERSION = 'EP v2.73';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -1592,7 +1592,7 @@ function sfMissing(){
   if (!sf.dept) m.push('Department');
   if (sf.dept === 'Wholesale' || sf.dept === 'Custom'){ if (!sf.rep.trim()) m.push('Submitting on behalf of'); if (!sf.account.trim()) m.push('Account'); }   // EP v2.03: Special Projects / Collegiate / Mainline: nothing else required
   if (!sf.logo.trim()) m.push('Logo / Design Name');
-  if (!sf.type) m.push('Request Type'); if (sf.type === 'digitize' && !sf.h && !sf.w && !sf.sizeNotes.trim()) m.push('Size (a height, a width, or size notes)');
+  if (!sf.type) m.push('Request Type'); if (sf.type === 'digitize' && !sf.h && !sf.w && !sf.sizeNotes.trim()) m.push('Size (a width, a height, or size notes)');   // EP v2.73: width first
   if (!club && !sf.count) m.push('Number of Thread Colors'); if (!sf.color) m.push('Color Type');
   if (!sf.thread.trim() && sf.dept === 'Wholesale' && !(sf.count === '1 color' && sf.color === 'Color Coordinate')) m.push('Thread Color Notes');   // EP v2.08: only required for Wholesale
   if (sfDue()){ if (!sf.date) m.push('Due Date'); }   // EP v2.09: non-Wholesale = Due Date (the In Hand Date)
