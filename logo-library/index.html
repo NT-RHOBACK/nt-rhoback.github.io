@@ -331,7 +331,7 @@ h1{font-size:22px;margin-bottom:12px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.58</span>
+    <span class="vbadge">LL v1.59</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -349,7 +349,7 @@ h1{font-size:22px;margin-bottom:12px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.58';
+const VERSION = 'LL v1.59';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -820,8 +820,20 @@ let q = '';
 const saveUi = () => { try { localStorage.setItem(LS_UI, JSON.stringify(Object.assign({}, state, {open:'', adding:false}))); } catch(e){} };
 function toast(msg, ms){ const t = document.getElementById('toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => t.classList.remove('on'), ms || 3600); }
 const isCol = l => /^coll/i.test(l.type), isMain = l => /^main/i.test(l.type), isNFL = l => /^nfl/i.test(l.type);
+// LL v1.59: when what you type matches the start of an EMB ID ("app 4 white", "app 4", "app"), only those logos show.
+// Only when no EMB ID matches does the search look everywhere else (SKUs, thread colors, notes, status...), as before.
+const qNorm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+let qMemo = {q:null, logos:null, n:-1, re:null, emb:false};
+function qEmb(){
+  if (qMemo.q !== q || qMemo.logos !== DB.logos || qMemo.n !== DB.logos.length){
+    const re = new RegExp('(^|[\\s\\-_/])' + qNorm(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    qMemo = {q, logos:DB.logos, n:DB.logos.length, re, emb:DB.logos.some(l => re.test(qNorm(l.emb)))};
+  }
+  return qMemo;
+}
 function matches(l){
   if (!q) return true;
+  const m = qEmb(); if (m.emb) return m.re.test(qNorm(l.emb));
   const hay = [l.tcStatus, prodsOf(l.id).map(([p]) => p.sku + ' ' + p.name).join(' '), l.id, l.emb, l.school, l.type, l.ver, l.threads, l.notes, l.status, l.flag, l.todo.join(' '), l.folder, notesFor(l.id).map(n => n.text).join(' ')].join(' ').toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
