@@ -331,7 +331,7 @@ h1{font-size:22px;margin-bottom:12px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.57</span>
+    <span class="vbadge">LL v1.58</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -349,7 +349,7 @@ h1{font-size:22px;margin-bottom:12px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.57';
+const VERSION = 'LL v1.58';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1308,6 +1308,13 @@ async function thumb(name){   // small JPEG for the Excel (keeps the file light)
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(bm, (W - w) / 2, (H - h) / 2, w, h);
     return {b64:c.toDataURL('image/jpeg', 0.88).split(',')[1]}; } catch(e){ return null; }
 }
+// LL v1.58: each download that day gets the next number: "Kit Info_Warehouse 2026-12-08 v1.xlsx", "... v2.xlsx" (the count starts over each day).
+// An older same-day file with no number (made before v1.58) counts as v1, so nothing is ever overwritten.
+async function whFileName(dir, day){
+  const re = new RegExp('^Kit Info_Warehouse ' + day + '(?: v(\\d+))?\\.xlsx$', 'i'); let max = 0;
+  for await (const [n] of dir.entries()){ const m = n.match(re); if (m) max = Math.max(max, m[1] ? +m[1] : 1); }
+  return 'Kit Info_Warehouse ' + day + ' v' + (max + 1) + '.xlsx';
+}
 async function warehouseExcel(btn){
   if (!dirHandle || !(await permOk(dirHandle, true))){ toast('Connect Excel first (top right).'); return; }
   const rows = prods().filter(p => !p.arch).map(p => ({p, l:p.id ? byId(p.id) : null})).sort(prodSort);   // LL v1.16: archived products left out
@@ -1344,7 +1351,7 @@ async function warehouseExcel(btn){
         cells.push({ref:'A' + r, pic:ids[n]}); }   // LL v1.57: placed IN the cell (see placeInCell), not floating over it
     });
     const buf = await placeInCell(await wb.xlsx.writeBuffer(), picList, cells);
-    const dir = await dirHandle.getDirectoryHandle('Warehouse', {create:true}), name = 'Kit Info_Warehouse ' + nowStamp().slice(0, 10) + '.xlsx';
+    const dir = await dirHandle.getDirectoryHandle('Warehouse', {create:true}), name = await whFileName(dir, nowStamp().slice(0, 10));
     const fh = await dir.getFileHandle(name, {create:true}), w = await fh.createWritable(); await w.write(new Blob([buf])); await w.close();
     toast('Saved <b>' + esc(name) + '</b> in Logo Library\\Warehouse (' + rows.length + ' SKUs).', 7000);
   } catch(e){ toast('Couldn&rsquo;t build it (' + esc(e.name === 'NoModificationAllowedError' ? 'close that file in Excel first' : e.message || e.name) + ').', 7000); }
