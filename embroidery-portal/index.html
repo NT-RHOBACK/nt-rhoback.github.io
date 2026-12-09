@@ -534,7 +534,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
     <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.73</span>
+    <span class="vbadge">EP v2.74</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -553,7 +553,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.73';
+const VERSION = 'EP v2.74';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -740,7 +740,7 @@ async function dstMeasure(l){ if (!dirHandle || dstBusy[l.id]) return; const tod
   dstBusy[l.id] = true; let changed = false;
   try { if (!(await permOk(dirHandle, false))) return;
     for (const f of todo){ f.dstTried = true; try { const s = dstSize(await (await getFile(l, f.name)).arrayBuffer()); if (s){ f.dstH = s.h; f.dstW = s.w; changed = true;
-      if (!l.size || l.size === 'DST provided'){ const old = l.size; l.size = s.h + ' x ' + s.w + ' in'; log(l, 'Edit', 'Size: ' + (old || '(blank)') + ' > ' + l.size + ' (from ' + f.name + ')', AUTO); } } } catch(e){} }
+      if (!l.size || l.size === 'DST provided'){ const old = l.size; l.size = sizeTxt(s.w, s.h); log(l, 'Edit', 'Size: ' + (old || '(blank)') + ' > ' + l.size + ' (from ' + f.name + ')', AUTO); } } } catch(e){} }
   } finally { delete dstBusy[l.id]; } if (changed){ touch(); render(); } }
 // EP v2.16 (updates doc Part 16): send the logo's DST files to the Sew-Out Approver window, once a second for 10 seconds (it ignores repeats)
 async function sendDsts(l, win){ if (!win) return; const dsts = (l.files || []).filter(f => /\.dst$/i.test(f.name)); if (!dsts.length || !dirHandle || !(await permOk(dirHandle, false))) return;
@@ -934,6 +934,7 @@ async function afterConnect(){
       DB = file; dirty = false; try { localStorage.setItem(LS_DATA, JSON.stringify(DB)); } catch(e){} lastSaved = file.savedAt ? new Date(file.savedAt) : null; setSave('saved');
     }
   } else { touch(); }
+  if (sizeMigrate()) touch();   // EP v2.74
   await checkSeed(); if (startTodo()) touch(); render();
 }
 async function boot(){
@@ -1134,7 +1135,8 @@ function requestLink(l){ const p = new URLSearchParams({customer:l.account, logo
 function approverLink(l){
   const p = new URLSearchParams({customer:l.account, logo:l.logo, id:String(l.id), ver:String(l.ver)});
   if (l.count) p.set('count', l.count); if (l.colorType) p.set('colortype', l.colorType); if (l.threadNotes) p.set('thread', l.threadNotes);
-  const m = (l.size || '').match(/([\d.]+)\s*x\s*([\d.]+)/i); if (m){ p.set('h', m[1]); p.set('w', m[2]); } else if (l.size && l.size !== 'DST provided') p.set('size', l.size);
+  const mw = (l.size || '').match(/([\d.]+)\s*W\s*x\s*([\d.]+)\s*H/i), m = (l.size || '').match(/([\d.]+)\s*x\s*([\d.]+)/i);   // EP v2.74: W x H (older: H x W)
+  if (mw){ p.set('w', mw[1]); p.set('h', mw[2]); } else if (m){ p.set('h', m[1]); p.set('w', m[2]); } else if (l.size && l.size !== 'DST provided') p.set('size', l.size);
   return APPROVER_URL + '#' + p.toString().replace(/\+/g, '%20');
 }
 function sewBox(l){
@@ -1586,7 +1588,17 @@ function sfDateNote(iso, bd){ if (!iso) return '';
 const poDue = iso => { const d = parseIso(iso); if (!d) return ''; d.setDate(d.getDate() - 42); return isoOf(d); };
 const sfPO = () => sf.dept === 'Special Projects' && !!sf.po;
 function bizDaysTo(iso){ const n = off(iso); return n === null ? null : n < 0 ? -1 : bizDays(n); }
-function sfSize(){ if (sf.type !== 'digitize') return 'DST provided'; return sf.h && sf.w ? sf.h + ' x ' + sf.w + ' in' : sf.h ? sf.h + ' in high' : sf.w ? sf.w + ' in wide' : ''; }
+// EP v2.74: sizes are width first with W / H letters and always two decimals, e.g. "3.00 W x 2.00 H in"
+const num2 = x => { const t = String(x == null ? '' : x).trim(); return t !== '' && !isNaN(+t) ? (+t).toFixed(2) : t; };
+function sizeTxt(w, h){ w = num2(w); h = num2(h); return w && h ? w + ' W x ' + h + ' H in' : h ? h + ' in high' : w ? w + ' in wide' : ''; }
+function sizeFix(t){   // an older saved size -> the new way; anything else is left alone
+  let m = String(t || '').match(/^\s*([\d.]+)\s*x\s*([\d.]+)\s*in\s*$/i); if (m) return sizeTxt(m[2], m[1]);   // old "H x W in"
+  m = String(t || '').match(/^\s*([\d.]+)\s*in\s*(wide|high)\s*$/i); if (m) return num2(m[1]) + ' in ' + m[2].toLowerCase();
+  m = String(t || '').match(/^\s*([\d.]+)\s*W\s*x\s*([\d.]+)\s*H\s*in\s*$/i); if (m) return sizeTxt(m[1], m[2]);
+  return t; }
+function sizeMigrate(){ let n = 0; DB.logos.concat(DB.hidden || []).forEach(l => { if (!l.size || l.size === 'DST provided') return; const v = sizeFix(l.size); if (v !== l.size){ const old = l.size; l.size = v; n++;
+  if (!hiddenIds().has(l.id)) log(l, 'Edit', 'Size: ' + old + ' > ' + v + ' (width first, two decimals)', AUTO); } }); return n; }
+function sfSize(){ if (sf.type !== 'digitize') return 'DST provided'; return sizeTxt(sf.w, sf.h); }
 function sfMissing(){
   const m = [], club = sf.color === 'Club Colors';
   if (!sf.dept) m.push('Department');
@@ -1738,7 +1750,8 @@ document.addEventListener('change', e => {
   if (el.dataset.sf === 'po'){ sf.po = el.value; sf.errs = []; renderSubmit(TABS.find(t => t.key === 'submit')); }   // EP v2.22
   if (el.dataset.sf === 'scratch'){ sf.scratch = el.checked; }
 });
-document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.sfv) sf[e.target.dataset.sfv] = e.target.value; });
+document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.num) e.target.value = num2(e.target.value);   // EP v2.74: always two decimals
+  if (e.target.dataset && e.target.dataset.sfv) sf[e.target.dataset.sfv] = e.target.value; });
 document.addEventListener('input', e => {
   if (e.target.dataset && e.target.dataset.num) e.target.value = e.target.value.replace(/[^\d.]/g, '');
   if (e.target.dataset && e.target.dataset.sfv) sf[e.target.dataset.sfv] = e.target.value;
