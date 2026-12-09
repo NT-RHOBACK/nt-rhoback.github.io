@@ -343,6 +343,7 @@ body.bulk-on .toast{bottom:86px}
 .stlist{width:100%;border-collapse:collapse}.stlist th{text-align:left;font-size:11.5px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.4px;padding:7px 12px;width:42%;white-space:nowrap;vertical-align:middle}
 .stlist td{padding:5px 12px 5px 0}.stlist tr+tr th,.stlist tr+tr td{border-top:1px solid #f0f2f6}
 .stlist select{width:100%;padding:5px 8px;font-size:13px}.stfiles{display:flex;gap:12px;flex-wrap:wrap}
+.vmark{display:inline-block;font-size:17px;font-weight:800;line-height:1;padding-left:14px}.vmark.ok{color:#256b31}.vmark.no{color:#c0392b}
 .vpill{display:inline-block;border-radius:11px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap}.vpill.ok{background:#eaf6ec;color:#256b31}.vpill.no{background:#fef2d5;color:#b7791f}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -353,7 +354,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.62</span>
+    <span class="vbadge">LL v1.63</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -371,7 +372,7 @@ body.bulk-on .toast{bottom:86px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.62';
+const VERSION = 'LL v1.63';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -890,19 +891,20 @@ const C = {
   stat3:{h:'Status', w:'16%', s:l => (l.status || '~') + (needsSew(l) ? ' 0' : ' 1'), v:l => {   // LL v1.30: Status + To Do + Flag in one column
     const st = l.status ? '<span class="stp' + (l.status === 'Approved' ? ' ok' : l.status === 'Not Approved' ? ' no' : inactive(l) ? ' off' : '') + '">' + esc(l.status) + '</span>' : '<span class="muted">No status</span>';
     // LL v1.36: just the status + a flag (needs, threads and Box stay on the card, the filters and the To Do tab; the red side bar still marks a needed sew-out)
-    return st + (isVerified(l) ? ' <span class="vpill ok">&#10003; VERIFIED</span>' : ' <span class="vpill no">UNVERIFIED</span>'); }},   // LL v1.61
+    return st; }},
+  ver2: {h:'Verified', w:'9%', s:l => isVerified(l) ? 1 : 0, v:l => isVerified(l) ? '<span class="vmark ok" title="Verified">&#10003;</span>' : '<span class="vmark no" title="Unverified">&#10007;</span>'},   // LL v1.63: own column, ✓ / ✗
   flag: {h:'Flag', w:'11%', s:l => (needsSew(l) ? 'A ' : 'B ') + (isApproved(l) ? 'APPROVED ' : '') + l.flag, v:l => (l.tcStatus === 'Check' ? '<span class="flag" title="Thread colors changed ' + esc(l.tcDate ? fmtDate(l.tcDate) : '') + '">THREADS: CHECK</span>' : l.tcStatus === 'Shared with team' ? '<span class="flag" style="background:#e8f0fb;color:#1d4f91">THREADS: SHARED</span>' : '') + (needsSew(l) ? '<span class="sewpill" title="' + (SEWS.some(k => l.img[k]) ? 'Status: ' + l.status : 'No sew-out picture yet') + '">NEEDS<br>SEW-OUT</span>' : '') + apPill(l) + (l.flag ? '<span class="flag">' + esc(l.flag) + '</span>' : '')},   // LL v1.05: Approved shows here (no green row)
   ...Object.fromEntries(CK_NAMES.map((n, i) => ['ck' + i, {h:n, w:(i === 5 ? '7%' : '5.5%'), s:l => ({bad:0, warn:1, off:2, ok:3})[checkCells(l)[i][1]], v:l => { const c = checkCells(l)[i]; return '<div class="ckc ' + c[1] + '">' + ckControls(l)[i] + '</div>'; }}])),   // LL v1.47: editable in the Checklist tab too   // LL v1.45
   done: {h:'', w:'84px', nos:true, v:(l, sec) => '<button class="done-btn" data-act="done" data-id="' + esc(l.id) + '" data-todo="' + esc(sec) + '" title="Take ' + esc(l.emb) + ' off ' + esc(sec) + '">&#10003; Done</button>'}
 };
 const TAB_COLS = {
-  collegiate: ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
-  accounts:   ['sel','chev','spec','logo','bar','qd','emb','ver','size','clrs','files','stat3'],
-  mainline:   ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
-  nfl:        ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
-  all:        ['sel','chev','spec','logo','bar','qd','emb','schoolF','type','ver','size','clrs','files','stat3'],
+  collegiate: ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3','ver2'],
+  accounts:   ['sel','chev','spec','logo','bar','qd','emb','ver','size','clrs','files','stat3','ver2'],
+  mainline:   ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3','ver2'],
+  nfl:        ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3','ver2'],
+  all:        ['sel','chev','spec','logo','bar','qd','emb','schoolF','type','ver','size','clrs','files','stat3','ver2'],
   checklist:  ['sel','chev','emb','schoolF','type'].concat(CK_NAMES.map((n, i) => 'ck' + i)),
-  todo:       ['sel','chev','spec','logo','bar','qd','embS','type','ver','size','clrs','files','stat3','done']
+  todo:       ['sel','chev','spec','logo','bar','qd','embS','type','ver','size','clrs','files','stat3','ver2','done']
 };
 function sorted(tab, list){
   const s = state.sort[tab] || {k:'emb', d:1}, col = C[s.k] || C.emb;
