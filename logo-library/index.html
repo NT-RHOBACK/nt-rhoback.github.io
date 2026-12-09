@@ -333,6 +333,16 @@ h1{font-size:22px;margin-bottom:12px}
 #bulkBar .btn.go{background:#fff;color:var(--navy);border-color:#fff}
 #bulkBar .btn.ghost{background:transparent;color:#fff;border-color:#8b93ad}
 body.bulk-on .toast{bottom:86px}
+/* LL v1.61: Status drop-down on the card + Verified / Unverified pills */
+.stbox{border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 12px;min-width:420px}
+.stbox>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px;font-weight:700;color:var(--navy);background:#fafbfc;border-radius:10px}
+.stbox>summary::-webkit-details-marker{display:none}
+.stbox[open]>summary{border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.stbox>summary::before{content:'▶';font-size:10px;color:var(--grey);margin-right:8px}.stbox[open]>summary::before{content:'▼'}
+.stlist{width:100%;border-collapse:collapse}.stlist th{text-align:left;font-size:11.5px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.4px;padding:7px 12px;width:42%;white-space:nowrap;vertical-align:middle}
+.stlist td{padding:5px 12px 5px 0}.stlist tr+tr th,.stlist tr+tr td{border-top:1px solid #f0f2f6}
+.stlist select{width:100%;padding:5px 8px;font-size:13px}.stfiles{display:flex;gap:12px;flex-wrap:wrap}
+.vpill{display:inline-block;border-radius:11px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap}.vpill.ok{background:#eaf6ec;color:#256b31}.vpill.no{background:#fef2d5;color:#b7791f}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -342,7 +352,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.59</span>
+    <span class="vbadge">LL v1.61</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -360,7 +370,7 @@ body.bulk-on .toast{bottom:86px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.60';
+const VERSION = 'LL v1.61';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -386,6 +396,8 @@ function emptyDB(){ return {logos:[], lists:{status:[], todo:[], type:['Collegia
 const ARCH = 'Inactive / Archived', RETIRED = 'Retired';   // LL v1.04: archived and retired logos only show in their school (Accounts tab) or at the bottom of Mainline
 const inactive = l => l.status === ARCH || l.status === RETIRED;
 const activeLogos = () => DB.logos.filter(l => !inactive(l));
+function mergeFlags(db){   // LL v1.61: Flag is now part of Setup Check (Unverified = needs a review). Clears the old flags; logged in History.
+  let n = 0; db.logos.forEach(l => { if (l.flag){ db.edits.push({ts:nowStamp(), id:l.id, emb:l.emb, what:'Flag', from:l.flag, to:'(removed: Flag is now part of Setup Check)', by:BY}); l.flag = ''; n++; } }); return n; }
 function ensureLists(db){ [ARCH, RETIRED].forEach(v => { if (!db.lists.status.includes(v)) db.lists.status.push(v); }); if (!db.lists.type.includes('NFL')) db.lists.type.push('NFL'); return db; }   // LL v1.18: NFL type
 function blankLogo(){ return {id:'', emb:'', school:'', type:'', ver:'', specH:'', specW:'', dstH:'', dstW:'', threads:'', clrs:'', fEmb:false, fDst:false, fPng:false, fSpec:false, box:false, boxes:[], status:'', todo:[], flag:'', notes:'', folder:'', img:{spec:'', logo:'', sew:'', bar:'', qd:''}, tcStatus:'', tcDate:'', sizeOk:false, filesDir:'', boxSt:'', ccSt:'', ccDate:'', digBy:''}; }
 const byId = id => DB.logos.find(l => l.id === id);
@@ -418,6 +430,7 @@ const isoDay = v => { v = String(v || '').trim(); let m = v.match(/^(\d{4})-(\d{
 const boxText = b => [b.ver ? 'Ver ' + b.ver : 'no version', b.date ? fmtDate(b.date) : 'no date'].join(' · ');
 const sortBoxes = l => bx(l).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 const stepOf = l => l.todo.find(t => t !== TC) || '';
+const isVerified = l => !!(DB.check && DB.check[l.id] && DB.check[l.id].res === 'ok');   // LL v1.61
 const isApproved = l => l.status === 'Approved';   // LL v1.15: approval = Status only; Approved (Box) = uploaded to the Box drive (separate check, 11/20)
 const apPill = l => isApproved(l) ? '<span class="apill" title="Status Approved' + (l.box ? ' + uploaded to the Box drive' : '') + '">APPROVED</span>' : '';
 function missing(l){ return !SEWS.some(k => l.img[k]) ? 'Sew-Out' : ''; }   // LL v1.21: EMB is optional (only ticked when there's a native EMB)
@@ -600,6 +613,7 @@ async function afterConnect(){
   } else {
     DB = file; dirty = false; try { localStorage.setItem(LS_DATA, JSON.stringify(DB)); } catch(e){} lastSaved = file.savedAt ? new Date(file.savedAt) : null; setSave('saved');
   }
+  if (mergeFlags(DB)) touch();   // LL v1.61
   render();
 }
 async function boot(){
@@ -774,12 +788,14 @@ document.getElementById('lb').addEventListener('click', e => { if (e.target.id =
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('lb').hidden) closePop(); });
 
 // ---------------- Edits ----------------
-function logEdit(l, what, from, to){ DB.edits.push({ts:nowStamp(), id:l.id, emb:l.emb, what, from:String(from == null ? '' : from), to:String(to == null ? '' : to), by:BY}); }
+function logEdit(l, what, from, to){ DB.edits.push({ts:nowStamp(), id:l.id, emb:l.emb, what, from:String(from == null ? '' : from), to:String(to == null ? '' : to), by:BY});
+  if (!KEEP_VERIFIED.includes(what)) unverify(l, what); }   // LL v1.61: any change to the logo's info makes it Unverified
+const KEEP_VERIFIED = ['Setup Check', 'Internal note', 'Added logo', 'Deleted logo', 'Added product', 'Removed product', 'Archived product', 'Restored product', 'Linked product', 'Product name', 'Product color', 'SKU', 'Placement', 'Insignia URL'];   // internal notes + products (kit info) don't change it
 const showVal = v => v === true ? '✓' : v === false ? '—' : v;
-// LL v1.26: a Verified logo goes back to "Not checked" when its Status changes, a Needs item is added, or it's flagged for review
+// LL v1.26 / v1.61: a Verified logo goes back to Unverified when anything about it changes (see logEdit)
 function unverify(l, why){
   const c = DB.check && DB.check[l.id]; if (!c || c.res !== 'ok') return;
-  delete DB.check[l.id]; logEdit(l, 'Setup Check', 'Verified', 'Not checked (' + why + ' changed, needs a new check)'); toast(esc(l.emb) + ' needs a new Setup Check (' + esc(why) + ' changed).', 4500);
+  delete DB.check[l.id]; logEdit(l, 'Setup Check', 'Verified', 'Unverified (' + why + ' changed)'); toast(esc(l.emb) + ' is now Unverified (' + esc(why) + ' changed).', 4500);
 }
 const BOXST = ['Needs upload', 'Uploaded'];   // LL v1.35
 const CCST = ['Needs Wilcom card', 'Wilcom card done'];   // LL v1.40
@@ -807,7 +823,7 @@ function setStep(l, v){
   touch();
 }
 const chkCell = l => { const c = (DB.check || {})[l.id], v = c ? c.res : '';   // LL v1.49: one dropdown (Flag for Claude removed)
-  return '<select data-chksel="1" data-id="' + esc(l.id) + '" class="chksel ' + (v || 'none') + '"><option value="">Not checked</option><option value="ok"' + (v === 'ok' ? ' selected' : '') + '>✓ Verified</option>' + (v === 'flag' ? '<option value="flag" selected>⚑ Flagged (old)</option>' : '') + '</select>'; };
+  return '<select data-chksel="1" data-id="' + esc(l.id) + '" class="chksel ' + (v || 'none') + '"><option value="">Unverified</option><option value="ok"' + (v === 'ok' ? ' selected' : '') + '>✓ Verified</option>' + (v === 'flag' ? '<option value="flag" selected>⚑ Flagged (old)</option>' : '') + '</select>'; };
 function addNote(id, text){
   text = String(text || '').trim(); if (!text) return false;
   DB.notes.push({ts:nowStamp(), id, text, by:BY});
@@ -873,7 +889,7 @@ const C = {
   stat3:{h:'Status', w:'16%', s:l => (l.status || '~') + (needsSew(l) ? ' 0' : ' 1'), v:l => {   // LL v1.30: Status + To Do + Flag in one column
     const st = l.status ? '<span class="stp' + (l.status === 'Approved' ? ' ok' : l.status === 'Not Approved' ? ' no' : inactive(l) ? ' off' : '') + '">' + esc(l.status) + '</span>' : '<span class="muted">No status</span>';
     // LL v1.36: just the status + a flag (needs, threads and Box stay on the card, the filters and the To Do tab; the red side bar still marks a needed sew-out)
-    return st + (l.flag ? ' <span class="flag">&#9873; ' + esc(l.flag) + '</span>' : ''); }},
+    return st + (isVerified(l) ? ' <span class="vpill ok">&#10003; VERIFIED</span>' : ' <span class="vpill no">UNVERIFIED</span>'); }},   // LL v1.61
   flag: {h:'Flag', w:'11%', s:l => (needsSew(l) ? 'A ' : 'B ') + (isApproved(l) ? 'APPROVED ' : '') + l.flag, v:l => (l.tcStatus === 'Check' ? '<span class="flag" title="Thread colors changed ' + esc(l.tcDate ? fmtDate(l.tcDate) : '') + '">THREADS: CHECK</span>' : l.tcStatus === 'Shared with team' ? '<span class="flag" style="background:#e8f0fb;color:#1d4f91">THREADS: SHARED</span>' : '') + (needsSew(l) ? '<span class="sewpill" title="' + (SEWS.some(k => l.img[k]) ? 'Status: ' + l.status : 'No sew-out picture yet') + '">NEEDS<br>SEW-OUT</span>' : '') + apPill(l) + (l.flag ? '<span class="flag">' + esc(l.flag) + '</span>' : '')},   // LL v1.05: Approved shows here (no green row)
   ...Object.fromEntries(CK_NAMES.map((n, i) => ['ck' + i, {h:n, w:(i === 5 ? '7%' : '5.5%'), s:l => ({bad:0, warn:1, off:2, ok:3})[checkCells(l)[i][1]], v:l => { const c = checkCells(l)[i]; return '<div class="ckc ' + c[1] + '">' + ckControls(l)[i] + '</div>'; }}])),   // LL v1.47: editable in the Checklist tab too   // LL v1.45
   done: {h:'', w:'84px', nos:true, v:(l, sec) => '<button class="done-btn" data-act="done" data-id="' + esc(l.id) + '" data-todo="' + esc(sec) + '" title="Take ' + esc(l.emb) + ' off ' + esc(sec) + '">&#10003; Done</button>'}
@@ -1002,23 +1018,24 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
     grid('Logo &middot; ' + id, [
       ['EMB ID', inp('emb'), '30%'],
       ['Ver', inp('ver'), '10%'],
-      ['Digitized by', digSel(l), '30%'],
-      ['Status', sel('status', L.status, '—')]]) +
+      ['Digitized by', digSel(l)]]) +
     grid('', [
       ['School', schoolSel(l), '57%'],
       ['Type', sel('type', L.type, '—')]], 'lg2-' + id) +
     grid('Thread colors &amp; size', [
       ['Thread colors (Madeira)', '<textarea data-f="threads" data-id="' + id + '">' + esc(l.threads) + '</textarea>' + '<div class="ccdrop" data-ccdrop="1" data-id="' + id + '">Drop a color card PDF or DST <button class="btn light small" data-act="ccPick" data-id="' + id + '">Choose</button></div>', '38%'],
       ['# Stops', inp('clrs'), '8%'],
-      ['Size (H × W)', '<div class="szr"><span>Spec</span>' + inp('specH') + '<i>×</i>' + inp('specW') + '</div><div class="szr"><span>DST</span>' + inp('dstH') + '<i>×</i>' + inp('dstW') + '</div>' + '<div class="gszb"><span id="sc-' + id + '" class="gsz">' + scText(l) + '</span></div>', '30%'],
-      ['NetSuite thread colors', '<select data-tstat="1" data-id="' + id + '">' + opt(TSTAT, l.tcStatus || '', '—') + '</select>']]) +
-    grid('Files &amp; folders', [
-      ...FILES.map(([k, n]) => [n, '<label class="gcb c"><input type="checkbox" data-f="' + k + '" data-id="' + id + '"' + (l[k] ? ' checked' : '') + '></label>', '5%']),
-      ['Box drive', '<select data-f="boxSt" data-id="' + id + '">' + opt(BOXST, l.boxSt || '', '—') + '</select>', '22%'],
-      ['Wilcom card', '<select data-ccst="1" data-id="' + id + '">' + opt(CCST, l.ccSt || '', '—') + '</select>']]);
-  const side = grid('', [
-      ['Flag', '<label class="gcb" title="Flag for review"><input type="checkbox" data-flagcb="1" data-id="' + id + '"' + (l.flag ? ' checked' : '') + '> ' + esc(l.flag && l.flag !== (L.flag[0] || 'REVIEW') ? l.flag : 'Review') + '</label>', '40%'],
-      ['Setup Check', '<span id="ck-' + id + '">' + chkCell(l) + '</span>']], 'fs-' + id);
+      ['Size (H × W)', '<div class="szr"><span>Spec</span>' + inp('specH') + '<i>×</i>' + inp('specW') + '</div><div class="szr"><span>DST</span>' + inp('dstH') + '<i>×</i>' + inp('dstW') + '</div>' + '<div class="gszb"><span id="sc-' + id + '" class="gsz">' + scText(l) + '</span></div>', '30%']]);
+  // LL v1.61: one Status drop-down on the right, every status control stacked so they're quick to scan (Flag is now part of Setup Check)
+  const srow = (label, val) => '<tr><th>' + label + '</th><td>' + val + '</td></tr>';
+  const side = '<details class="stbox" data-fold="' + id + '|st"' + (foldOpen[l.id + '|st'] === false ? '' : ' open') + '><summary>Status</summary><table class="stlist"><tbody>' +
+    srow('Status', sel('status', L.status, '—')) +
+    srow('Setup Check', '<span id="ck-' + id + '">' + chkCell(l) + '</span>') +
+    srow('NetSuite thread colors', '<select data-tstat="1" data-id="' + id + '">' + opt(TSTAT, l.tcStatus || '', '—') + '</select>') +
+    srow('Box drive', '<select data-f="boxSt" data-id="' + id + '">' + opt(BOXST, l.boxSt || '', '—') + '</select>') +
+    srow('Wilcom card', '<select data-ccst="1" data-id="' + id + '">' + opt(CCST, l.ccSt || '', '—') + '</select>') +
+    srow('Files', '<div class="stfiles">' + FILES.map(([k, n]) => '<label class="gcb"><input type="checkbox" data-f="' + k + '" data-id="' + id + '"' + (l[k] ? ' checked' : '') + '> ' + n + '</label>').join('') + '</div>') +
+    '</tbody></table></details>';
   const fold = (key, title, count, body) => '<details class="xfold" data-fold="' + id + '|' + key + '"' + (foldOpen[l.id + '|' + key] || (key === 'prod' && state.tab === 'check' && state.chkProd && foldOpen[l.id + '|' + key] !== false) ? ' open' : '') + '><summary>' + title + '<span class="cnt"' + (key === 'notes' ? ' id="nc-' + id + '"' : '') + '>' + count + '</span></summary><div class="xfold-bd">' + body + '</div></details>';
   const hist = '<details class="xfold emb-hist" data-hist="' + id + '"' + (histOpen[l.id] ? ' open' : '') + '><summary id="hs-' + id + '">' + histSum(l) + '</summary><div class="xfold-bd"><div class="emb-hist-list" id="hl-' + id + '">' + histRows(l) + '</div></div></details>';
   const ftop = '<div class="ftop"><span class="gtitle">Folder path</span>' + folderRow(l, 'folder') + '</div>';   // LL v1.50: one folder (the spec sheet folder), at the top
@@ -1201,7 +1218,7 @@ async function deleteLogo(l){
 const FILTERS = [['type', 'All types', () => DB.lists.type, (l, v) => l.type === v],
   ['school', 'All schools / accounts', () => [...new Set(DB.logos.map(l => l.school).filter(Boolean))].sort(coll.compare), (l, v) => l.school === v],
   ['status', 'All statuses', () => DB.lists.status.concat('(no status)'), (l, v) => v === '(no status)' ? !l.status : l.status === v],
-  ['flag', 'Any flag', () => DB.lists.flag.concat('(no flag)'), (l, v) => v === '(no flag)' ? !l.flag : l.flag === v],
+  ['ver', 'Verified: any', () => ['Verified', 'Unverified'], (l, v) => (v === 'Verified') === isVerified(l)],   // LL v1.61 (was the Flag filter)
   ['missing', 'Sew-out: any', () => ['Needs sew-out', 'Has a sew-out'], (l, v) => v === 'Needs sew-out' ? needsSew(l) : !needsSew(l)],
   ['dig', 'Digitized by: any', () => [...new Set(DB.logos.map(l => l.digBy).filter(Boolean))].sort(coll.compare).concat('(not set)'), (l, v) => v === '(not set)' ? !l.digBy : l.digBy === v],
   ['cc', 'Color card: any', () => CCST.concat('(not set)'), (l, v) => v === '(not set)' ? !l.ccSt : l.ccSt === v],
@@ -1251,7 +1268,7 @@ function renderCheck(){
     '<div class="chk-scope"><span class="sub">Go through:</span><button class="' + (state.chkProd ? '' : 'on') + '" data-act="chkScope" data-v="">All logos (' + DB.logos.length + ')</button><button class="' + (state.chkProd ? 'on' : '') + '" data-act="chkScope" data-v="1">Logos with products (' + DB.logos.filter(hasProd).length + ')</button></div>' +
     '<div class="chk-bar"><div class="chk-prog"><span style="width:' + ((ok + fl) / o.length * 100).toFixed(1) + '%"></span></div>' +
     '<span class="who">' + esc(l.emb || '(no EMB ID)') + '</span><span class="sub">' + esc([l.school, l.type, l.status].filter(Boolean).join(' · ')) + ' &middot; ' + pos + ' of ' + o.length + '</span>' +
-    '<span class="chk-pill ' + (c ? c.res : 'none') + '">' + (c ? (c.res === 'ok' ? '✓ Verified' : '⚑ Flagged') : 'Not checked') + '</span><span class="sp"></span>' +
+    '<span class="chk-pill ' + (c ? c.res : 'none') + '">' + (c ? (c.res === 'ok' ? '✓ Verified' : '⚑ Flagged') : 'Unverified') + '</span><span class="sp"></span>' +
     '<span class="sub">' + ok + ' verified &middot; ' + fl + ' flagged &middot; ' + (o.length - ok - fl) + ' to go</span>' +
     '<button class="btn light small" data-act="chkPrev">&larr; Back</button><button class="btn light small" data-act="chkNext">Next &rarr;</button><button class="btn light small" data-act="chkOpen">Next not checked</button>' +
     '<button class="btn small" data-act="chkOk" data-id="' + esc(l.id) + '">✓ Verified, next</button>' +
@@ -1464,7 +1481,7 @@ page.addEventListener('click', async e => {
       if (a === 'chkHereFlag'){ const c = DB.check[l.id]; note = (prompt('What’s wrong with ' + (l.emb || l.id) + '? (for Claude)', c && c.res === 'flag' ? c.note : '') || '').trim(); if (!note) return; }
       DB.check[l.id] = {res:a === 'chkHereOk' ? 'ok' : 'flag', note, ts:nowStamp().replace('T', ' ')};
       logEdit(l, 'Setup Check', '', a === 'chkHereOk' ? 'Verified' : 'Flagged: ' + note); touch(); if (state.tab === 'check'){ checkStep(1, true); return; } render(); toast(esc(l.emb) + (a === 'chkHereOk' ? ' verified.' : ' flagged for Claude.')); return; }
-    if (a === 'chkClear' && l){ const c = DB.check[l.id]; if (!c) return; delete DB.check[l.id]; logEdit(l, 'Setup Check', c.res === 'ok' ? 'Verified' : 'Flagged', 'Not checked (by hand)'); touch(); render(); toast(esc(l.emb) + (c.res === 'ok' ? ' unverified.' : ' flag cleared.')); return; }   // LL v1.26: manual unverify
+    if (a === 'chkClear' && l){ const c = DB.check[l.id]; if (!c) return; delete DB.check[l.id]; logEdit(l, 'Setup Check', c.res === 'ok' ? 'Verified' : 'Flagged', 'Unverified (by hand)'); touch(); render(); toast(esc(l.emb) + (c.res === 'ok' ? ' unverified.' : ' flag cleared.')); return; }   // LL v1.26: manual unverify
     if (a === 'sewMove' && l){ const f = act.dataset.slot, t = act.dataset.to, L = k => SLOTS.find(z => z[0] === k)[1], a1 = l.img[f], b1 = l.img[t];
       l.img[t] = a1; l.img[f] = b1 || ''; logEdit(l, 'Sew-out moved', L(f) + ': ' + a1, L(t) + (b1 ? ' (swapped with ' + b1 + ')' : '')); touch(); render(); toast('Moved to ' + L(t) + '.'); return; }
     if (a === 'whXlsx'){ warehouseExcel(act); return; }
@@ -1537,7 +1554,7 @@ page.addEventListener('change', e => {
   if (t.dataset.step){ setStep(l, t.value); refreshRow(l); return; }
   if (t.dataset.chksel){ DB.check = DB.check || {}; const was = DB.check[l.id], v = t.value;   // LL v1.49
     if (v === 'ok'){ DB.check[l.id] = {res:'ok', note:'', ts:nowStamp().replace('T', ' ')}; logEdit(l, 'Setup Check', was ? (was.res === 'ok' ? 'Verified' : 'Flagged') : '', 'Verified'); }
-    else if (!v && was){ delete DB.check[l.id]; logEdit(l, 'Setup Check', was.res === 'ok' ? 'Verified' : 'Flagged', 'Not checked (by hand)'); }
+    else if (!v && was){ delete DB.check[l.id]; logEdit(l, 'Setup Check', was.res === 'ok' ? 'Verified' : 'Flagged', 'Unverified (by hand)'); }
     touch(); if (state.tab === 'check' && v === 'ok'){ checkStep(1, true); return; } refreshRow(l); renderTabs(); return; }
   if (t.dataset.ccst){ const v = t.value; if ((l.ccSt || '') === v) return; logEdit(l, 'Color card', l.ccSt || '', v || '(none)'); l.ccSt = v; l.ccDate = v ? nowStamp().slice(0, 10) : ''; touch(); refreshRow(l); const c = document.getElementById('cc-' + l.id); if (c) c.innerHTML = ccCell(l); return; }   // LL v1.40
   if (t.dataset.tstat){ const v = t.value; if ((l.tcStatus || '') === v) return; logEdit(l, 'Thread Status', l.tcStatus || '', v || '(none)'); l.tcStatus = v; l.tcDate = v ? nowStamp().slice(0, 10) : ''; touch(); refreshRow(l); return; }
@@ -1563,7 +1580,7 @@ function refreshRow(l){
 // Tick logos (or the box in a list's header = all logos in that list), then pick a change in the bar at the bottom and Apply.
 // Each change goes through the normal edit path, so it's in every logo's History + the Audit tab, and the Excel saves once at the end.
 let bulkSel = new Set(), bulkAct = 'status', bulkVal = '';
-const BULK_ACTS = [['status', 'Change status'], ['flag', 'Flag'], ['unflag', 'Remove flag'], ['archive', 'Archive'], ['retire', 'Retire'], ['restore', 'Restore'],
+const BULK_ACTS = [['status', 'Change status'], ['archive', 'Archive'], ['retire', 'Retire'], ['restore', 'Restore'],
   ['school', 'School / Account'], ['digBy', 'Digitized by'], ['check', 'Setup Check'], ['boxSt', 'Box drive'], ['ccSt', 'Wilcom card']];
 const NOT_SET = '(not set)', NO_STATUS = '(no status)';
 const bOpt = (v, label, cur) => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>';
@@ -1571,10 +1588,9 @@ function bulkValCtl(){
   const pick = (opts, ph) => '<select id="bulkVal"><option value="">' + ph + '</option>' + opts.map(o => Array.isArray(o) ? bOpt(o[0], o[1], bulkVal) : bOpt(o, o, bulkVal)).join('') + '</select>';
   const txt = (list, ph) => '<input id="bulkVal" list="' + list + '" value="' + esc(bulkVal) + '" placeholder="' + ph + '">';
   if (bulkAct === 'status') return pick(DB.lists.status.filter(s => s !== ARCH && s !== RETIRED).concat(NO_STATUS), 'Pick a status&hellip;');
-  if (bulkAct === 'flag') return pick(DB.lists.flag.length ? DB.lists.flag : ['REVIEW'], 'Pick a flag&hellip;');
   if (bulkAct === 'school') return txt('schoolList', 'School / account code');
   if (bulkAct === 'digBy') return txt('digList', 'Digitizer');
-  if (bulkAct === 'check') return pick([['ok', '✓ Verified'], ['none', 'Not checked']], 'Pick&hellip;');
+  if (bulkAct === 'check') return pick([['ok', '✓ Verified'], ['none', 'Unverified']], 'Pick&hellip;');
   if (bulkAct === 'boxSt') return pick(BOXST.concat(NOT_SET), 'Pick&hellip;');
   if (bulkAct === 'ccSt') return pick(CCST.concat(NOT_SET), 'Pick&hellip;');
   return '';
@@ -1596,9 +1612,9 @@ function bulkSync(){   // after ticking: update the rows, the header boxes and t
 function bulkApply(){
   const v = String((document.getElementById('bulkVal') || {}).value || '').trim();
   const ls = [...bulkSel].map(byId).filter(Boolean), nn = ls.length + ' logo' + (ls.length === 1 ? '' : 's');
-  if (['status', 'flag', 'check', 'boxSt', 'ccSt', 'school', 'digBy'].includes(bulkAct) && !v){ toast(bulkAct === 'school' || bulkAct === 'digBy' ? 'Type what to change it to first.' : 'Pick what to change it to first.'); return; }
-  const what = {status:'Change the status to ' + v + ' on ' + nn, flag:'Flag ' + nn + ' as ' + v, unflag:'Remove the flag from ' + nn, archive:'Archive ' + nn, retire:'Retire ' + nn, restore:'Restore ' + nn,
-    school:'Set School / Account to ' + v + ' on ' + nn, digBy:'Set Digitized by to ' + v + ' on ' + nn, check:'Set Setup Check to ' + (v === 'ok' ? 'Verified' : 'Not checked') + ' on ' + nn,
+  if (['status', 'check', 'boxSt', 'ccSt', 'school', 'digBy'].includes(bulkAct) && !v){ toast(bulkAct === 'school' || bulkAct === 'digBy' ? 'Type what to change it to first.' : 'Pick what to change it to first.'); return; }
+  const what = {status:'Change the status to ' + v + ' on ' + nn, archive:'Archive ' + nn, retire:'Retire ' + nn, restore:'Restore ' + nn,
+    school:'Set School / Account to ' + v + ' on ' + nn, digBy:'Set Digitized by to ' + v + ' on ' + nn, check:'Set Setup Check to ' + (v === 'ok' ? 'Verified' : 'Unverified') + ' on ' + nn,
     boxSt:'Set Box drive to ' + v + ' on ' + nn, ccSt:'Set Wilcom card to ' + v + ' on ' + nn}[bulkAct];
   const names = ls.map(l => l.emb || l.id), list = '\n\n' + names.slice(0, 15).join('\n') + (names.length > 15 ? '\n…and ' + (names.length - 15) + ' more' : '');
   if (!confirm(what + '?' + list)) return;
@@ -1607,8 +1623,6 @@ function bulkApply(){
     ls.forEach(l => {
       const before = DB.edits.length;
       if (bulkAct === 'status') setField(l, 'status', v === NO_STATUS ? '' : v);
-      else if (bulkAct === 'flag') setField(l, 'flag', v);
-      else if (bulkAct === 'unflag') setField(l, 'flag', '');
       else if (bulkAct === 'archive' || bulkAct === 'retire'){ if (!inactive(l)) setField(l, 'status', bulkAct === 'retire' ? RETIRED : ARCH); }
       else if (bulkAct === 'restore'){ if (inactive(l)){ const e = DB.edits.filter(x => x.id === l.id && x.what === 'Status' && (x.to === ARCH || x.to === RETIRED)).sort((a, b) => b.ts.localeCompare(a.ts))[0];
         let prev = e ? e.from : ''; if (prev === ARCH || prev === RETIRED) prev = ''; setField(l, 'status', prev); } }
@@ -1616,7 +1630,7 @@ function bulkApply(){
       else if (bulkAct === 'boxSt') setField(l, 'boxSt', v === NOT_SET ? '' : v);
       else if (bulkAct === 'check'){ DB.check = DB.check || {}; const was = DB.check[l.id];
         if (v === 'ok' && !(was && was.res === 'ok')){ DB.check[l.id] = {res:'ok', note:'', ts:nowStamp().replace('T', ' ')}; logEdit(l, 'Setup Check', was ? 'Flagged' : '', 'Verified'); }
-        else if (v === 'none' && was){ delete DB.check[l.id]; logEdit(l, 'Setup Check', was.res === 'ok' ? 'Verified' : 'Flagged', 'Not checked (by hand)'); } }
+        else if (v === 'none' && was){ delete DB.check[l.id]; logEdit(l, 'Setup Check', was.res === 'ok' ? 'Verified' : 'Flagged', 'Unverified (by hand)'); } }
       else if (bulkAct === 'ccSt'){ const nv = v === NOT_SET ? '' : v; if ((l.ccSt || '') !== nv){ logEdit(l, 'Color card', l.ccSt || '', nv || '(none)'); l.ccSt = nv; l.ccDate = nv ? nowStamp().slice(0, 10) : ''; } }
       if (DB.edits.length > before) done++;
     });
