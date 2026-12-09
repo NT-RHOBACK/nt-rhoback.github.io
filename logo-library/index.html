@@ -322,6 +322,17 @@ h1{font-size:22px;margin-bottom:12px}
 .tile .num{font-size:30px;font-weight:700;line-height:1}.tile .lbl{color:var(--grey);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .tile.ok .num{color:#2f7a4d}.tile.no .num{color:#c05621}.tile.bad .num{color:#c0392b}.tile.warn .num{color:#b7791f}
 .tile.on{border-color:var(--navy);box-shadow:inset 0 -3px 0 var(--red)}
+/* LL v1.60: bulk edit (tick logos, then change them all from the bar at the bottom) */
+.bsel,.bsel-all{width:15px;height:15px;cursor:pointer;accent-color:var(--navy);vertical-align:middle;margin:0}
+.tbl tr.row.bon td{background:#eef2fb}.tbl tr.row.bon:hover td{background:#e6ecf8}
+#bulkBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;max-width:calc(100vw - 40px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 6px 24px rgba(15,23,42,.3);font-size:13px}
+#bulkBar b{white-space:nowrap}
+#bulkBar select,#bulkBar input{font:inherit;font-size:13px;padding:5px 8px;border-radius:6px;border:1px solid #c9cfdb;color:var(--navy);background:#fff}
+#bulkBar input{min-width:170px}
+#bulkBar .btn{padding:5px 12px;font-size:12px}
+#bulkBar .btn.go{background:#fff;color:var(--navy);border-color:#fff}
+#bulkBar .btn.ghost{background:transparent;color:#fff;border-color:#8b93ad}
+body.bulk-on .toast{bottom:86px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
@@ -349,7 +360,7 @@ h1{font-size:22px;margin-bottom:12px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.59';
+const VERSION = 'LL v1.60';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -527,7 +538,8 @@ const idb = (mode, fn) => new Promise((res, rej) => { const o = indexedDB.open('
   o.onsuccess = () => { const t = o.result.transaction('kv', mode), r = fn(t.objectStore('kv')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }; o.onerror = () => rej(o.error); });
 const idbGet = k => idb('readonly', s => s.get(k)).catch(() => null);
 const idbSet = (k, v) => idb('readwrite', s => s.put(v, k)).catch(() => null);
-function touch(){ DB.savedAt = nowStamp(); dirty = true; try { localStorage.setItem(LS_DATA, JSON.stringify(DB)); } catch(e){} scheduleSave(); }
+let bulkQuiet = false;   // LL v1.60: during a bulk edit, save once at the end (not once per logo)
+function touch(){ if (bulkQuiet) return; DB.savedAt = nowStamp(); dirty = true; try { localStorage.setItem(LS_DATA, JSON.stringify(DB)); } catch(e){} scheduleSave(); }
 function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); if (dirHandle) setSave('saving'); }
 async function saveNow(){
   clearTimeout(retryTimer);
@@ -841,6 +853,7 @@ function matches(l){
 // ---------------- Columns ----------------
 const CK_MARK = {ok:'✓', bad:'✗', warn:'!', off:'–'}, CK_NAMES = ['Spec', 'PNG', 'DST', 'EMB', 'Sew-out', 'Thread colors', 'NetSuite', 'Wilcom card', 'Size', 'Box', 'Folder'];
 const C = {
+  sel:  {h:'', w:'30px', nos:true, hh:list => '<input type="checkbox" class="bsel-all"' + (list.length && list.every(l => bulkSel.has(l.id)) ? ' checked' : '') + ' title="Select all logos in this list">', v:l => '<input type="checkbox" class="bsel" data-bid="' + esc(l.id) + '"' + (bulkSel.has(l.id) ? ' checked' : '') + ' title="Select for bulk edit">'},   // LL v1.60
   chev: {h:'', w:'22px', nos:true, v:l => '<span class="chev">' + (state.open === l.id ? '&#9660;' : '&#9654;') + '</span>'},
   spec: {h:'Spec Art', w:'76px', nos:true, v:l => '<div class="th" data-drop="spec" data-id="' + esc(l.id) + '"' + popAttr(l, 'spec') + '>' + imgTag(l.img.spec) + '</div>'},
   logo: {h:'Logo', w:'76px', nos:true, v:l => '<div class="th" data-drop="logo" data-id="' + esc(l.id) + '"' + popAttr(l, 'logo') + '>' + imgTag(l.img.logo) + '</div>'},
@@ -866,13 +879,13 @@ const C = {
   done: {h:'', w:'84px', nos:true, v:(l, sec) => '<button class="done-btn" data-act="done" data-id="' + esc(l.id) + '" data-todo="' + esc(sec) + '" title="Take ' + esc(l.emb) + ' off ' + esc(sec) + '">&#10003; Done</button>'}
 };
 const TAB_COLS = {
-  collegiate: ['chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
-  accounts:   ['chev','spec','logo','bar','qd','emb','ver','size','clrs','files','stat3'],
-  mainline:   ['chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
-  nfl:        ['chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
-  all:        ['chev','spec','logo','bar','qd','emb','schoolF','type','ver','size','clrs','files','stat3'],
-  checklist:  ['chev','emb','schoolF','type'].concat(CK_NAMES.map((n, i) => 'ck' + i)),
-  todo:       ['chev','spec','logo','bar','qd','embS','type','ver','size','clrs','files','stat3','done']
+  collegiate: ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
+  accounts:   ['sel','chev','spec','logo','bar','qd','emb','ver','size','clrs','files','stat3'],
+  mainline:   ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
+  nfl:        ['sel','chev','spec','logo','bar','qd','emb','schoolF','ver','size','clrs','files','stat3'],
+  all:        ['sel','chev','spec','logo','bar','qd','emb','schoolF','type','ver','size','clrs','files','stat3'],
+  checklist:  ['sel','chev','emb','schoolF','type'].concat(CK_NAMES.map((n, i) => 'ck' + i)),
+  todo:       ['sel','chev','spec','logo','bar','qd','embS','type','ver','size','clrs','files','stat3','done']
 };
 function sorted(tab, list){
   const s = state.sort[tab] || {k:'emb', d:1}, col = C[s.k] || C.emb;
@@ -884,10 +897,10 @@ function tableHtml(tab, list, sec){
   const cols = TAB_COLS[tab].map(k => [k, C[k]]), s = state.sort[tab] || {k:'emb', d:1};
   const sk = k => k === 'embS' ? 'emb' : k;
   let h = '<div class="tblwrap"><table class="tbl"><colgroup>' + cols.map(([, c]) => '<col style="width:' + c.w + '">').join('') + '</colgroup><thead><tr>' +
-    cols.map(([k, c]) => c.nos ? '<th class="nos">' + esc(c.h) + '</th>' : '<th data-sort="' + sk(k) + '" class="' + (s.k === sk(k) ? 'sorted' : '') + '">' + esc(c.h) + '<span class="arr">' + (s.k === sk(k) ? (s.d > 0 ? '&#9650;' : '&#9660;') : '&#8693;') + '</span></th>').join('') + '</tr></thead><tbody>';
+    cols.map(([k, c]) => c.nos ? '<th class="nos">' + (c.hh ? c.hh(list) : esc(c.h)) + '</th>' : '<th data-sort="' + sk(k) + '" class="' + (s.k === sk(k) ? 'sorted' : '') + '">' + esc(c.h) + '<span class="arr">' + (s.k === sk(k) ? (s.d > 0 ? '&#9650;' : '&#9660;') : '&#8693;') + '</span></th>').join('') + '</tr></thead><tbody>';
   if (!list.length) h += '<tr><td colspan="' + cols.length + '"><div class="empty">No logos here' + (q ? ' match &ldquo;' + esc(q) + '&rdquo;' : '') + '.</div></td></tr>';
   sorted(tab, list).forEach(l => {
-    h += '<tr class="row' + (state.open === l.id ? ' open' : '') + (needsSew(l) ? ' needsew' : '') + '" data-id="' + esc(l.id) + '">' + cols.map(([, c]) => '<td>' + c.v(l, sec) + '</td>').join('') + '</tr>';
+    h += '<tr class="row' + (state.open === l.id ? ' open' : '') + (needsSew(l) ? ' needsew' : '') + (bulkSel.has(l.id) ? ' bon' : '') + '" data-id="' + esc(l.id) + '">' + cols.map(([, c]) => '<td>' + c.v(l, sec) + '</td>').join('') + '</tr>';
     if (state.open === l.id) h += '<tr><td class="card-cell" colspan="' + cols.length + '">' + cardHtml(l) + '</td></tr>';
   });
   return h + '</tbody></table></div>';
@@ -1385,11 +1398,11 @@ function render(){
       (state.tab === 'products' ? '<datalist id="embList">' + DB.logos.map(l => '<option value="' + esc(l.emb) + '">').join('') + '</datalist>' : '') +
       '<datalist id="digList">' + [...new Set(['Q Digitizing (QD)', 'Barrett', 'Abcoln', 'Vlead'].concat(DB.logos.map(l => l.digBy)).filter(Boolean))].sort(coll.compare).map(s => '<option value="' + esc(s) + '">').join('') + '</datalist>' +
       '<datalist id="schoolList">' + [...new Set(DB.logos.map(l => l.school).filter(Boolean))].sort(coll.compare).map(s => '<option value="' + esc(s) + '">').join('') + '</datalist>';
-  hookImgs(); window.scrollTo(0, y);
+  hookImgs(); bulkBar(); window.scrollTo(0, y);
 }
 
 // ---------------- Events ----------------
-document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; state.tab = b.dataset.tab; state.acct = ''; state.open = ''; saveUi(); render(); window.scrollTo(0, 0); };
+document.getElementById('tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (!b) return; if (b.dataset.tab !== state.tab) bulkSel.clear(); state.tab = b.dataset.tab; state.acct = ''; state.open = ''; saveUi(); render(); window.scrollTo(0, 0); };
 const ms = document.getElementById('msearch');
 ms.oninput = () => { q = ms.value.trim(); render(); };
 document.getElementById('msclear').onclick = () => { ms.value = ''; q = ''; render(); };
@@ -1502,6 +1515,8 @@ page.addEventListener('click', async e => {
 });
 page.addEventListener('change', e => {
   const t = e.target;
+  if (t.classList.contains('bsel')){ const id = t.dataset.bid; if (t.checked) bulkSel.add(id); else bulkSel.delete(id); bulkSync(); return; }   // LL v1.60
+  if (t.classList.contains('bsel-all')){ t.closest('table').querySelectorAll('tr.row[data-id]').forEach(r => { if (t.checked) bulkSel.add(r.dataset.id); else bulkSel.delete(r.dataset.id); }); bulkSync(); return; }
   if (t.dataset.ckonly){ state.ckOnly = t.value; saveUi(); render(); return; }   // LL v1.45
   if (t.dataset.filter){ fOf(t.dataset.ftab || 'all')[t.dataset.filter] = t.value; saveUi(); render(); return; }
   if (t.dataset.audit){ state.audit[t.dataset.audit] = t.value; saveUi(); render(); return; }
@@ -1544,6 +1559,82 @@ function refreshRow(l){
 
   renderTabs(); hookImgs();
 }
+// ---------------- Bulk edit (LL v1.60) ----------------
+// Tick logos (or the box in a list's header = all logos in that list), then pick a change in the bar at the bottom and Apply.
+// Each change goes through the normal edit path, so it's in every logo's History + the Audit tab, and the Excel saves once at the end.
+let bulkSel = new Set(), bulkAct = 'status', bulkVal = '';
+const BULK_ACTS = [['status', 'Change status'], ['flag', 'Flag'], ['unflag', 'Remove flag'], ['archive', 'Archive'], ['retire', 'Retire'], ['restore', 'Restore'],
+  ['school', 'School / Account'], ['digBy', 'Digitized by'], ['check', 'Setup Check'], ['boxSt', 'Box drive'], ['ccSt', 'Wilcom card']];
+const NOT_SET = '(not set)', NO_STATUS = '(no status)';
+const bOpt = (v, label, cur) => '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>';
+function bulkValCtl(){
+  const pick = (opts, ph) => '<select id="bulkVal"><option value="">' + ph + '</option>' + opts.map(o => Array.isArray(o) ? bOpt(o[0], o[1], bulkVal) : bOpt(o, o, bulkVal)).join('') + '</select>';
+  const txt = (list, ph) => '<input id="bulkVal" list="' + list + '" value="' + esc(bulkVal) + '" placeholder="' + ph + '">';
+  if (bulkAct === 'status') return pick(DB.lists.status.filter(s => s !== ARCH && s !== RETIRED).concat(NO_STATUS), 'Pick a status&hellip;');
+  if (bulkAct === 'flag') return pick(DB.lists.flag.length ? DB.lists.flag : ['REVIEW'], 'Pick a flag&hellip;');
+  if (bulkAct === 'school') return txt('schoolList', 'School / account code');
+  if (bulkAct === 'digBy') return txt('digList', 'Digitizer');
+  if (bulkAct === 'check') return pick([['ok', '✓ Verified'], ['none', 'Not checked']], 'Pick&hellip;');
+  if (bulkAct === 'boxSt') return pick(BOXST.concat(NOT_SET), 'Pick&hellip;');
+  if (bulkAct === 'ccSt') return pick(CCST.concat(NOT_SET), 'Pick&hellip;');
+  return '';
+}
+function bulkBar(){
+  let b = document.getElementById('bulkBar'); const n = [...bulkSel].filter(id => byId(id)).length;
+  document.body.classList.toggle('bulk-on', !!n);
+  if (!n){ if (b) b.remove(); return; }
+  if (!b){ b = document.createElement('div'); b.id = 'bulkBar'; document.body.appendChild(b); }
+  const shown = new Set([...document.querySelectorAll('#page tr.row[data-id]')].map(r => r.dataset.id)).size;
+  b.innerHTML = '<b>' + n + ' selected</b><select id="bulkAct">' + BULK_ACTS.map(a => bOpt(a[0], a[1], bulkAct)).join('') + '</select>' + bulkValCtl() +
+    '<button class="btn go" data-bulk="apply">Apply</button>' + (shown > n ? '<button class="btn ghost" data-bulk="all">Select all ' + shown + ' showing</button>' : '') + '<button class="btn ghost" data-bulk="clear">Clear</button>';
+}
+function bulkSync(){   // after ticking: update the rows, the header boxes and the bar (no full redraw)
+  document.querySelectorAll('#page tr.row[data-id]').forEach(r => { const on = bulkSel.has(r.dataset.id); r.classList.toggle('bon', on); const c = r.querySelector('.bsel'); if (c) c.checked = on; });
+  document.querySelectorAll('#page .bsel-all').forEach(c => { const rs = [...c.closest('table').querySelectorAll('tr.row[data-id]')]; c.checked = rs.length > 0 && rs.every(r => bulkSel.has(r.dataset.id)); });
+  bulkBar();
+}
+function bulkApply(){
+  const v = String((document.getElementById('bulkVal') || {}).value || '').trim();
+  const ls = [...bulkSel].map(byId).filter(Boolean), nn = ls.length + ' logo' + (ls.length === 1 ? '' : 's');
+  if (['status', 'flag', 'check', 'boxSt', 'ccSt', 'school', 'digBy'].includes(bulkAct) && !v){ toast(bulkAct === 'school' || bulkAct === 'digBy' ? 'Type what to change it to first.' : 'Pick what to change it to first.'); return; }
+  const what = {status:'Change the status to ' + v + ' on ' + nn, flag:'Flag ' + nn + ' as ' + v, unflag:'Remove the flag from ' + nn, archive:'Archive ' + nn, retire:'Retire ' + nn, restore:'Restore ' + nn,
+    school:'Set School / Account to ' + v + ' on ' + nn, digBy:'Set Digitized by to ' + v + ' on ' + nn, check:'Set Setup Check to ' + (v === 'ok' ? 'Verified' : 'Not checked') + ' on ' + nn,
+    boxSt:'Set Box drive to ' + v + ' on ' + nn, ccSt:'Set Wilcom card to ' + v + ' on ' + nn}[bulkAct];
+  const names = ls.map(l => l.emb || l.id), list = '\n\n' + names.slice(0, 15).join('\n') + (names.length > 15 ? '\n…and ' + (names.length - 15) + ' more' : '');
+  if (!confirm(what + '?' + list)) return;
+  let done = 0; bulkQuiet = true;
+  try {
+    ls.forEach(l => {
+      const before = DB.edits.length;
+      if (bulkAct === 'status') setField(l, 'status', v === NO_STATUS ? '' : v);
+      else if (bulkAct === 'flag') setField(l, 'flag', v);
+      else if (bulkAct === 'unflag') setField(l, 'flag', '');
+      else if (bulkAct === 'archive' || bulkAct === 'retire'){ if (!inactive(l)) setField(l, 'status', bulkAct === 'retire' ? RETIRED : ARCH); }
+      else if (bulkAct === 'restore'){ if (inactive(l)){ const e = DB.edits.filter(x => x.id === l.id && x.what === 'Status' && (x.to === ARCH || x.to === RETIRED)).sort((a, b) => b.ts.localeCompare(a.ts))[0];
+        let prev = e ? e.from : ''; if (prev === ARCH || prev === RETIRED) prev = ''; setField(l, 'status', prev); } }
+      else if (bulkAct === 'school' || bulkAct === 'digBy') setField(l, bulkAct, v);
+      else if (bulkAct === 'boxSt') setField(l, 'boxSt', v === NOT_SET ? '' : v);
+      else if (bulkAct === 'check'){ DB.check = DB.check || {}; const was = DB.check[l.id];
+        if (v === 'ok' && !(was && was.res === 'ok')){ DB.check[l.id] = {res:'ok', note:'', ts:nowStamp().replace('T', ' ')}; logEdit(l, 'Setup Check', was ? 'Flagged' : '', 'Verified'); }
+        else if (v === 'none' && was){ delete DB.check[l.id]; logEdit(l, 'Setup Check', was.res === 'ok' ? 'Verified' : 'Flagged', 'Not checked (by hand)'); } }
+      else if (bulkAct === 'ccSt'){ const nv = v === NOT_SET ? '' : v; if ((l.ccSt || '') !== nv){ logEdit(l, 'Color card', l.ccSt || '', nv || '(none)'); l.ccSt = nv; l.ccDate = nv ? nowStamp().slice(0, 10) : ''; } }
+      if (DB.edits.length > before) done++;
+    });
+  } finally { bulkQuiet = false; }
+  if (!done){ toast('Nothing to change: they already match.'); return; }
+  touch(); bulkSel.clear(); bulkVal = ''; state.open = ''; render();
+  toast('Done: ' + done + ' logo' + (done === 1 ? '' : 's') + ' changed' + (done < ls.length ? ' (' + (ls.length - done) + ' already matched)' : '') + '.', 5000);
+}
+document.addEventListener('change', e => {
+  if (e.target.id === 'bulkAct'){ bulkAct = e.target.value; bulkVal = ''; bulkBar(); return; }
+  if (e.target.id === 'bulkVal') bulkVal = e.target.value;
+});
+document.addEventListener('input', e => { if (e.target.id === 'bulkVal') bulkVal = e.target.value; });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'bulkVal' && e.target.tagName === 'INPUT'){ e.preventDefault(); bulkApply(); } });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-bulk]'); if (!b) return; e.preventDefault();
+  if (b.dataset.bulk === 'clear'){ bulkSel.clear(); bulkSync(); return; }
+  if (b.dataset.bulk === 'all'){ document.querySelectorAll('#page tr.row[data-id]').forEach(r => bulkSel.add(r.dataset.id)); bulkSync(); return; }
+  bulkApply(); });
 page.addEventListener('input', e => { if (e.target.id !== 'aSearch') return; state.audit.q = e.target.value; saveUi(); const pos = e.target.selectionStart; render(); const n = document.getElementById('aSearch'); n.focus(); n.setSelectionRange(pos, pos); });
 page.addEventListener('keydown', e => { const t = e.target; if (!(e.key === 'Enter' && (e.ctrlKey || e.metaKey) && t.classList && t.classList.contains('note-in'))) return;   // LL v1.08: Ctrl+Enter saves the note
   e.preventDefault(); if (addNote(t.dataset.nid, t.value)){ render(); toast('Note added.'); } });
