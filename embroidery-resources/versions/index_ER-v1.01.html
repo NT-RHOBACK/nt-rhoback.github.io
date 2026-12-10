@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Embroidery Resources</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2329304E'/%3E%3Cpath d='M10 9h12M10 16h12M10 23h8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --page:#f6f7f9; --card:#ffffff; --ink:#191919; --ink2:#666666; --ink3:#8a8a8a;
+  --line:#e7e7e7; --axis:#c2c2c2; --accent:#257de0; --accent-soft:#e8f1fc;
+  --good:#0aac23; --good-ink:#006c10; --warn:#fbb315; --warn-ink:#8a5a00; --bad:#dc3c3d;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px 60px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1080px;margin:0 auto;padding:14px 24px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.vbadge{font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.spacer{flex:1}
+.pill{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--axis)}
+.dot.ok{background:var(--good)} .dot.bad{background:var(--bad)} .dot.busy{background:var(--warn)}
+.search{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:240px;background:#fff}
+.search:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.tabs{max-width:1080px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tab{border:0;background:none;padding:12px 14px 11px;color:var(--ink2);border-bottom:3px solid transparent;font-weight:600;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .cnt{font-size:12px;font-weight:600;background:#f0f0f0;color:var(--ink2);border-radius:20px;padding:0 7px;margin-left:6px}
+h1{font-size:26px;margin:26px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 20px}
+h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.muted{color:var(--ink2)} .small{font-size:13px} .tiny{font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:14px}
+.btn:hover{border-color:var(--axis)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(.95)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:2px 9px;font-size:13px}
+.btn.link{border:0;background:none;color:var(--accent);padding:0}
+.btn.on{background:var(--accent-soft);border-color:#bcd6f6;color:#1b64be;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:12px;border-radius:20px;padding:1px 8px;background:#f0f0f0;color:var(--ink2);white-space:nowrap;font-weight:500}
+.tag.blue{background:var(--accent-soft);color:#1b64be}
+.tag.green{background:#e3f6e6;color:var(--good-ink)}
+.tag.yellow{background:#fff3d6;color:var(--warn-ink)}
+.tag.purple{background:#efe8fb;color:#5b3aa0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:5px 12px;color:var(--ink2);border-left:1px solid var(--line);font-size:14px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--accent-soft);color:#1b64be;font-weight:600}
+.hide{display:none!important}
+.banner{background:#fff8e6;border:1px solid #f3d58a;border-radius:var(--radius);padding:12px 16px;margin:16px 0}
+.banner.blue{background:var(--accent-soft);border-color:#bcd6f6}
+.banner.red{background:#fdecec;border-color:#f3b9b9}
+.text p{margin:0 0 6px} .text ul{margin:4px 0 6px;padding-left:20px} .text li{margin:2px 0}
+/* to do */
+.progress{height:8px;background:#eef0f3;border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.progress div{height:100%;background:var(--good);border-radius:4px}
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ghead h2{margin:0}
+.item{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .ck{width:20px;height:20px;margin-top:2px;accent-color:var(--good);cursor:pointer;flex:none}
+.item .body{flex:1;min-width:0}
+.item .title{font-weight:600}
+.item.done .title{text-decoration:line-through;color:var(--ink2)}
+.item .meta{font-size:12px;color:var(--ink3);margin-top:4px}
+.item .acts{flex:none;display:flex;gap:6px;align-items:flex-start}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{width:92px;height:72px;border:1px solid var(--line);border-radius:8px;object-fit:cover;cursor:zoom-in;background:#f2f3f5}
+.note{background:#fafafa;border-left:3px solid var(--line);padding:4px 10px;margin-top:6px;font-size:14px;color:var(--ink2)}
+/* processes */
+.proc{border-top:1px solid var(--line);padding:12px 0}
+.proc:first-of-type{border-top:0}
+.proc .ph{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.proc .ph .arrow{color:var(--ink3);width:14px;flex:none;margin-top:2px;transition:transform .15s}
+.proc.open .ph .arrow{transform:rotate(90deg)}
+.proc .pname{font-weight:600}
+.proc .pbody{display:none;padding:10px 0 4px 24px}
+.proc.open .pbody{display:block}
+.proc ol{margin:4px 0 10px;padding-left:22px} .proc ol>li{margin:5px 0}
+.proc ol ul{margin:3px 0;padding-left:18px;color:var(--ink2)}
+.proc h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:12px 0 4px}
+.rules{margin:4px 0;padding-left:20px} .rules li{margin:3px 0}
+/* resources */
+.res{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.res:first-of-type{border-top:0}
+.res .body{flex:1;min-width:0}
+.res .n{font-weight:600}
+/* search */
+.hit{padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.hit:first-of-type{border-top:0}
+.hit:hover .n{color:var(--accent)}
+mark{background:#fff0b3;color:inherit;border-radius:2px}
+.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{background:#fff0b3}100%{background:transparent}}
+/* drawer + modal */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(600px,96vw);background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.08);z-index:20;display:none;flex-direction:column}
+.drawer.on{display:flex}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer .db{padding:16px 20px;overflow:auto;flex:1}
+.drawer .df{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:10px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+.fld textarea{min-height:90px;resize:vertical}
+.fld .hint{font-size:12px;color:var(--ink3);margin-top:3px}
+.pedit{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.pedit img{width:70px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.pedit input{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:var(--radius);padding:22px 24px;max-width:420px;width:100%}
+.light{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.light.on{display:flex}
+.light img{max-width:94vw;max-height:82vh;border-radius:6px;background:#fff}
+.light .cap{color:#fff;margin-top:12px;max-width:900px;text-align:center;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191919;color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:60}
+.empty{color:var(--ink2);font-size:14px;padding:6px 0}
+@media (max-width:700px){.search{width:100%}}
+
+/* ===== ER v1.01: Rhoback theme (same look as the NetSuite portal / Logo Library), Aptos font ===== */
+:root{--navy:#1c2340;--navy2:#29304E;--slate:#49516C;--red:#BF2033;--peri:#E6EAF6;
+  --page:#f5f7fb; --ink:#1c2340; --ink2:#49516C; --ink3:#8892a0; --line:#e2e6ef; --axis:#d1d6de;
+  --accent:#29304E; --accent-soft:#E6EAF6; --good-ink:#2f7a4d; --radius:10px}
+html,body{font-family:'Aptos','Aptos Display','Segoe UI','DM Sans',sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+.top-bar{background:var(--navy2);color:rgba(255,255,255,.9);font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:8px 24px;text-align:center}
+header{border-bottom:2px solid var(--line)}
+.top{padding:10px 24px 0}
+.ridge{display:flex;gap:3px}.ridge span{width:3px;height:22px;border-radius:1px}.ridge .r{background:var(--red)}.ridge .n{background:var(--navy2)}
+.brand{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--navy2)}
+.vbadge{padding:1px 7px;border-radius:9px;background:#f0f1f5;border:1px solid #cdd0dc;color:var(--slate);font-size:11px;font-weight:600;letter-spacing:.02em}
+.search{border-color:var(--axis);border-radius:18px;padding:6px 12px;font-size:13px;color:var(--navy)}
+.search:focus{outline:2px solid var(--peri);border-color:var(--slate)}
+.pill{color:var(--slate)}
+.tab{padding:12px 18px;font-size:14px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);border-bottom-width:2px}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--red)}
+.tab .cnt{border-radius:11px;letter-spacing:0;background:#eef0f4;color:#4a5568}
+h1{font-size:22px;font-weight:700;color:var(--navy);margin:24px 0 2px}
+h2{color:var(--navy);font-size:15px}
+.sub{color:var(--ink2)}
+.card{border-color:var(--line);border-radius:10px;box-shadow:none}
+a{color:var(--navy2);text-decoration:underline;text-decoration-color:#b8bfd3;text-underline-offset:2px}
+a:hover{text-decoration-color:var(--navy2)}
+a.n,.btn.link{text-decoration:none;color:var(--navy2);font-weight:600}
+a.n:hover{text-decoration:underline}
+.btn{border-color:var(--axis);border-radius:8px;color:var(--navy);font-weight:600;font-size:13px}
+.btn:hover{background:#f4f6f8;border-color:var(--axis)}
+.btn.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.primary:hover{background:var(--slate);filter:none}
+.btn.on{background:var(--peri);border-color:#c4cbe3;color:var(--navy2)}
+.btn.danger{color:#c0392b}
+.seg{border-color:var(--axis)}
+.seg button{color:var(--slate);font-size:13px;font-weight:500}
+.seg button.on{background:var(--peri);color:var(--navy2);font-weight:700}
+.tag{border-radius:11px;padding:2px 9px;font-size:11px;font-weight:600;line-height:1.5;background:#eef0f4;color:#4a5568}
+.tag.blue{background:var(--peri);color:var(--navy2)}
+.tag.purple{background:var(--navy2);color:#fff}
+.tag.green{background:#e0efe1;color:#2f7a4d}
+.tag.yellow{background:#fef2d5;color:#b7791f}
+.banner{border-radius:10px}
+.banner.blue{background:var(--peri);border-color:#c4cbe3;color:var(--navy2)}
+.progress div{background:#2f7a4d}
+.item .ck{accent-color:var(--navy2)}
+.item.done .title{color:var(--ink3)}
+.proc h3{color:var(--ink3);font-size:11px;font-weight:700;letter-spacing:.44px}
+.proc .ph .arrow{color:var(--slate)}
+.note{background:#fafbfc;border-left-color:var(--axis)}
+.thumb{border-color:var(--line);background:#f4f6f9}
+.drawer .dh b{color:var(--navy);font-size:16px}
+.fld label{color:var(--slate)}
+.fld input,.fld select,.fld textarea{border-color:var(--axis);border-radius:7px;color:var(--navy)}
+#toast{background:var(--navy2);border-radius:10px}
+mark{background:#fde9b8}
+</style>
+</head>
+<body>
+<header>
+  <div class="top-bar">Rhoback &mdash; Embroidery</div>
+  <div class="top">
+    <div class="ridge"><span class="r"></span><span class="n"></span></div>
+    <div class="brand">Embroidery Resources</div>
+    <span class="vbadge" id="vbadge"></span>
+    <div class="spacer"></div>
+    <input class="search hide" id="q" type="search" placeholder="Search everything" autocomplete="off">
+    <div class="pill hide" id="whoPill"></div>
+    <button class="btn sm hide" id="editBtn" title="Add, change or remove items">Edit mode</button>
+    <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
+  </div>
+  <nav class="tabs hide" id="tabs">
+    <button class="tab" data-tab="start">Start Here</button>
+    <button class="tab" data-tab="todo">To Do</button>
+    <button class="tab" data-tab="procs">Processes</button>
+    <button class="tab" data-tab="res">Resources &amp; Links</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div id="connectCard" class="card" style="margin-top:24px">
+    <h2>Connect the Embroidery Resources folder</h2>
+    <p class="muted small" style="margin:0 0 12px">This page reads everything from the <b>Embroidery Resources</b> folder in OneDrive. Nothing is stored on this website.<br>
+    Open it in <b>Chrome or Edge on a computer</b>, click Connect, and pick the <b>Embroidery Resources</b> folder (the one with <i>Embroidery Resources.xlsx</i> in it). If you can't find the folder, make sure the shared folder is synced to this computer (in OneDrive online: <i>Add shortcut to My files</i>, or <i>Sync</i>).<br>
+    After the first time, you only click Reconnect once per visit.</p>
+    <button class="btn primary" id="connectBtn">Connect folder</button>
+    <span class="muted small" id="connectMsg" style="margin-left:8px"></span>
+  </div>
+  <div id="banners"></div>
+  <main id="view"></main>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="dh"><b id="drTitle"></b><div class="spacer"></div><button class="btn" id="drClose">Close</button></div>
+  <div class="db" id="drBody"></div>
+  <div class="df" id="drFoot"></div>
+</div>
+<div class="modal" id="whoModal"><div class="box">
+  <h2>Who's viewing?</h2>
+  <p class="muted small" style="margin:0 0 14px">This is saved in this browser, so you only pick once. Check-offs show your name.</p>
+  <div class="row" id="whoBtns"></div>
+</div></div>
+<div class="light" id="light"><img id="lightImg" alt=""><div class="cap" id="lightCap"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const VERSION = 'ER v1.01';
+const XL = 'Embroidery Resources.xlsx', FOLDER = 'Embroidery Resources';
+const LS = {who:'embRes_who', ui:'embRes_ui_v1', cache:'embRes_cache_v1'};
+// Sheets this page writes. Any other sheet (Lists, People, ones you add) is kept exactly as it is.
+const SHEETS = {
+  start:   {name:'Start Here', headers:['Order','Heading','Text']},
+  todo:    {name:'To Do',      headers:['ID','Group','Item','Details','For','Status','Pictures','Notes','Done by','Done on','Order','Added']},
+  procs:   {name:'Processes',  headers:['ID','Process','Department','Summary','Steps','Rules','Review','Order','Added']},
+  res:     {name:'Resources',  headers:['ID','Category','Name','Link','Notes','Order','Added']},
+  pics:    {name:'Pictures',   headers:['File','Caption']},
+  log:     {name:'Change Log', headers:['When','Who','What']},
+  deleted: {name:'Deleted',    headers:['Sheet','Deleted on','Deleted by','Row (JSON)']}
+};
+const DEF_LISTS = {status:['Not started','In progress','Done'], for:['Both'], review:['Draft','Ready'], cats:['Quick Turn','Tools','Training','Chats','Contacts','Files']};
+
+let dir = null, DATA = null, PEOPLE = [], LISTS = {...DEF_LISTS}, lastMod = 0, chain = Promise.resolve(), busy = 0;
+let WHO = localStorage.getItem(LS.who) || '';
+let UI = Object.assign({tab:'start', edit:false, show:'all', open:{}}, JSON.parse(localStorage.getItem(LS.ui) || '{}'));
+UI.q = '';
+const picCache = {};
+
+/* ---------- helpers ---------- */
+function $(s, r=document){ return r.querySelector(s); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function nowIso(){ const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function today(){ return nowIso().slice(0,10); }
+function fmtWhen(s){ if(!s) return ''; const d=new Date(String(s).length<=10 ? s+'T00:00' : s); if(isNaN(d)) return s; return d.toLocaleDateString([], {month:'short', day:'numeric'}) + (String(s).length>10 ? ', '+d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}) : ''); }
+function num(v, d=0){ const n=parseFloat(v); return isNaN(n) ? d : n; }
+function lines(s){ return String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }
+function sleep(ms){ return new Promise(r=>setTimeout(r, ms)); }
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+function saveUI(){ const {q, ...keep} = UI; localStorage.setItem(LS.ui, JSON.stringify(keep)); }
+function role(){ const p = PEOPLE.find(p=>p.name.toLowerCase()===WHO.toLowerCase()); return p ? p.role : 'Viewer'; }
+function isEditor(){ return role().toLowerCase()==='editor'; }
+function editing(){ return isEditor() && UI.edit; }
+function byOrder(a,b){ return num(a.Order,1e9)-num(b.Order,1e9); }
+// Escape, then turn web links and email addresses into links
+function linkify(s){
+  return esc(s).replace(/(https?:\/\/[^\s<]+)|([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, (m, url, mail) =>
+    url ? '<a href="'+url+'" target="_blank" rel="noopener">'+url+'</a>' : '<a href="mailto:'+mail+'">'+mail+'</a>');
+}
+function hl(html){   // highlight the search words (outside tags)
+  const q = UI.q.trim(); if(!q) return html;
+  const words = q.split(/\s+/).filter(w=>w.length>1).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  if(!words.length) return html;
+  const re = new RegExp('('+words.join('|')+')', 'gi');
+  return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, txt) => tag ? tag : txt.replace(re, '<mark>$1</mark>'));
+}
+function textBlock(s){   // one line = paragraph; several lines = bullet list
+  const ls = lines(s); if(!ls.length) return '';
+  if(ls.length===1) return '<div class="text"><p>'+hl(linkify(ls[0]))+'</p></div>';
+  return '<div class="text"><ul>'+ls.map(l=>'<li>'+hl(linkify(l.replace(/^[-•]\s*/,'')))+'</li>').join('')+'</ul></div>';
+}
+
+/* ---------- folder access ---------- */
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('embRes',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function kvGet(k){ const db=await idb(); return new Promise(res=>{ const r=db.transaction('kv').objectStore('kv').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); }
+async function kvSet(k,v){ const db=await idb(); return new Promise(res=>{ const t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); }); }
+async function walk(d, path, create=false){
+  const parts = path.split('/').filter(Boolean);
+  try{
+    for(let i=0;i<parts.length-1;i++) d = await d.getDirectoryHandle(parts[i], {create});
+    return await d.getFileHandle(parts[parts.length-1], {create});
+  }catch(e){ return null; }
+}
+async function exists(d, path){ return !!(await walk(d, path)); }
+async function useFolder(picked){
+  if(await exists(picked, XL)){ dir = picked; }
+  else { try{ const sub = await picked.getDirectoryHandle(FOLDER); if(await exists(sub, XL)) dir = sub; else return false; }catch(e){ return false; } }
+  await kvSet('dir', picked);
+  return true;
+}
+async function connect(){
+  if(!window.showDirectoryPicker){ $('#connectMsg').textContent = 'Open this page in Chrome or Edge on a computer.'; return; }
+  try{
+    const picked = await window.showDirectoryPicker({id:'embres', mode:'readwrite', startIn:'documents'});
+    if(!await useFolder(picked)){ $('#connectMsg').textContent = "That folder doesn't have Embroidery Resources.xlsx in it. Pick the Embroidery Resources folder."; return; }
+    await afterConnect();
+  }catch(e){ if(e.name!=='AbortError') $('#connectMsg').textContent = 'Could not connect: '+e.message; }
+}
+async function reconnect(){
+  const h = await kvGet('dir'); if(!h) return connect();
+  try{ if(await h.requestPermission({mode:'readwrite'})==='granted' && await useFolder(h)) return afterConnect(); }catch(e){}
+  return connect();
+}
+async function tryAuto(){
+  if(!window.showDirectoryPicker){ $('#connectMsg').textContent = 'Open this page in Chrome or Edge on a computer.'; $('#connectBtn').disabled = true; return; }
+  const h = await kvGet('dir');
+  if(h){
+    $('#connectBtn').textContent = 'Reconnect';
+    try{ if(await h.queryPermission({mode:'readwrite'})==='granted' && await useFolder(h)) return afterConnect(); }catch(e){}
+  }
+}
+async function afterConnect(){
+  $('#connectCard').classList.add('hide');
+  ['#tabs','#q','#whoPill'].forEach(s=>$(s).classList.remove('hide'));
+  const ok = await reload();
+  if(!ok) return;
+  if(!WHO || !PEOPLE.some(p=>p.name.toLowerCase()===WHO.toLowerCase())) askWho();
+  render();
+  setInterval(checkForChanges, 60000);
+  addEventListener('focus', checkForChanges);
+}
+
+/* ---------- reading + writing the Excel ---------- */
+function readSheet(wb, key){
+  const spec = SHEETS[key], ws = wb.Sheets[spec.name];
+  if(!ws) return {headers:[...spec.headers], rows:[], cols:null};
+  const aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:false});
+  const headers = (aoa[0] || []).map(h=>String(h).trim());
+  spec.headers.forEach(h=>{ if(!headers.includes(h)) headers.push(h); });
+  const rows = aoa.slice(1).filter(r=>r.some(v=>String(v).trim()!=='')).map(r=>{
+    const o = {}; headers.forEach((h,i)=>{ if(h) o[h] = r[i]===undefined ? '' : String(r[i]); }); return o;
+  });
+  return {headers, rows, cols: ws['!cols'] || null};
+}
+function parseWorkbook(wb){
+  const D = {};
+  for(const k of Object.keys(SHEETS)) D[k] = readSheet(wb, k);
+  return D;
+}
+function readSide(wb){
+  const pws = wb.Sheets['People'];
+  PEOPLE = pws ? XLSX.utils.sheet_to_json(pws, {defval:'', raw:false}).filter(r=>r.Name).map(r=>({name:String(r.Name).trim(), role:String(r.Role||'Viewer').trim()})) : [];
+  const lws = wb.Sheets['Lists'];
+  LISTS = {...DEF_LISTS};
+  if(lws){
+    const rows = XLSX.utils.sheet_to_json(lws, {defval:'', raw:false});
+    const col = n => rows.map(r=>String(r[n]||'').trim()).filter(Boolean);
+    if(col('Status').length) LISTS.status = col('Status');
+    if(col('For').length) LISTS.for = col('For');
+    if(col('Review').length) LISTS.review = col('Review');
+    if(col('Resource categories').length) LISTS.cats = col('Resource categories');
+  }
+}
+async function readFile(){
+  const fh = await walk(dir, XL); if(!fh) throw new Error('Embroidery Resources.xlsx is missing from the folder.');
+  const f = await fh.getFile(); const buf = await f.arrayBuffer();
+  const wb = XLSX.read(buf, {type:'array', cellStyles:true});
+  return {fh, buf, wb, mod:f.lastModified};
+}
+async function reload(){
+  try{
+    const {wb, mod} = await readFile();
+    DATA = parseWorkbook(wb); readSide(wb); lastMod = mod;
+    localStorage.setItem(LS.cache, JSON.stringify({at:nowIso()}));
+    setPill('ok', 'Up to date');
+    return true;
+  }catch(e){
+    setPill('bad', "Can't read the Excel");
+    $('#banners').innerHTML = '<div class="banner red">Could not read <b>Embroidery Resources.xlsx</b>: '+esc(e.message)+' <button class="btn sm" onclick="location.reload()">Try again</button></div>';
+    return false;
+  }
+}
+async function checkForChanges(){
+  if(!dir || busy) return;
+  try{
+    const fh = await walk(dir, XL); if(!fh) return;
+    const f = await fh.getFile();
+    if(f.lastModified !== lastMod){ await reload(); render(); }
+  }catch(e){}
+}
+function buildWorkbook(D, freshWb){
+  const wb = XLSX.utils.book_new();
+  const managed = Object.fromEntries(Object.entries(SHEETS).map(([k,s])=>[s.name,k]));
+  const order = [...freshWb.SheetNames];
+  Object.values(SHEETS).forEach(s=>{ if(!order.includes(s.name)) order.push(s.name); });
+  for(const name of order){
+    const key = managed[name];
+    if(!key){ XLSX.utils.book_append_sheet(wb, freshWb.Sheets[name], name); continue; }
+    const t = D[key];
+    const extra = [];
+    t.rows.forEach(r=>Object.keys(r).forEach(h=>{ if(!t.headers.includes(h) && !extra.includes(h)) extra.push(h); }));
+    const headers = t.headers.concat(extra);
+    const aoa = [headers].concat(t.rows.map(r=>headers.map(h=>{ const v = r[h] ?? ''; return (h==='Order' && v!=='' && !isNaN(v)) ? Number(v) : v; })));
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    if(t.cols) ws['!cols'] = t.cols;
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  }
+  return wb;
+}
+async function backupOnce(buf){
+  try{
+    const name = 'Backups/Embroidery Resources '+today()+'.xlsx';
+    if(await exists(dir, name)) return;
+    const h = await walk(dir, name, true); const w = await h.createWritable(); await w.write(buf); await w.close();
+  }catch(e){}
+}
+// Every change re-reads the Excel first, applies just that change, then saves,
+// so two people's changes don't overwrite each other.
+function commit(mutate, what){
+  busy++; setPill('busy', 'Saving…');
+  chain = chain.then(()=>doCommit(mutate, what)).finally(()=>{ busy--; });
+  return chain;
+}
+async function doCommit(mutate, what){
+  let err = null;
+  for(let attempt=0; attempt<4; attempt++){
+    try{
+      const {fh, buf, wb} = await readFile();
+      const D = parseWorkbook(wb);
+      mutate(D);
+      if(what) D.log.rows.push({When:nowIso(), Who:WHO||'?', What:what});
+      await backupOnce(buf);
+      const out = XLSX.write(buildWorkbook(D, wb), {bookType:'xlsx', type:'array'});
+      const w = await fh.createWritable(); await w.write(out); await w.close();
+      DATA = D; readSide(wb); lastMod = (await fh.getFile()).lastModified;
+      setPill('ok', 'Saved '+new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
+      render();
+      return true;
+    }catch(e){ err = e; await sleep(2500); }
+  }
+  const locked = /lock|modif|busy|in use/i.test(err && (err.name+err.message) || '');
+  setPill('bad', 'Not saved');
+  toast(locked ? "Couldn't save: close Embroidery Resources.xlsx in Excel, then try again." : "Couldn't save. You may only have view access to this folder.", 5000);
+  await reload(); render();
+  return false;
+}
+function setPill(kind, text){
+  const p = $('#savePill');
+  p.innerHTML = '<span class="dot '+(kind==='ok'?'ok':kind==='bad'?'bad':kind==='busy'?'busy':'')+'"></span><span>'+esc(text)+'</span>';
+}
+function nextId(rows, prefix){ let m = 0; rows.forEach(r=>{ const n = parseInt(String(r.ID||'').replace(/\D/g,''),10); if(n>m) m=n; }); return prefix+pad(m+1); }
+function moveToDeleted(D, key, id){
+  const t = D[key]; const i = t.rows.findIndex(r=>r.ID===id); if(i<0) return;
+  const [row] = t.rows.splice(i,1);
+  D.deleted.rows.push({'Sheet':SHEETS[key].name, 'Deleted on':nowIso(), 'Deleted by':WHO, 'Row (JSON)':JSON.stringify(row)});
+}
+
+/* ---------- pictures + files from the folder ---------- */
+async function fileUrl(path){
+  if(picCache[path]) return picCache[path];
+  const h = await walk(dir, path); if(!h) return null;
+  return (picCache[path] = URL.createObjectURL(await h.getFile()));
+}
+function caption(file){ const r = DATA.pics.rows.find(p=>p.File===file); return r ? r.Caption : ''; }
+function fillPics(root=document){
+  root.querySelectorAll('img[data-pic]').forEach(async img=>{
+    const u = await fileUrl('Images/'+img.dataset.pic);
+    if(u) img.src = u; else img.alt = 'Missing: '+img.dataset.pic;
+  });
+}
+function thumbs(list){
+  const files = lines(list); if(!files.length) return '';
+  return '<div class="thumbs">'+files.map(f=>'<img class="thumb" data-pic="'+esc(f)+'" title="'+esc(caption(f)||f)+'" alt="">').join('')+'</div>';
+}
+async function openLink(link){
+  link = String(link||'').trim(); if(!link) return;
+  if(/^https?:\/\//i.test(link) || /^mailto:/i.test(link)){ window.open(link, '_blank', 'noopener'); return; }
+  const u = await fileUrl(link.replace(/\\/g,'/'));
+  if(u) window.open(u, '_blank'); else toast("Can't find "+link+' in the folder.');
+}
+function lightbox(file){
+  $('#lightImg').src = picCache['Images/'+file] || ''; $('#lightCap').textContent = caption(file) || file;
+  fileUrl('Images/'+file).then(u=>{ if(u) $('#lightImg').src = u; });
+  $('#light').classList.add('on');
+}
+async function savePicture(file){
+  const ext = (file.name.match(/\.[a-z0-9]+$/i) || ['.png'])[0];
+  let base = (file.name && !/^image\.\w+$/i.test(file.name)) ? file.name.replace(/\.[a-z0-9]+$/i,'') : 'Pasted '+nowIso().replace('T',' ').replace(':','');
+  base = base.replace(/[\\/:*?"<>|]/g,'-');
+  let name = base+ext, n = 2;
+  while(await exists(dir, 'Images/'+name)) name = base+' ('+(n++)+')'+ext;
+  const h = await walk(dir, 'Images/'+name, true); const w = await h.createWritable(); await w.write(file); await w.close();
+  return name;
+}
+async function saveFile(file){
+  let base = file.name.replace(/\.[a-z0-9]+$/i,'').replace(/[\\/:*?"<>|]/g,'-'), ext = (file.name.match(/\.[a-z0-9]+$/i)||[''])[0];
+  let name = base+ext, n = 2;
+  while(await exists(dir, 'Files/'+name)) name = base+' ('+(n++)+')'+ext;
+  const h = await walk(dir, 'Files/'+name, true); const w = await h.createWritable(); await w.write(file); await w.close();
+  return 'Files/'+name;
+}
+
+/* ---------- who's viewing ---------- */
+function askWho(){
+  $('#whoBtns').innerHTML = PEOPLE.map(p=>'<button class="btn" data-who="'+esc(p.name)+'">'+esc(p.name)+'</button>').join('') || '<span class="muted">Add names to the People sheet.</span>';
+  $('#whoModal').classList.add('on');
+}
+$('#whoBtns').addEventListener('click', e=>{
+  const b = e.target.closest('[data-who]'); if(!b) return;
+  WHO = b.dataset.who; localStorage.setItem(LS.who, WHO);
+  $('#whoModal').classList.remove('on'); render();
+});
+
+/* ---------- views ---------- */
+function visibleProcs(){ return DATA.procs.rows.filter(p=>isEditor() || String(p.Review).toLowerCase()==='ready').sort(byOrder); }
+function todoGroups(){
+  const groups = [];
+  [...DATA.todo.rows].sort(byOrder).forEach(r=>{ const g = r.Group || 'Other'; if(!groups.includes(g)) groups.push(g); });
+  return groups;
+}
+function isDone(r){ return String(r.Status).toLowerCase()==='done'; }
+
+function render(){
+  if(!DATA) return;
+  $('#vbadge').textContent = VERSION;
+  $('#whoPill').innerHTML = WHO ? 'Viewing as <b>'+esc(WHO)+'</b> <button class="btn link small" id="whoChange">change</button>' : '';
+  const ed = $('#editBtn'); ed.classList.toggle('hide', !isEditor()); ed.classList.toggle('on', editing()); ed.textContent = editing() ? 'Editing: on' : 'Edit mode';
+  const open = DATA.todo.rows.filter(r=>!isDone(r)).length;
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.toggle('on', !UI.q && t.dataset.tab===UI.tab);
+    if(t.dataset.tab==='todo') t.innerHTML = 'To Do<span class="cnt">'+open+'</span>';
+  });
+  const v = $('#view');
+  if(UI.q.trim()) v.innerHTML = viewSearch();
+  else v.innerHTML = ({start:viewStart, todo:viewTodo, procs:viewProcs, res:viewRes}[UI.tab] || viewStart)();
+  fillPics(v);
+}
+
+function viewStart(){
+  const secs = [...DATA.start.rows].sort(byOrder);
+  const all = DATA.todo.rows.length, done = DATA.todo.rows.filter(isDone).length;
+  const mine = DATA.todo.rows.filter(r=>!isDone(r) && WHO && String(r.For).toLowerCase()===WHO.toLowerCase()).length;
+  const recent = [...DATA.log.rows].reverse().slice(0, 8);
+  let h = '<h1>Start Here</h1><p class="sub">Everything for embroidery in one place.</p>';
+  h += secs.map(s=>'<div class="card" id="it-S'+esc(s.Order)+'"><div class="row" style="justify-content:space-between"><h2>'+hl(esc(s.Heading))+'</h2>'+(editing()?'<button class="btn sm" data-edit="start" data-id="'+esc(s.Order)+'">Edit</button>':'')+'</div>'+textBlock(s.Text)+'</div>').join('');
+  if(editing()) h += '<p><button class="btn" data-add="start">+ Add a section</button></p>';
+  h += '<div class="card"><h2>To Do at a glance</h2><div class="progress"><div style="width:'+(all?Math.round(done/all*100):0)+'%"></div></div>'+
+       '<div class="small muted">'+done+' of '+all+' done'+(mine?' · <b>'+mine+'</b> open for you':'')+' · <button class="btn link small" data-go="todo">Open To Do</button></div></div>';
+  if(recent.length) h += '<div class="card"><h2>Recent changes</h2>'+recent.map(r=>'<div class="small" style="padding:4px 0"><span class="muted">'+esc(fmtWhen(r.When))+' · '+esc(r.Who)+'</span> &nbsp;'+linkify(r.What)+'</div>').join('')+'</div>';
+  return h;
+}
+
+function todoItem(r){
+  const done = isDone(r);
+  const forTag = r.For ? (r.For==='Both' ? '<span class="tag">Together</span>' : (WHO && r.For.toLowerCase()===WHO.toLowerCase()) ? '<span class="tag purple">For you</span>' : '<span class="tag blue">For '+esc(r.For)+'</span>') : '';
+  const st = String(r.Status).toLowerCase()==='in progress' ? '<span class="tag yellow">In progress</span>' : '';
+  return '<div class="item'+(done?' done':'')+'" id="it-'+esc(r.ID)+'">'+
+    '<input type="checkbox" class="ck" data-check="'+esc(r.ID)+'"'+(done?' checked':'')+' title="'+(done?'Mark not done':'Check off')+'">'+
+    '<div class="body"><div class="row" style="gap:8px"><span class="title">'+hl(esc(r.Item))+'</span>'+forTag+st+'</div>'+
+    textBlock(r.Details)+thumbs(r.Pictures)+
+    (r.Notes ? '<div class="note">'+hl(linkify(r.Notes)).replace(/\n/g,'<br>')+'</div>' : '')+
+    (done && (r['Done by']||r['Done on']) ? '<div class="meta">Done'+(r['Done by']?' by '+esc(r['Done by']):'')+(r['Done on']?' · '+esc(fmtWhen(r['Done on'])):'')+'</div>' : '')+
+    '</div>'+(editing()?'<div class="acts"><button class="btn sm" data-edit="todo" data-id="'+esc(r.ID)+'">Edit</button></div>':'')+'</div>';
+}
+function viewTodo(){
+  const rows = DATA.todo.rows, all = rows.length, done = rows.filter(isDone).length;
+  let h = '<h1>To Do</h1><p class="sub">What we\'re working on together. Check items off when they\'re done.</p>';
+  h += '<div class="row" style="margin-bottom:14px"><div class="seg" id="showSeg">'+
+       [['all','All'],['open','Open'],['done','Done']].map(([k,l])=>'<button data-show="'+k+'" class="'+(UI.show===k?'on':'')+'">'+l+'</button>').join('')+'</div>'+
+       '<span class="small muted">'+done+' of '+all+' done</span><div class="spacer"></div>'+(editing()?'<button class="btn primary" data-add="todo">+ Add item</button>':'')+'</div>';
+  const groups = todoGroups();
+  if(!groups.length) return h+'<div class="card empty">Nothing here yet.</div>';
+  for(const g of groups){
+    let items = rows.filter(r=>(r.Group||'Other')===g).sort(byOrder);
+    const gDone = items.filter(isDone).length;
+    if(UI.show==='open') items = items.filter(r=>!isDone(r));
+    if(UI.show==='done') items = items.filter(isDone);
+    if(!items.length && !editing()) continue;
+    h += '<div class="card"><div class="ghead"><h2>'+esc(g)+'</h2><span class="tag">'+gDone+' / '+rows.filter(r=>(r.Group||'Other')===g).length+'</span><div class="spacer"></div>'+
+         (editing()?'<button class="btn sm" data-add="todo" data-group="'+esc(g)+'">+ Add to this group</button>':'')+'</div>'+
+         (items.length ? items.map(todoItem).join('') : '<div class="empty">Nothing '+(UI.show==='done'?'done':'open')+' here.</div>')+'</div>';
+  }
+  return h;
+}
+
+function stepsHtml(s){
+  const ls = lines(s); if(!ls.length) return '';
+  let h = '<ol>', sub = false;
+  ls.forEach((l,i)=>{
+    if(/^[-•]\s*/.test(l)){ if(!sub){ h += '<ul>'; sub = true; } h += '<li>'+hl(linkify(l.replace(/^[-•]\s*/,'')))+'</li>'; }
+    else { if(sub){ h += '</ul>'; sub = false; } h += (i?'</li>':'')+'<li>'+hl(linkify(l)); }
+  });
+  if(sub) h += '</ul>';
+  return h+'</li></ol>';
+}
+function viewProcs(){
+  const ps = visibleProcs();
+  let h = '<h1>Processes</h1><p class="sub">How each kind of request works, step by step. Click a process to open it.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="procs">+ Add process</button></p>';
+  if(!ps.length) return h+'<div class="card empty">Nothing here yet. Processes show up here as they\'re finished.</div>';
+  const drafts = ps.filter(p=>String(p.Review).toLowerCase()!=='ready').length;
+  if(isEditor() && drafts) h += '<div class="banner blue small"><b>'+drafts+' draft'+(drafts>1?'s':'')+'</b> only you can see. When one is right, open it and click <b>Ready to share</b>, so viewers can see it.</div>';
+  h += '<div class="card">';
+  h += ps.map(p=>{
+    const draft = String(p.Review).toLowerCase()!=='ready', open = !!UI.open[p.ID];
+    return '<div class="proc'+(open?' open':'')+'" id="it-'+esc(p.ID)+'">'+
+      '<div class="ph" data-toggle="'+esc(p.ID)+'"><span class="arrow">▶</span><div style="flex:1"><div class="row" style="gap:8px"><span class="pname">'+hl(esc(p.Process))+'</span>'+
+      (p.Department?'<span class="tag blue">'+esc(p.Department)+'</span>':'')+(draft?'<span class="tag yellow">Draft: only you see this</span>':'')+'</div>'+
+      (p.Summary?'<div class="small muted">'+hl(linkify(p.Summary))+'</div>':'')+'</div></div>'+
+      '<div class="pbody">'+(p.Steps?'<h3>Steps</h3>'+stepsHtml(p.Steps):'')+
+      (lines(p.Rules).length?'<h3>Rules</h3><ul class="rules">'+lines(p.Rules).map(l=>'<li>'+hl(linkify(l))+'</li>').join('')+'</ul>':'')+
+      (isEditor()?'<div class="row" style="margin-top:10px">'+(draft?'<button class="btn sm primary" data-ready="'+esc(p.ID)+'">Ready to share</button>':'<button class="btn sm" data-unready="'+esc(p.ID)+'">Back to draft</button>')+
+        (editing()?'<button class="btn sm" data-edit="procs" data-id="'+esc(p.ID)+'">Edit</button>':'')+'</div>':'')+
+      '</div></div>';
+  }).join('');
+  return h+'</div>';
+}
+
+function resRow(r){
+  const link = String(r.Link||'').trim();
+  const isFile = link && !/^https?:|^mailto:/i.test(link);
+  const name = link ? '<a href="#" data-open="'+esc(link)+'" class="n">'+hl(esc(r.Name))+'</a>' : '<span class="n">'+hl(esc(r.Name))+'</span>';
+  return '<div class="res" id="it-'+esc(r.ID)+'"><div class="body"><div class="row" style="gap:8px">'+name+(isFile?'<span class="tag">File</span>':'')+'</div>'+textBlock(r.Notes)+'</div>'+
+    (editing()?'<button class="btn sm" data-edit="res" data-id="'+esc(r.ID)+'">Edit</button>':'')+'</div>';
+}
+function viewRes(){
+  const rows = [...DATA.res.rows].sort(byOrder);
+  const cats = [...LISTS.cats]; rows.forEach(r=>{ const c = r.Category||'Other'; if(!cats.includes(c)) cats.push(c); });
+  let h = '<h1>Resources &amp; Links</h1><p class="sub">Tools, training, chats, contacts and files.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="res">+ Add resource</button></p>';
+  let any = false;
+  for(const c of cats){
+    const items = rows.filter(r=>(r.Category||'Other')===c); if(!items.length) continue; any = true;
+    h += '<div class="card"><div class="ghead"><h2>'+esc(c)+'</h2><div class="spacer"></div>'+(editing()?'<button class="btn sm" data-add="res" data-group="'+esc(c)+'">+ Add here</button>':'')+'</div>'+items.map(resRow).join('')+'</div>';
+  }
+  return any ? h : h+'<div class="card empty">Nothing here yet.</div>';
+}
+
+function viewSearch(){
+  const q = UI.q.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const match = (...f) => { const t = f.join(' ').toLowerCase(); return words.every(w=>t.includes(w)); };
+  const hits = [];
+  DATA.start.rows.forEach(s=>{ if(match(s.Heading, s.Text)) hits.push({tab:'start', id:'S'+s.Order, where:'Start Here', name:s.Heading, text:s.Text}); });
+  DATA.todo.rows.forEach(r=>{ if(match(r.Item, r.Details, r.Notes, r.Group)) hits.push({tab:'todo', id:r.ID, where:'To Do · '+(r.Group||''), name:r.Item, text:r.Details}); });
+  visibleProcs().forEach(p=>{ if(match(p.Process, p.Summary, p.Steps, p.Rules, p.Department)) hits.push({tab:'procs', id:p.ID, where:'Processes', name:p.Process, text:p.Summary}); });
+  DATA.res.rows.forEach(r=>{ if(match(r.Name, r.Notes, r.Category, r.Link)) hits.push({tab:'res', id:r.ID, where:'Resources · '+(r.Category||''), name:r.Name, text:r.Notes}); });
+  let h = '<h1>Search</h1><p class="sub">'+hits.length+' result'+(hits.length===1?'':'s')+' for “'+esc(UI.q.trim())+'”</p>';
+  if(!hits.length) return h+'<div class="card empty">Nothing found. Try fewer words.</div>';
+  return h+'<div class="card">'+hits.map(x=>'<div class="hit" data-hit="'+esc(x.tab)+'|'+esc(x.id)+'"><div class="tiny muted">'+esc(x.where)+'</div><div class="n" style="font-weight:600">'+hl(esc(x.name))+'</div>'+
+    (x.text?'<div class="small muted">'+hl(esc(lines(x.text).join(' · ').slice(0,220)))+'</div>':'')+'</div>').join('')+'</div>';
+}
+
+/* ---------- edit drawer ---------- */
+let DR = null;   // {key, id, pics:[{file, caption, isNew}]}
+const FORMS = {
+  start: [{k:'Heading'}, {k:'Text', area:true, hint:'One line = a paragraph. Several lines = a bullet list.'}, {k:'Order', hint:'Lower numbers show first.'}],
+  todo:  [{k:'Group', list:()=>todoGroups(), hint:'Pick a group, or type a new name to start a new group.'}, {k:'Item'}, {k:'Details', area:true, hint:'Several lines = a bullet list. Web links and emails become clickable.'},
+          {k:'For', select:()=>LISTS.for}, {k:'Status', select:()=>LISTS.status}, {k:'Notes', area:true}, {k:'Order', hint:'Lower numbers show first in the group.'}],
+  procs: [{k:'Process'}, {k:'Department'}, {k:'Summary', area:true}, {k:'Steps', area:true, tall:true, hint:'One step per line. Start a line with "- " to make it a sub-point of the step above.'},
+          {k:'Rules', area:true, hint:'One rule per line.'}, {k:'Review', select:()=>LISTS.review, hint:'Draft = only you can see it. Ready = viewers can see it.'}, {k:'Order'}],
+  res:   [{k:'Category', list:()=>LISTS.cats.concat(DATA.res.rows.map(r=>r.Category)).filter((c,i,a)=>c&&a.indexOf(c)===i)}, {k:'Name'},
+          {k:'Link', hint:'A web link (https://...) or a file in this folder (Files/...). Use "Attach a file" to copy one in.'}, {k:'Notes', area:true}, {k:'Order'}]
+};
+const TITLES = {start:'section', todo:'to-do item', procs:'process', res:'resource'};
+function rowFor(key, id){ return key==='start' ? DATA.start.rows.find(r=>String(r.Order)===String(id)) : DATA[key].rows.find(r=>r.ID===id); }
+function openEditor(key, id, group){
+  const r = id!=null ? rowFor(key, id) : null;
+  const vals = r ? {...r} : {};
+  if(!r){
+    if(key==='todo'){ vals.Group = group || ''; vals.For = 'Both'; vals.Status = LISTS.status[0]; }
+    if(key==='procs') vals.Review = 'Draft';
+    if(key==='res') vals.Category = group || '';
+    const pool = key==='todo' && group ? DATA.todo.rows.filter(x=>x.Group===group) : DATA[key].rows;
+    vals.Order = pool.reduce((m,x)=>Math.max(m, num(x.Order)), 0) + 10;
+  }
+  DR = {key, id: r ? (key==='start' ? String(r.Order) : r.ID) : null, pics: lines(vals.Pictures).map(f=>({file:f, caption:caption(f)}))};
+  $('#drTitle').textContent = (r ? 'Edit ' : 'Add ') + TITLES[key];
+  let h = '';
+  for(const f of FORMS[key]){
+    const v = vals[f.k] ?? '';
+    h += '<div class="fld"><label>'+esc(f.k)+'</label>';
+    if(f.select) h += '<select data-f="'+f.k+'">'+f.select().map(o=>'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>';
+    else if(f.area) h += '<textarea data-f="'+f.k+'"'+(f.tall?' style="min-height:220px"':'')+'>'+esc(v)+'</textarea>';
+    else h += '<input data-f="'+f.k+'" value="'+esc(v)+'"'+(f.list?' list="dl-'+f.k+'"':'')+'>'+(f.list?'<datalist id="dl-'+f.k+'">'+f.list().map(o=>'<option value="'+esc(o)+'">').join('')+'</datalist>':'');
+    if(f.hint) h += '<div class="hint">'+esc(f.hint)+'</div>';
+    h += '</div>';
+  }
+  if(key==='todo') h += '<div class="fld"><label>Pictures</label><div id="picList"></div><input type="file" id="picIn" accept="image/*" multiple class="hide"><button class="btn sm" id="picAdd">Add pictures</button><div class="hint">Or paste a screenshot (Ctrl+V) while this panel is open. Pictures are saved in the Images folder.</div></div>';
+  if(key==='res') h += '<div class="fld"><input type="file" id="fileIn" class="hide"><button class="btn sm" id="fileAdd">Attach a file</button><div class="hint">Copies the file into the Files folder and fills in the Link.</div></div>';
+  $('#drBody').innerHTML = h;
+  $('#drFoot').innerHTML = '<button class="btn primary" id="drSave">Save</button><button class="btn" id="drCancel">Cancel</button><div class="spacer"></div>'+(r?'<button class="btn danger" id="drDel">Delete</button>':'');
+  renderPicList();
+  $('#drawer').classList.add('on');
+}
+function renderPicList(){
+  const el = $('#picList'); if(!el) return;
+  el.innerHTML = DR.pics.map((p,i)=>'<div class="pedit"><img data-pic="'+esc(p.file)+'" alt=""><input data-cap="'+i+'" value="'+esc(p.caption||'')+'" placeholder="Caption (optional)"><button class="btn sm" data-rmpic="'+i+'" title="Take off this item (the picture stays in the Images folder)">Remove</button></div>').join('');
+  fillPics(el);
+}
+async function addPictures(files){
+  for(const f of files){ if(!f.type.startsWith('image/')) continue; const name = await savePicture(f); DR.pics.push({file:name, caption:'', isNew:true}); }
+  renderPicList();
+}
+function closeDrawer(){ $('#drawer').classList.remove('on'); DR = null; }
+async function saveDrawer(){
+  const {key, id} = DR, vals = {};
+  document.querySelectorAll('#drBody [data-f]').forEach(el=>vals[el.dataset.f] = el.value.trim());
+  document.querySelectorAll('#drBody [data-cap]').forEach(el=>DR.pics[+el.dataset.cap].caption = el.value.trim());
+  const pics = DR.pics.map(p=>({...p}));
+  if(key==='todo') vals.Pictures = pics.map(p=>p.file).join('\n');
+  const label = vals.Item || vals.Process || vals.Name || vals.Heading || '';
+  if((key==='todo' && !vals.Item) || (key==='procs' && !vals.Process) || (key==='res' && !vals.Name) || (key==='start' && !vals.Heading)){ toast('Fill in the name first.'); return; }
+  closeDrawer();
+  await commit(D=>{
+    const t = D[key];
+    let row = id==null ? null : (key==='start' ? t.rows.find(r=>String(r.Order)===id) : t.rows.find(r=>r.ID===id));
+    if(!row){
+      row = {}; if(key!=='start'){ row.ID = nextId(t.rows, {todo:'T', procs:'P', res:'R'}[key]); row.Added = nowIso(); }
+      t.rows.push(row);
+    }
+    if(key==='todo' && isDone(vals) && !isDone(row)){ row['Done by'] = WHO; row['Done on'] = nowIso(); }
+    if(key==='todo' && !isDone(vals)){ row['Done by'] = ''; row['Done on'] = ''; }
+    Object.assign(row, vals);
+    pics.forEach(p=>{ const pr = D.pics.rows.find(x=>x.File===p.file); if(pr) pr.Caption = p.caption; else D.pics.rows.push({File:p.file, Caption:p.caption}); });
+  }, (id==null ? 'Added ' : 'Changed ')+TITLES[key]+': '+label);
+}
+async function deleteFromDrawer(){
+  const {key, id} = DR; const r = rowFor(key, id);
+  const label = r ? (r.Item || r.Process || r.Name || r.Heading) : '';
+  if(!confirm('Delete "'+label+'"? It moves to the Deleted sheet in the Excel, so you can get it back.')) return;
+  closeDrawer();
+  await commit(D=>{
+    if(key==='start'){ const i = D.start.rows.findIndex(x=>String(x.Order)===id); if(i>=0){ const [row] = D.start.rows.splice(i,1); D.deleted.rows.push({'Sheet':'Start Here','Deleted on':nowIso(),'Deleted by':WHO,'Row (JSON)':JSON.stringify(row)}); } }
+    else moveToDeleted(D, key, id);
+  }, 'Deleted '+TITLES[key]+': '+label);
+}
+
+/* ---------- events ---------- */
+$('#connectBtn').addEventListener('click', ()=>{ $('#connectBtn').textContent==='Reconnect' ? reconnect() : connect(); });
+$('#tabs').addEventListener('click', e=>{ const t = e.target.closest('.tab'); if(!t) return; UI.tab = t.dataset.tab; UI.q = ''; $('#q').value = ''; saveUI(); render(); scrollTo(0,0); });
+$('#q').addEventListener('input', e=>{ UI.q = e.target.value; render(); });
+$('#editBtn').addEventListener('click', ()=>{ UI.edit = !UI.edit; saveUI(); render(); });
+$('#drClose').addEventListener('click', closeDrawer);
+$('#light').addEventListener('click', ()=>$('#light').classList.remove('on'));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ $('#light').classList.remove('on'); if(DR) closeDrawer(); } });
+document.addEventListener('paste', e=>{
+  if(!DR || DR.key!=='todo') return;
+  const files = [...(e.clipboardData?.files || [])].filter(f=>f.type.startsWith('image/'));
+  if(files.length){ e.preventDefault(); addPictures(files); }
+});
+document.addEventListener('click', async e=>{
+  const t = e.target;
+  if(t.id==='whoChange'){ askWho(); return; }
+  if(t.id==='drSave'){ saveDrawer(); return; }
+  if(t.id==='drCancel'){ closeDrawer(); return; }
+  if(t.id==='drDel'){ deleteFromDrawer(); return; }
+  if(t.id==='picAdd'){ $('#picIn').click(); return; }
+  if(t.id==='fileAdd'){ $('#fileIn').click(); return; }
+  const rm = t.closest('[data-rmpic]'); if(rm){ document.querySelectorAll('#drBody [data-cap]').forEach(el=>DR.pics[+el.dataset.cap].caption = el.value.trim()); DR.pics.splice(+rm.dataset.rmpic,1); renderPicList(); return; }
+  const ck = t.closest('[data-check]');
+  if(ck){
+    const id = ck.dataset.check, r = DATA.todo.rows.find(x=>x.ID===id); if(!r) return;
+    const nowDone = ck.checked;
+    r.Status = nowDone ? 'Done' : LISTS.status[0]; r['Done by'] = nowDone ? WHO : ''; r['Done on'] = nowDone ? nowIso() : '';
+    render();
+    commit(D=>{ const x = D.todo.rows.find(y=>y.ID===id); if(!x) return; x.Status = nowDone ? 'Done' : LISTS.status[0]; x['Done by'] = nowDone ? WHO : ''; x['Done on'] = nowDone ? nowIso() : ''; },
+      (nowDone ? 'Checked off: ' : 'Unchecked: ')+r.Item);
+    return;
+  }
+  const th = t.closest('img[data-pic].thumb'); if(th){ lightbox(th.dataset.pic); return; }
+  const op = t.closest('[data-open]'); if(op){ e.preventDefault(); openLink(op.dataset.open); return; }
+  const go = t.closest('[data-go]'); if(go){ UI.tab = go.dataset.go; saveUI(); render(); scrollTo(0,0); return; }
+  const sh = t.closest('[data-show]'); if(sh){ UI.show = sh.dataset.show; saveUI(); render(); return; }
+  const tg = t.closest('[data-toggle]'); if(tg){ const id = tg.dataset.toggle; UI.open[id] = !UI.open[id]; saveUI(); render(); return; }
+  const ed = t.closest('[data-edit]'); if(ed){ openEditor(ed.dataset.edit, ed.dataset.id); return; }
+  const ad = t.closest('[data-add]'); if(ad){ openEditor(ad.dataset.add, null, ad.dataset.group); return; }
+  const rd = t.closest('[data-ready],[data-unready]');
+  if(rd){
+    const id = rd.dataset.ready || rd.dataset.unready, val = rd.dataset.ready ? 'Ready' : 'Draft', p = DATA.procs.rows.find(x=>x.ID===id);
+    commit(D=>{ const x = D.procs.rows.find(y=>y.ID===id); if(x) x.Review = val; }, (val==='Ready'?'Shared process: ':'Moved back to draft: ')+(p?p.Process:id));
+    return;
+  }
+  const hit = t.closest('[data-hit]');
+  if(hit){
+    const [tab, id] = hit.dataset.hit.split('|');
+    UI.tab = tab; UI.q = ''; $('#q').value = ''; if(tab==='procs') UI.open[id] = true; if(tab==='todo') UI.show = 'all'; saveUI(); render();
+    const el = document.getElementById('it-'+id); if(el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); }
+  }
+});
+document.addEventListener('change', async e=>{
+  if(e.target.id==='picIn'){ await addPictures([...e.target.files]); e.target.value=''; }
+  if(e.target.id==='fileIn' && e.target.files[0]){
+    const path = await saveFile(e.target.files[0]); e.target.value='';
+    const link = $('#drBody [data-f="Link"]'); if(link) link.value = path;
+    const name = $('#drBody [data-f="Name"]'); if(name && !name.value) name.value = path.replace(/^Files\//,'').replace(/\.[a-z0-9]+$/i,'');
+    toast('Copied into the Files folder.');
+  }
+});
+
+$('#vbadge').textContent = VERSION;
+tryAuto();
+</script>
+</body>
+</html>

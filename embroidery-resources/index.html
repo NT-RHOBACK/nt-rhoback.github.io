@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Embroidery Resources</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Cpath d='M10 9h12M10 16h12M10 23h8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2329304E'/%3E%3Cpath d='M10 9h12M10 16h12M10 23h8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{
@@ -127,11 +127,68 @@ mark{background:#fff0b3;color:inherit;border-radius:2px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191919;color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:60}
 .empty{color:var(--ink2);font-size:14px;padding:6px 0}
 @media (max-width:700px){.search{width:100%}}
+
+/* ===== ER v1.01: Rhoback theme (same look as the NetSuite portal / Logo Library), Aptos font ===== */
+:root{--navy:#1c2340;--navy2:#29304E;--slate:#49516C;--red:#BF2033;--peri:#E6EAF6;
+  --page:#f5f7fb; --ink:#1c2340; --ink2:#49516C; --ink3:#8892a0; --line:#e2e6ef; --axis:#d1d6de;
+  --accent:#29304E; --accent-soft:#E6EAF6; --good-ink:#2f7a4d; --radius:10px}
+html,body{font-family:'Aptos','Aptos Display','Segoe UI','DM Sans',sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+.top-bar{background:var(--navy2);color:rgba(255,255,255,.9);font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:8px 24px;text-align:center}
+header{border-bottom:2px solid var(--line)}
+.top{padding:10px 24px 0}
+.ridge{display:flex;gap:3px}.ridge span{width:3px;height:22px;border-radius:1px}.ridge .r{background:var(--red)}.ridge .n{background:var(--navy2)}
+.brand{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--navy2)}
+.vbadge{padding:1px 7px;border-radius:9px;background:#f0f1f5;border:1px solid #cdd0dc;color:var(--slate);font-size:11px;font-weight:600;letter-spacing:.02em}
+.search{border-color:var(--axis);border-radius:18px;padding:6px 12px;font-size:13px;color:var(--navy)}
+.search:focus{outline:2px solid var(--peri);border-color:var(--slate)}
+.pill{color:var(--slate)}
+.tab{padding:12px 18px;font-size:14px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);border-bottom-width:2px}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--red)}
+.tab .cnt{border-radius:11px;letter-spacing:0;background:#eef0f4;color:#4a5568}
+h1{font-size:22px;font-weight:700;color:var(--navy);margin:24px 0 2px}
+h2{color:var(--navy);font-size:15px}
+.sub{color:var(--ink2)}
+.card{border-color:var(--line);border-radius:10px;box-shadow:none}
+a{color:var(--navy2);text-decoration:underline;text-decoration-color:#b8bfd3;text-underline-offset:2px}
+a:hover{text-decoration-color:var(--navy2)}
+a.n,.btn.link{text-decoration:none;color:var(--navy2);font-weight:600}
+a.n:hover{text-decoration:underline}
+.btn{border-color:var(--axis);border-radius:8px;color:var(--navy);font-weight:600;font-size:13px}
+.btn:hover{background:#f4f6f8;border-color:var(--axis)}
+.btn.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.primary:hover{background:var(--slate);filter:none}
+.btn.on{background:var(--peri);border-color:#c4cbe3;color:var(--navy2)}
+.btn.danger{color:#c0392b}
+.seg{border-color:var(--axis)}
+.seg button{color:var(--slate);font-size:13px;font-weight:500}
+.seg button.on{background:var(--peri);color:var(--navy2);font-weight:700}
+.tag{border-radius:11px;padding:2px 9px;font-size:11px;font-weight:600;line-height:1.5;background:#eef0f4;color:#4a5568}
+.tag.blue{background:var(--peri);color:var(--navy2)}
+.tag.purple{background:var(--navy2);color:#fff}
+.tag.green{background:#e0efe1;color:#2f7a4d}
+.tag.yellow{background:#fef2d5;color:#b7791f}
+.banner{border-radius:10px}
+.banner.blue{background:var(--peri);border-color:#c4cbe3;color:var(--navy2)}
+.progress div{background:#2f7a4d}
+.item .ck{accent-color:var(--navy2)}
+.item.done .title{color:var(--ink3)}
+.proc h3{color:var(--ink3);font-size:11px;font-weight:700;letter-spacing:.44px}
+.proc .ph .arrow{color:var(--slate)}
+.note{background:#fafbfc;border-left-color:var(--axis)}
+.thumb{border-color:var(--line);background:#f4f6f9}
+.drawer .dh b{color:var(--navy);font-size:16px}
+.fld label{color:var(--slate)}
+.fld input,.fld select,.fld textarea{border-color:var(--axis);border-radius:7px;color:var(--navy)}
+#toast{background:var(--navy2);border-radius:10px}
+mark{background:#fde9b8}
 </style>
 </head>
 <body>
 <header>
+  <div class="top-bar">Rhoback &mdash; Embroidery</div>
   <div class="top">
+    <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand">Embroidery Resources</div>
     <span class="vbadge" id="vbadge"></span>
     <div class="spacer"></div>
@@ -176,7 +233,7 @@ mark{background:#fff0b3;color:inherit;border-radius:2px}
 
 <script>
 'use strict';
-const VERSION = 'ER v1.00';
+const VERSION = 'ER v1.01';
 const XL = 'Embroidery Resources.xlsx', FOLDER = 'Embroidery Resources';
 const LS = {who:'embRes_who', ui:'embRes_ui_v1', cache:'embRes_cache_v1'};
 // Sheets this page writes. Any other sheet (Lists, People, ones you add) is kept exactly as it is.
