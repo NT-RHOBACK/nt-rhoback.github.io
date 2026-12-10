@@ -534,7 +534,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
     <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.74</span>
+    <span class="vbadge">EP v2.75</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -553,7 +553,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.74';
+const VERSION = 'EP v2.75';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -2599,7 +2599,20 @@ function t2SplitOne(s){
     return [head || 'Files:'].concat(files.map(f => f.trim().replace(/^[,;"']+|["']+$/g, '')));
   const parts = rest.split(/\t|;/).map(x => x.trim()).filter(Boolean);
   if (parts.length >= 2) return [head || parts.shift()].concat(parts);
+  const lg = t2Logos(head ? rest : s, !!head);   // EP v2.75: logo names with no file ending
+  if (lg) return [head || lg.head || 'Logos:'].concat(lg.items);
   return [s]; }
+// EP v2.75: 2+ logo names on one line ("IU 2 RED IU 2 WHITE IL 3 ORANGE") -> one logo per line. Logo = CODE NUMBER COLOR (capitals).
+function t2LogoRun(tk){
+  if (!tk.length || !tk.every(t => /^[A-Z0-9&'\/.+-]+$/.test(t))) return null;
+  const out = []; let cur = [];
+  tk.forEach((t, i) => { if (cur.length >= 3 && /^[A-Z][A-Z0-9&'.-]*$/.test(t) && /^\d+[A-Z]?$/.test(tk[i + 1] || '')){ out.push(cur.join(' ')); cur = []; } cur.push(t); });
+  out.push(cur.join(' '));
+  return out.length >= 2 && out.every(x => /^[A-Z][A-Z0-9&'.-]* \d+[A-Z]? [A-Z]/.test(x)) ? out : null; }
+function t2Logos(txt, hasHead){
+  const tk = txt.replace(/[,;]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+  for (let k = 0; k < (hasHead ? 1 : tk.length - 5); k++){ const items = t2LogoRun(tk.slice(k)); if (items) return {head:k ? tk.slice(0, k).join(' ').replace(/[:\s-]*$/, '') + ':' : '', items}; }
+  return null; }
 const t2It = x => typeof x === 'string' ? {text:x, subs:[]} : {text:x.text, subs:x.subs || [], at:x.at || ''};
 const td2Notes = day => { DB.todayNotes = DB.todayNotes || {}; return DB.todayNotes[day] = DB.todayNotes[day] || {todo:[], did:[]}; };
 const td2Sort = (a, b) => (a.inHand || '9999').localeCompare(b.inHand || '9999') || (a.submitted || '').localeCompare(b.submitted || '');
