@@ -182,6 +182,46 @@ a.n:hover{text-decoration:underline}
 .fld input,.fld select,.fld textarea{border-color:var(--axis);border-radius:7px;color:var(--navy)}
 #toast{background:var(--navy2);border-radius:10px}
 mark{background:#fde9b8}
+
+/* ===== ER v1.02: Home page, FAQ, Glossary, Who to Ask ===== */
+.tab{padding:12px 14px}
+[id^="it-"],[id^="gl-"]{scroll-margin-top:150px}
+.hero{background:var(--navy2);color:#fff;border-radius:12px;padding:34px 28px 26px;margin:22px 0 18px;text-align:center}
+.hero h1{color:#fff;margin:0 0 4px;font-size:26px}
+.hero p{color:rgba(255,255,255,.8);margin:0 0 18px}
+.hsearch{width:min(560px,100%);font:inherit;font-size:16px;border:0;border-radius:24px;padding:12px 20px;color:var(--navy)}
+.hsearch:focus{outline:3px solid rgba(255,255,255,.35)}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.chips .lbl{color:rgba(255,255,255,.7);font-size:13px;align-self:center}
+.chip{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:16px;padding:3px 12px;font-size:13px}
+.chip:hover{background:rgba(255,255,255,.14)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.ccard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column}
+.ccard .ch{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ic{width:38px;height:38px;border-radius:9px;background:var(--peri);display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:20px;height:20px;stroke:var(--navy2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ccard .ct{font-weight:700;color:var(--navy);font-size:15px}
+.ccard .cc{font-size:12px;color:var(--ink3)}
+.ccard ul{list-style:none;margin:0 0 12px;padding:0;flex:1}
+.ccard li{padding:5px 0;border-top:1px solid #f0f2f6;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccard li:first-child{border-top:0}
+.ccard li a{text-decoration:none;color:var(--ink)} .ccard li a:hover{color:var(--navy2);text-decoration:underline}
+.ccard .va{font-size:13px;font-weight:600;color:var(--navy2);text-decoration:none;align-self:flex-start}
+.ccard .va:hover{text-decoration:underline}
+.ccard .progress{margin:0 0 10px}
+.letters{display:flex;gap:4px;flex-wrap:wrap}
+.letters a,.letters span{width:28px;text-align:center;padding:3px 0;border-radius:6px;font-weight:600;font-size:13px;text-decoration:none;border:1px solid var(--line);background:#fff}
+.letters span{color:#c5cad6}
+.letters a:hover{background:var(--peri)}
+.glet{font-size:20px;font-weight:700;color:var(--red);margin:0 0 2px}
+.gl{display:grid;grid-template-columns:200px 1fr auto;gap:4px 18px;padding:10px 0;border-top:1px solid var(--line)}
+.gl .term{font-weight:700;color:var(--navy)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.wcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+.wcard .n{font-weight:700;color:var(--navy)}
+.wcard .role{font-size:12px;color:var(--ink3)}
+.lbl2{font-size:11px;font-weight:700;letter-spacing:.44px;text-transform:uppercase;color:var(--ink3);margin-top:8px}
+@media (max-width:700px){.gl{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -198,10 +238,14 @@ mark{background:#fde9b8}
     <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
   </div>
   <nav class="tabs hide" id="tabs">
-    <button class="tab" data-tab="start">Start Here</button>
+    <button class="tab" data-tab="home">Home</button>
     <button class="tab" data-tab="todo">To Do</button>
     <button class="tab" data-tab="procs">Processes</button>
-    <button class="tab" data-tab="res">Resources &amp; Links</button>
+    <button class="tab" data-tab="faq">FAQ</button>
+    <button class="tab" data-tab="gloss">Glossary</button>
+    <button class="tab" data-tab="who">Who to Ask</button>
+    <button class="tab" data-tab="tools">Tools &amp; Training</button>
+    <button class="tab" data-tab="files">Files</button>
   </nav>
 </header>
 
@@ -233,7 +277,7 @@ mark{background:#fde9b8}
 
 <script>
 'use strict';
-const VERSION = 'ER v1.01';
+const VERSION = 'ER v1.02';
 const XL = 'Embroidery Resources.xlsx', FOLDER = 'Embroidery Resources';
 const LS = {who:'embRes_who', ui:'embRes_ui_v1', cache:'embRes_cache_v1'};
 // Sheets this page writes. Any other sheet (Lists, People, ones you add) is kept exactly as it is.
@@ -242,15 +286,22 @@ const SHEETS = {
   todo:    {name:'To Do',      headers:['ID','Group','Item','Details','For','Status','Pictures','Notes','Done by','Done on','Order','Added']},
   procs:   {name:'Processes',  headers:['ID','Process','Department','Summary','Steps','Rules','Review','Order','Added']},
   res:     {name:'Resources',  headers:['ID','Category','Name','Link','Notes','Order','Added']},
+  faq:     {name:'FAQ',        headers:['ID','Category','Question','Answer','Links','Review','Order','Added']},
+  gloss:   {name:'Glossary',   headers:['ID','Term','Meaning','Also called','Link','Added']},
+  who:     {name:'Who to Ask', headers:['ID','Group','Name','Role','Ask about','Contact','Order','Added']},
   pics:    {name:'Pictures',   headers:['File','Caption']},
   log:     {name:'Change Log', headers:['When','Who','What']},
   deleted: {name:'Deleted',    headers:['Sheet','Deleted on','Deleted by','Row (JSON)']}
 };
-const DEF_LISTS = {status:['Not started','In progress','Done'], for:['Both'], review:['Draft','Ready'], cats:['Quick Turn','Tools','Training','Chats','Contacts','Files']};
+const DEF_LISTS = {status:['Not started','In progress','Done'], for:['Both'], review:['Draft','Ready'], cats:['Quick Turn','Tools','Training','Files'],
+  whoGroups:['Rhoback','Vendors','Chats'], chips:[]};
+const ID_PREFIX = {todo:'T', procs:'P', res:'R', faq:'F', gloss:'G', who:'W'};
+const NAME_FIELD = {start:'Heading', todo:'Item', procs:'Process', res:'Name', faq:'Question', gloss:'Term', who:'Name'};
 
 let dir = null, DATA = null, PEOPLE = [], LISTS = {...DEF_LISTS}, lastMod = 0, chain = Promise.resolve(), busy = 0;
 let WHO = localStorage.getItem(LS.who) || '';
-let UI = Object.assign({tab:'start', edit:false, show:'all', open:{}}, JSON.parse(localStorage.getItem(LS.ui) || '{}'));
+let UI = Object.assign({tab:'home', edit:false, show:'all', open:{}}, JSON.parse(localStorage.getItem(LS.ui) || '{}'));
+UI.tab = ({start:'home', res:'tools'})[UI.tab] || UI.tab;   // tab names before v1.02
 UI.q = '';
 const picCache = {};
 
@@ -367,6 +418,8 @@ function readSide(wb){
     if(col('For').length) LISTS.for = col('For');
     if(col('Review').length) LISTS.review = col('Review');
     if(col('Resource categories').length) LISTS.cats = col('Resource categories');
+    if(col('Who to Ask groups').length) LISTS.whoGroups = col('Who to Ask groups');
+    LISTS.chips = col('Suggested searches');
   }
 }
 async function readFile(){
@@ -520,7 +573,42 @@ $('#whoBtns').addEventListener('click', e=>{
 });
 
 /* ---------- views ---------- */
-function visibleProcs(){ return DATA.procs.rows.filter(p=>isEditor() || String(p.Review).toLowerCase()==='ready').sort(byOrder); }
+function isReady(r){ return String(r.Review).toLowerCase()==='ready'; }
+function visibleRows(key){ return DATA[key].rows.filter(p=>isEditor() || isReady(p)).sort(byOrder); }
+function visibleProcs(){ return visibleRows('procs'); }
+function terms(){ return [...DATA.gloss.rows].sort((a,b)=>String(a.Term).localeCompare(String(b.Term), undefined, {sensitivity:'base'})); }
+function isFileRes(r){ return String(r.Category).toLowerCase()==='files'; }
+function toolRows(){ return DATA.res.rows.filter(r=>!isFileRes(r)).sort(byOrder); }
+function fileRows(){ return DATA.res.rows.filter(isFileRes).sort(byOrder); }
+function whoRows(){ return [...DATA.who.rows].sort(byOrder); }
+function draftTag(r){ return isReady(r) ? '' : '<span class="tag yellow">Draft: only you see this</span>'; }
+// One line each: a web link, an email, or a file in this folder (Files/...)
+function linkLines(s){
+  const ls = lines(s); if(!ls.length) return '';
+  return '<ul class="rules">'+ls.map(l=>{
+    if(/^(https?:|mailto:)/i.test(l) || /@/.test(l)) return '<li>'+hl(linkify(l))+'</li>';
+    return '<li><a href="#" data-open="'+esc(l)+'">'+hl(esc(l.replace(/^Files[\\/]/i,'')))+'</a></li>';
+  }).join('')+'</ul>';
+}
+function readyButtons(key, r){
+  if(!isEditor()) return '';
+  return '<div class="row" style="margin-top:10px">'+(isReady(r)?'<button class="btn sm" data-unready="'+esc(r.ID)+'" data-sheet="'+key+'">Back to draft</button>':'<button class="btn sm primary" data-ready="'+esc(r.ID)+'" data-sheet="'+key+'">Ready to share</button>')+
+    (editing()?'<button class="btn sm" data-edit="'+key+'" data-id="'+esc(r.ID)+'">Edit</button>':'')+'</div>';
+}
+function draftBanner(rows){
+  const drafts = rows.filter(r=>!isReady(r)).length;
+  return (isEditor() && drafts) ? '<div class="banner blue small"><b>'+drafts+' draft'+(drafts>1?'s':'')+'</b> only you can see. When one is right, open it and click <b>Ready to share</b>, so viewers can see it.</div>' : '';
+}
+const ICONS = {
+  todo:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  procs:'<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>',
+  faq:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+  gloss:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  who:'<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1"/><path d="M16 3.5a4 4 0 0 1 0 7.5M22 21v-1a6 6 0 0 0-4-5.6"/>',
+  tools:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  files:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>'
+};
+function icon(k){ return '<span class="ic"><svg viewBox="0 0 24 24">'+ICONS[k]+'</svg></span>'; }
 function todoGroups(){
   const groups = [];
   [...DATA.todo.rows].sort(byOrder).forEach(r=>{ const g = r.Group || 'Other'; if(!groups.includes(g)) groups.push(g); });
@@ -540,20 +628,39 @@ function render(){
   });
   const v = $('#view');
   if(UI.q.trim()) v.innerHTML = viewSearch();
-  else v.innerHTML = ({start:viewStart, todo:viewTodo, procs:viewProcs, res:viewRes}[UI.tab] || viewStart)();
+  else v.innerHTML = ({home:viewHome, todo:viewTodo, procs:viewProcs, faq:viewFaq, gloss:viewGloss, who:viewWho, tools:viewTools, files:viewFiles}[UI.tab] || viewHome)();
   fillPics(v);
 }
 
-function viewStart(){
+function homeCard(key, title, countText, items, extra=''){
+  // items: [{id, name}]; clicking one jumps to it on its tab
+  return '<div class="ccard"><div class="ch">'+icon(key)+'<div><div class="ct">'+esc(title)+'</div><div class="cc">'+esc(countText)+'</div></div></div>'+extra+
+    (items.length ? '<ul>'+items.slice(0,4).map(x=>'<li><a href="#" data-hit="'+key+'|'+esc(x.id)+'" title="'+esc(x.name)+'">'+esc(x.name)+'</a></li>').join('')+'</ul>' : '<ul><li class="muted">Nothing here yet.</li></ul>')+
+    '<a href="#" class="va" data-go="'+key+'">View all &rarr;</a></div>';
+}
+function plural(n, one, many){ return n+' '+(n===1?one:(many||one+'s')); }
+function viewHome(){
   const secs = [...DATA.start.rows].sort(byOrder);
   const all = DATA.todo.rows.length, done = DATA.todo.rows.filter(isDone).length;
   const mine = DATA.todo.rows.filter(r=>!isDone(r) && WHO && String(r.For).toLowerCase()===WHO.toLowerCase()).length;
+  const openTodo = DATA.todo.rows.filter(r=>!isDone(r)).sort(byOrder);
+  const procs = visibleProcs(), faqs = visibleRows('faq'), gl = terms(), who = whoRows(), tools = toolRows(), files = fileRows();
   const recent = [...DATA.log.rows].reverse().slice(0, 8);
-  let h = '<h1>Start Here</h1><p class="sub">Everything for embroidery in one place.</p>';
+  let h = '<div class="hero"><h1>Embroidery Resources</h1><p>Everything for embroidery in one place. Search, or pick a section below.</p>'+
+    '<input class="hsearch" id="hq" type="search" placeholder="What are you looking for?" autocomplete="off">'+
+    (LISTS.chips.length ? '<div class="chips"><span class="lbl">Try:</span>'+LISTS.chips.map(c=>'<button class="chip" data-chip="'+esc(c)+'">'+esc(c)+'</button>').join('')+'</div>' : '')+'</div>';
+  h += '<div class="cgrid">'+
+    homeCard('todo', 'To Do', done+' of '+all+' done'+(mine?' · '+mine+' open for you':''), openTodo.map(r=>({id:r.ID, name:r.Item})),
+      '<div class="progress"><div style="width:'+(all?Math.round(done/all*100):0)+'%"></div></div>')+
+    homeCard('procs', 'Processes', plural(procs.length, 'process', 'processes'), procs.map(r=>({id:r.ID, name:r.Process})))+
+    homeCard('faq', 'FAQ', plural(faqs.length, 'question'), faqs.map(r=>({id:r.ID, name:r.Question})))+
+    homeCard('gloss', 'Glossary', plural(gl.length, 'term'), gl.map(r=>({id:r.ID, name:r.Term})))+
+    homeCard('who', 'Who to Ask', plural(who.length, 'contact'), who.map(r=>({id:r.ID, name:r.Name})))+
+    homeCard('tools', 'Tools & Training', plural(tools.length, 'link'), tools.map(r=>({id:r.ID, name:r.Name})))+
+    homeCard('files', 'Files', plural(files.length, 'file'), files.map(r=>({id:r.ID, name:r.Name})))+
+    '</div>';
   h += secs.map(s=>'<div class="card" id="it-S'+esc(s.Order)+'"><div class="row" style="justify-content:space-between"><h2>'+hl(esc(s.Heading))+'</h2>'+(editing()?'<button class="btn sm" data-edit="start" data-id="'+esc(s.Order)+'">Edit</button>':'')+'</div>'+textBlock(s.Text)+'</div>').join('');
   if(editing()) h += '<p><button class="btn" data-add="start">+ Add a section</button></p>';
-  h += '<div class="card"><h2>To Do at a glance</h2><div class="progress"><div style="width:'+(all?Math.round(done/all*100):0)+'%"></div></div>'+
-       '<div class="small muted">'+done+' of '+all+' done'+(mine?' · <b>'+mine+'</b> open for you':'')+' · <button class="btn link small" data-go="todo">Open To Do</button></div></div>';
   if(recent.length) h += '<div class="card"><h2>Recent changes</h2>'+recent.map(r=>'<div class="small" style="padding:4px 0"><span class="muted">'+esc(fmtWhen(r.When))+' · '+esc(r.Who)+'</span> &nbsp;'+linkify(r.What)+'</div>').join('')+'</div>';
   return h;
 }
@@ -631,15 +738,76 @@ function resRow(r){
   return '<div class="res" id="it-'+esc(r.ID)+'"><div class="body"><div class="row" style="gap:8px">'+name+(isFile?'<span class="tag">File</span>':'')+'</div>'+textBlock(r.Notes)+'</div>'+
     (editing()?'<button class="btn sm" data-edit="res" data-id="'+esc(r.ID)+'">Edit</button>':'')+'</div>';
 }
-function viewRes(){
-  const rows = [...DATA.res.rows].sort(byOrder);
-  const cats = [...LISTS.cats]; rows.forEach(r=>{ const c = r.Category||'Other'; if(!cats.includes(c)) cats.push(c); });
-  let h = '<h1>Resources &amp; Links</h1><p class="sub">Tools, training, chats, contacts and files.</p>';
-  if(editing()) h += '<p><button class="btn primary" data-add="res">+ Add resource</button></p>';
+function viewTools(){
+  const rows = toolRows();
+  const cats = LISTS.cats.filter(c=>c.toLowerCase()!=='files'); rows.forEach(r=>{ const c = r.Category||'Other'; if(!cats.includes(c)) cats.push(c); });
+  let h = '<h1>Tools &amp; Training</h1><p class="sub">Tools, training and Quick Turn links.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="res">+ Add link</button></p>';
   let any = false;
   for(const c of cats){
-    const items = rows.filter(r=>(r.Category||'Other')===c); if(!items.length) continue; any = true;
-    h += '<div class="card"><div class="ghead"><h2>'+esc(c)+'</h2><div class="spacer"></div>'+(editing()?'<button class="btn sm" data-add="res" data-group="'+esc(c)+'">+ Add here</button>':'')+'</div>'+items.map(resRow).join('')+'</div>';
+    const items = rows.filter(r=>(r.Category||'Other')===c); if(!items.length && !editing()) continue; any = true;
+    h += '<div class="card"><div class="ghead"><h2>'+esc(c)+'</h2><div class="spacer"></div>'+(editing()?'<button class="btn sm" data-add="res" data-group="'+esc(c)+'">+ Add here</button>':'')+'</div>'+
+      (items.length ? items.map(resRow).join('') : '<div class="empty">Nothing here yet.</div>')+'</div>';
+  }
+  return any ? h : h+'<div class="card empty">Nothing here yet.</div>';
+}
+function viewFiles(){
+  const rows = fileRows();
+  let h = '<h1>Files</h1><p class="sub">Documents to open. They open from the shared folder.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="res" data-group="Files">+ Add file</button></p>';
+  return h+(rows.length ? '<div class="card">'+rows.map(resRow).join('')+'</div>' : '<div class="card empty">Nothing here yet.</div>');
+}
+
+function viewFaq(){
+  const rows = visibleRows('faq');
+  let h = '<h1>FAQ</h1><p class="sub">Quick answers to common questions. Click a question to see the answer.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="faq">+ Add question</button></p>';
+  if(!rows.length) return h+'<div class="card empty">Nothing here yet. Questions show up here as they\'re added.</div>';
+  h += draftBanner(rows);
+  const cats = []; rows.forEach(r=>{ const c = r.Category||'General'; if(!cats.includes(c)) cats.push(c); });
+  for(const c of cats){
+    h += '<div class="card"><h2>'+esc(c)+'</h2>'+rows.filter(r=>(r.Category||'General')===c).map(r=>{
+      const open = !!UI.open[r.ID];
+      return '<div class="proc'+(open?' open':'')+'" id="it-'+esc(r.ID)+'"><div class="ph" data-toggle="'+esc(r.ID)+'"><span class="arrow">▶</span><div style="flex:1"><div class="row" style="gap:8px"><span class="pname">'+hl(esc(r.Question))+'</span>'+draftTag(r)+'</div></div></div>'+
+        '<div class="pbody">'+textBlock(r.Answer)+(lines(r.Links).length?'<h3>Links</h3>'+linkLines(r.Links):'')+readyButtons('faq', r)+'</div></div>';
+    }).join('')+'</div>';
+  }
+  return h;
+}
+
+function viewGloss(){
+  const rows = terms();
+  let h = '<h1>Glossary</h1><p class="sub">What our terms and names mean.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="gloss">+ Add term</button></p>';
+  if(!rows.length) return h+'<div class="card empty">Nothing here yet.</div>';
+  const letterOf = r=>{ const c = String(r.Term).trim().charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
+  const have = [...new Set(rows.map(letterOf))];
+  h += '<div class="card"><div class="row" style="margin-bottom:6px"><input class="search" id="glf" type="search" placeholder="Filter terms" autocomplete="off"></div>'+
+    '<div class="letters">'+'ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('').map(L=>have.includes(L)?'<a href="#" data-jump="gl-'+L+'">'+L+'</a>':'<span>'+L+'</span>').join('')+'</div></div>';
+  for(const L of have){
+    h += '<div class="card gblock" id="gl-'+L+'"><div class="glet">'+L+'</div>'+rows.filter(r=>letterOf(r)===L).map(r=>
+      '<div class="gl" id="it-'+esc(r.ID)+'" data-text="'+esc((r.Term+' '+r.Meaning+' '+r['Also called']).toLowerCase())+'"><div class="term">'+hl(esc(r.Term))+
+      (r['Also called']?'<div class="tiny muted" style="font-weight:400">Also called: '+hl(esc(r['Also called']))+'</div>':'')+'</div>'+
+      '<div>'+hl(linkify(r.Meaning)).replace(/\n/g,'<br>')+(r.Link?' <a href="#" data-open="'+esc(r.Link)+'" class="small">More</a>':'')+'</div>'+
+      '<div>'+(editing()?'<button class="btn sm" data-edit="gloss" data-id="'+esc(r.ID)+'">Edit</button>':'')+'</div></div>').join('')+'</div>';
+  }
+  return h;
+}
+
+function viewWho(){
+  const rows = whoRows();
+  const groups = [...LISTS.whoGroups]; rows.forEach(r=>{ const g = r.Group||'Other'; if(!groups.includes(g)) groups.push(g); });
+  let h = '<h1>Who to Ask</h1><p class="sub">People, vendors and chats, and what to ask them about.</p>';
+  if(editing()) h += '<p><button class="btn primary" data-add="who">+ Add contact</button></p>';
+  let any = false;
+  for(const g of groups){
+    const items = rows.filter(r=>(r.Group||'Other')===g); if(!items.length && !editing()) continue; any = true;
+    h += '<div class="card"><div class="ghead"><h2>'+esc(g)+'</h2><div class="spacer"></div>'+(editing()?'<button class="btn sm" data-add="who" data-group="'+esc(g)+'">+ Add here</button>':'')+'</div>'+
+      (items.length ? '<div class="wgrid">'+items.map(r=>'<div class="wcard" id="it-'+esc(r.ID)+'"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="n">'+hl(esc(r.Name))+'</div>'+
+        (r.Role?'<div class="role">'+hl(esc(r.Role))+'</div>':'')+'</div>'+(editing()?'<button class="btn sm" data-edit="who" data-id="'+esc(r.ID)+'">Edit</button>':'')+'</div>'+
+        (r['Ask about']?'<div class="lbl2">Ask about</div>'+textBlock(r['Ask about']):'')+
+        (r.Contact?'<div class="lbl2">Contact</div><div class="small">'+lines(r.Contact).map(l=>hl(linkify(l))).join('<br>')+'</div>':'')+'</div>').join('')+'</div>'
+        : '<div class="empty">Nothing here yet.</div>')+'</div>';
   }
   return any ? h : h+'<div class="card empty">Nothing here yet.</div>';
 }
@@ -648,10 +816,13 @@ function viewSearch(){
   const q = UI.q.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
   const match = (...f) => { const t = f.join(' ').toLowerCase(); return words.every(w=>t.includes(w)); };
   const hits = [];
-  DATA.start.rows.forEach(s=>{ if(match(s.Heading, s.Text)) hits.push({tab:'start', id:'S'+s.Order, where:'Start Here', name:s.Heading, text:s.Text}); });
+  DATA.start.rows.forEach(s=>{ if(match(s.Heading, s.Text)) hits.push({tab:'home', id:'S'+s.Order, where:'Home', name:s.Heading, text:s.Text}); });
   DATA.todo.rows.forEach(r=>{ if(match(r.Item, r.Details, r.Notes, r.Group)) hits.push({tab:'todo', id:r.ID, where:'To Do · '+(r.Group||''), name:r.Item, text:r.Details}); });
   visibleProcs().forEach(p=>{ if(match(p.Process, p.Summary, p.Steps, p.Rules, p.Department)) hits.push({tab:'procs', id:p.ID, where:'Processes', name:p.Process, text:p.Summary}); });
-  DATA.res.rows.forEach(r=>{ if(match(r.Name, r.Notes, r.Category, r.Link)) hits.push({tab:'res', id:r.ID, where:'Resources · '+(r.Category||''), name:r.Name, text:r.Notes}); });
+  visibleRows('faq').forEach(r=>{ if(match(r.Question, r.Answer, r.Category, r.Links)) hits.push({tab:'faq', id:r.ID, where:'FAQ'+(r.Category?' · '+r.Category:''), name:r.Question, text:r.Answer}); });
+  DATA.gloss.rows.forEach(r=>{ if(match(r.Term, r.Meaning, r['Also called'])) hits.push({tab:'gloss', id:r.ID, where:'Glossary', name:r.Term, text:r.Meaning}); });
+  DATA.who.rows.forEach(r=>{ if(match(r.Name, r.Role, r['Ask about'], r.Contact, r.Group)) hits.push({tab:'who', id:r.ID, where:'Who to Ask · '+(r.Group||''), name:r.Name, text:r['Ask about']}); });
+  DATA.res.rows.forEach(r=>{ if(match(r.Name, r.Notes, r.Category, r.Link)) hits.push(isFileRes(r) ? {tab:'files', id:r.ID, where:'Files', name:r.Name, text:r.Notes} : {tab:'tools', id:r.ID, where:'Tools & Training · '+(r.Category||''), name:r.Name, text:r.Notes}); });
   let h = '<h1>Search</h1><p class="sub">'+hits.length+' result'+(hits.length===1?'':'s')+' for “'+esc(UI.q.trim())+'”</p>';
   if(!hits.length) return h+'<div class="card empty">Nothing found. Try fewer words.</div>';
   return h+'<div class="card">'+hits.map(x=>'<div class="hit" data-hit="'+esc(x.tab)+'|'+esc(x.id)+'"><div class="tiny muted">'+esc(x.where)+'</div><div class="n" style="font-weight:600">'+hl(esc(x.name))+'</div>'+
@@ -667,17 +838,27 @@ const FORMS = {
   procs: [{k:'Process'}, {k:'Department'}, {k:'Summary', area:true}, {k:'Steps', area:true, tall:true, hint:'One step per line. Start a line with "- " to make it a sub-point of the step above.'},
           {k:'Rules', area:true, hint:'One rule per line.'}, {k:'Review', select:()=>LISTS.review, hint:'Draft = only you can see it. Ready = viewers can see it.'}, {k:'Order'}],
   res:   [{k:'Category', list:()=>LISTS.cats.concat(DATA.res.rows.map(r=>r.Category)).filter((c,i,a)=>c&&a.indexOf(c)===i)}, {k:'Name'},
-          {k:'Link', hint:'A web link (https://...) or a file in this folder (Files/...). Use "Attach a file" to copy one in.'}, {k:'Notes', area:true}, {k:'Order'}]
+          {k:'Link', hint:'A web link (https://...) or a file in this folder (Files/...). Use "Attach a file" to copy one in.'}, {k:'Notes', area:true}, {k:'Order'}],
+  faq:   [{k:'Category', list:()=>DATA.faq.rows.map(r=>r.Category).filter((c,i,a)=>c&&a.indexOf(c)===i), hint:'Questions are grouped by this. Pick one, or type a new one.'}, {k:'Question'},
+          {k:'Answer', area:true, tall:true, hint:'One line = a paragraph. Several lines = a bullet list. Web links and emails become clickable.'},
+          {k:'Links', area:true, hint:'One per line: a web link, an email, or a file in this folder (Files/...).'},
+          {k:'Review', select:()=>LISTS.review, hint:'Draft = only you can see it. Ready = viewers can see it.'}, {k:'Order', hint:'Lower numbers show first.'}],
+  gloss: [{k:'Term'}, {k:'Meaning', area:true}, {k:'Also called', hint:'Other names or short forms, like "ES" for EpicStitch.'},
+          {k:'Link', hint:'Optional: a web link or a file in this folder (Files/...).'}],
+  who:   [{k:'Group', list:()=>LISTS.whoGroups.concat(DATA.who.rows.map(r=>r.Group)).filter((c,i,a)=>c&&a.indexOf(c)===i)}, {k:'Name'}, {k:'Role', hint:'Their job, team or company.'},
+          {k:'Ask about', area:true, hint:'What to go to them for. Several lines = a bullet list.'},
+          {k:'Contact', area:true, hint:'Emails, phone numbers or where to find them, one per line. Emails become clickable.'}, {k:'Order', hint:'Lower numbers show first in the group.'}]
 };
-const TITLES = {start:'section', todo:'to-do item', procs:'process', res:'resource'};
+const TITLES = {start:'section', todo:'to-do item', procs:'process', res:'link', faq:'question', gloss:'term', who:'contact'};
 function rowFor(key, id){ return key==='start' ? DATA.start.rows.find(r=>String(r.Order)===String(id)) : DATA[key].rows.find(r=>r.ID===id); }
 function openEditor(key, id, group){
   const r = id!=null ? rowFor(key, id) : null;
   const vals = r ? {...r} : {};
   if(!r){
     if(key==='todo'){ vals.Group = group || ''; vals.For = 'Both'; vals.Status = LISTS.status[0]; }
-    if(key==='procs') vals.Review = 'Draft';
+    if(key==='procs' || key==='faq') vals.Review = 'Draft';
     if(key==='res') vals.Category = group || '';
+    if(key==='who') vals.Group = group || '';
     const pool = key==='todo' && group ? DATA.todo.rows.filter(x=>x.Group===group) : DATA[key].rows;
     vals.Order = pool.reduce((m,x)=>Math.max(m, num(x.Order)), 0) + 10;
   }
@@ -716,14 +897,14 @@ async function saveDrawer(){
   document.querySelectorAll('#drBody [data-cap]').forEach(el=>DR.pics[+el.dataset.cap].caption = el.value.trim());
   const pics = DR.pics.map(p=>({...p}));
   if(key==='todo') vals.Pictures = pics.map(p=>p.file).join('\n');
-  const label = vals.Item || vals.Process || vals.Name || vals.Heading || '';
-  if((key==='todo' && !vals.Item) || (key==='procs' && !vals.Process) || (key==='res' && !vals.Name) || (key==='start' && !vals.Heading)){ toast('Fill in the name first.'); return; }
+  const label = vals[NAME_FIELD[key]] || '';
+  if(!label){ toast('Fill in the '+NAME_FIELD[key].toLowerCase()+' first.'); return; }
   closeDrawer();
   await commit(D=>{
     const t = D[key];
     let row = id==null ? null : (key==='start' ? t.rows.find(r=>String(r.Order)===id) : t.rows.find(r=>r.ID===id));
     if(!row){
-      row = {}; if(key!=='start'){ row.ID = nextId(t.rows, {todo:'T', procs:'P', res:'R'}[key]); row.Added = nowIso(); }
+      row = {}; if(key!=='start'){ row.ID = nextId(t.rows, ID_PREFIX[key]); row.Added = nowIso(); }
       t.rows.push(row);
     }
     if(key==='todo' && isDone(vals) && !isDone(row)){ row['Done by'] = WHO; row['Done on'] = nowIso(); }
@@ -734,7 +915,7 @@ async function saveDrawer(){
 }
 async function deleteFromDrawer(){
   const {key, id} = DR; const r = rowFor(key, id);
-  const label = r ? (r.Item || r.Process || r.Name || r.Heading) : '';
+  const label = r ? r[NAME_FIELD[key]] : '';
   if(!confirm('Delete "'+label+'"? It moves to the Deleted sheet in the Excel, so you can get it back.')) return;
   closeDrawer();
   await commit(D=>{
@@ -777,22 +958,36 @@ document.addEventListener('click', async e=>{
   }
   const th = t.closest('img[data-pic].thumb'); if(th){ lightbox(th.dataset.pic); return; }
   const op = t.closest('[data-open]'); if(op){ e.preventDefault(); openLink(op.dataset.open); return; }
-  const go = t.closest('[data-go]'); if(go){ UI.tab = go.dataset.go; saveUI(); render(); scrollTo(0,0); return; }
+  const go = t.closest('[data-go]'); if(go){ e.preventDefault(); UI.tab = go.dataset.go; saveUI(); render(); scrollTo(0,0); return; }
+  const chip = t.closest('[data-chip]'); if(chip){ setSearch(chip.dataset.chip); return; }
+  const jp = t.closest('[data-jump]'); if(jp){ e.preventDefault(); const el = document.getElementById(jp.dataset.jump); if(el){ el.scrollIntoView({block:'start'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1700); } return; }
   const sh = t.closest('[data-show]'); if(sh){ UI.show = sh.dataset.show; saveUI(); render(); return; }
   const tg = t.closest('[data-toggle]'); if(tg){ const id = tg.dataset.toggle; UI.open[id] = !UI.open[id]; saveUI(); render(); return; }
   const ed = t.closest('[data-edit]'); if(ed){ openEditor(ed.dataset.edit, ed.dataset.id); return; }
   const ad = t.closest('[data-add]'); if(ad){ openEditor(ad.dataset.add, null, ad.dataset.group); return; }
   const rd = t.closest('[data-ready],[data-unready]');
   if(rd){
-    const id = rd.dataset.ready || rd.dataset.unready, val = rd.dataset.ready ? 'Ready' : 'Draft', p = DATA.procs.rows.find(x=>x.ID===id);
-    commit(D=>{ const x = D.procs.rows.find(y=>y.ID===id); if(x) x.Review = val; }, (val==='Ready'?'Shared process: ':'Moved back to draft: ')+(p?p.Process:id));
+    const key = rd.dataset.sheet || 'procs';
+    const id = rd.dataset.ready || rd.dataset.unready, val = rd.dataset.ready ? 'Ready' : 'Draft', p = DATA[key].rows.find(x=>x.ID===id);
+    commit(D=>{ const x = D[key].rows.find(y=>y.ID===id); if(x) x.Review = val; }, (val==='Ready'?'Shared '+TITLES[key]+': ':'Moved back to draft: ')+(p?p[NAME_FIELD[key]]:id));
     return;
   }
   const hit = t.closest('[data-hit]');
   if(hit){
+    e.preventDefault();
     const [tab, id] = hit.dataset.hit.split('|');
-    UI.tab = tab; UI.q = ''; $('#q').value = ''; if(tab==='procs') UI.open[id] = true; if(tab==='todo') UI.show = 'all'; saveUI(); render();
+    UI.tab = tab; UI.q = ''; $('#q').value = ''; if(tab==='procs' || tab==='faq') UI.open[id] = true; if(tab==='todo') UI.show = 'all'; saveUI(); render();
     const el = document.getElementById('it-'+id); if(el){ el.scrollIntoView({block:'center'}); el.classList.add('flash'); }
+  }
+});
+function setSearch(text){ UI.q = text; const q = $('#q'); q.value = text; render(); q.focus(); q.setSelectionRange(text.length, text.length); }
+// Typing in the big Home search box moves the text to the search box at the top, which stays on every tab
+document.addEventListener('input', e=>{
+  if(e.target.id==='hq'){ setSearch(e.target.value); return; }
+  if(e.target.id==='glf'){
+    const f = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.gl').forEach(g=>g.classList.toggle('hide', !!f && !g.dataset.text.includes(f)));
+    document.querySelectorAll('.gblock').forEach(b=>b.classList.toggle('hide', !b.querySelector('.gl:not(.hide)')));
   }
 });
 document.addEventListener('change', async e=>{
