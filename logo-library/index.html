@@ -349,7 +349,8 @@ body.bulk-on .toast{bottom:86px}
 .stbox>summary::before{content:'▶';font-size:10px;color:var(--grey);margin-right:8px}.stbox[open]>summary::before{content:'▼'}
 .stlist{width:100%;border-collapse:collapse}.stlist th{text-align:left;font-size:11.5px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.4px;padding:7px 12px;width:42%;white-space:nowrap;vertical-align:middle}
 .stlist td{padding:5px 12px 5px 0}.stlist tr+tr th,.stlist tr+tr td{border-top:1px solid #f0f2f6}
-.stlist select{width:100%;padding:5px 8px;font-size:13px}.stfiles{display:flex;gap:12px;flex-wrap:wrap}
+.stlist select{width:100%;padding:5px 8px;font-size:13px}.stfiles{display:flex;gap:12px;flex-wrap:wrap}.stfile{display:flex;flex-direction:column}.stfile .lu{font-size:10.5px;color:var(--grey);margin:2px 0 0 2px}   /* LL v1.70 */
+.stlist tr:last-child td{padding-bottom:9px}
 .tbl th[data-sort="ver2"],.tbl th[data-sort="clrs"]{padding-left:6px;padding-right:2px;letter-spacing:0}.tbl th[data-sort="ver2"]:not(.sorted) .arr,.tbl th[data-sort="clrs"]:not(.sorted) .arr{display:none}   /* LL v1.67: # Stops heading fits too */   /* LL v1.65: thin column, heading still fits */
 .vmark{display:inline-block;font-size:17px;font-weight:800;line-height:1;padding-left:10px}.vmark.ok{color:#256b31}.vmark.no{color:#c0392b}
 .vpill{display:inline-block;border-radius:11px;padding:2px 9px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap}.vpill.ok{background:#eaf6ec;color:#256b31}.vpill.no{background:#fef2d5;color:#b7791f}
@@ -362,7 +363,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.69</span>
+    <span class="vbadge">LL v1.70</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -380,7 +381,7 @@ body.bulk-on .toast{bottom:86px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.69';
+const VERSION = 'LL v1.70';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1047,12 +1048,12 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
   const srow = (label, val) => '<tr><th>' + label + '</th><td>' + val + '</td></tr>';
   const lu = k => '<div class="lu" id="lu-' + k + '-' + id + '">' + luText(l, k) + '</div>';   // LL v1.69: last updated
   const side = '<details class="stbox" data-fold="' + id + '|st"' + (foldOpen[l.id + '|st'] === false ? '' : ' open') + '><summary>Status</summary><table class="stlist"><tbody>' +
-    srow('Status', sel('status', L.status, '—')) +
+    srow('Status', sel('status', L.status, '—') + lu('st')) +
     srow('Setup Check', '<span id="ck-' + id + '">' + chkCell(l) + '</span>' + lu('ck')) +
     srow('NetSuite thread colors', '<select data-tstat="1" data-id="' + id + '">' + opt(TSTAT, l.tcStatus || '', '—') + '</select>' + lu('ts')) +
     srow('Box drive', '<select data-f="boxSt" data-id="' + id + '">' + opt(BOXST, l.boxSt || '', '—') + '</select>' + lu('bx')) +
-    srow('Wilcom card', '<select data-ccst="1" data-id="' + id + '">' + opt(CCST, l.ccSt || '', '—') + '</select>') +
-    srow('Files', '<div class="stfiles">' + FILES.map(([k, n]) => '<label class="gcb"><input type="checkbox" data-f="' + k + '" data-id="' + id + '"' + (l[k] ? ' checked' : '') + '> ' + n + '</label>').join('') + '</div>') +
+    srow('Wilcom card', '<select data-ccst="1" data-id="' + id + '">' + opt(CCST, l.ccSt || '', '—') + '</select>' + lu('cc')) +
+    srow('Files', '<div class="stfiles">' + FILES.map(([k, n]) => '<div class="stfile"><label class="gcb"><input type="checkbox" data-f="' + k + '" data-id="' + id + '"' + (l[k] ? ' checked' : '') + '> ' + n + '</label><span class="lu" id="lu-' + k + '-' + id + '">' + fileLu(l, k) + '</span></div>').join('') + '</div>') +
     '</tbody></table></details>';
   const fold = (key, title, count, body) => '<details class="xfold" data-fold="' + id + '|' + key + '"' + (foldOpen[l.id + '|' + key] || (key === 'prod' && state.tab === 'check' && state.chkProd && foldOpen[l.id + '|' + key] !== false) ? ' open' : '') + '><summary>' + title + '<span class="cnt"' + (key === 'notes' ? ' id="nc-' + id + '"' : '') + '>' + count + '</span></summary><div class="xfold-bd">' + body + '</div></details>';
   const hist = '<details class="xfold emb-hist" data-hist="' + id + '"' + (histOpen[l.id] ? ' open' : '') + '><summary id="hs-' + id + '">' + histSum(l) + '</summary><div class="xfold-bd"><div class="emb-hist-list" id="hl-' + id + '">' + histRows(l) + '</div></div></details>';
@@ -1061,12 +1062,16 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
 }
 const foldOpen = {};
 // LL v1.69: when each status was last changed (from History), shown under its dropdown
-const LU_WHAT = {ck:['Setup Check'], ts:['Thread Status'], bx:['Box drive', 'Approved (Box)', 'Added to Box', 'Removed Box entry', 'Box version', 'Box date']};
+const LU_WHAT = {st:['Status'], cc:['Color card'], fEmb:['EMB file'], fDst:['DST file'], fPng:['PNG file'], fSpec:['Spec file'], ck:['Setup Check'], ts:['Thread Status'], bx:['Box drive', 'Approved (Box)', 'Added to Box', 'Removed Box entry', 'Box version', 'Box date']};
+const luLast = (l, k) => { const e = DB.edits.filter(x => x.id === l.id && LU_WHAT[k].includes(x.what)).reduce((m, x) => !m || x.ts > m.ts ? x : m, null); return e ? e.ts : ''; };
+const luShow = t => fmtDate(t) + (t.length > 10 && !/T00:00(:00)?$/.test(t) ? ' ' + time12(t) : '');
+function fileLu(l, k){ const t = luLast(l, k); return t ? '<span title="Updated ' + luShow(t) + '">' + fmtDate(t) + '</span>' : '&mdash;'; }   // LL v1.70: date under each file box (time on hover)
 function luText(l, k){
   const e = DB.edits.filter(x => x.id === l.id && LU_WHAT[k].includes(x.what)).reduce((m, x) => !m || x.ts > m.ts ? x : m, null);
   let ts = e ? e.ts : '';
   if (!ts && k === 'ck' && DB.check && DB.check[l.id]) ts = String(DB.check[l.id].ts || '').replace(' ', 'T');
   if (!ts && k === 'ts') ts = l.tcDate || '';
+  if (!ts && k === 'cc') ts = l.ccDate || '';
   const show = t => fmtDate(t) + (t.length > 10 && !/T00:00(:00)?$/.test(t) ? ' ' + time12(t) : '');
   let out = ts ? 'Updated ' + show(ts) : 'No changes logged yet';
   if (k === 'bx'){ const b = sortBoxes(l)[0]; if (b) out += ' &middot; Last file: ' + esc(boxText(b)); }
@@ -1609,7 +1614,7 @@ function refreshRow(l){
   const tr = document.querySelector('tr.row[data-id="' + l.id + '"]');
   if (tr){ const d = tr.querySelector('[data-todo]'), sec = d ? d.dataset.todo : ''; tr.innerHTML = TAB_COLS[state.tab].map(k => '<td>' + C[k].v(l, sec) + '</td>').join(''); }
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-  set('cl-' + l.id, checklist(l)); set('nd-' + l.id, needsGrid(l)); set('ck-' + l.id, chkCell(l)); ['ck', 'ts', 'bx'].forEach(k => set('lu-' + k + '-' + l.id, luText(l, k))); set('ts-' + l.id, tsCell(l)); set('sc-' + l.id, scText(l)); set('ms-' + l.id, msText(l)); set('tc-' + l.id, tcText(l)); set('hs-' + l.id, histSum(l)); set('hl-' + l.id, histRows(l));
+  set('cl-' + l.id, checklist(l)); set('nd-' + l.id, needsGrid(l)); set('ck-' + l.id, chkCell(l)); ['st', 'ck', 'ts', 'bx', 'cc'].forEach(k => set('lu-' + k + '-' + l.id, luText(l, k))); FILES.forEach(([k]) => set('lu-' + k + '-' + l.id, fileLu(l, k))); set('ts-' + l.id, tsCell(l)); set('sc-' + l.id, scText(l)); set('ms-' + l.id, msText(l)); set('tc-' + l.id, tcText(l)); set('hs-' + l.id, histSum(l)); set('hl-' + l.id, histRows(l));
 
   renderTabs(); hookImgs();
 }
