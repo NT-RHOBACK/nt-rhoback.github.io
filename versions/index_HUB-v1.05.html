@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>My Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2329304E'/%3E%3Cpath d='M9 22V10l7 7 7-7v12' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --page:#f6f7f9; --card:#ffffff; --ink:#191919; --ink2:#666666; --ink3:#8a8a8a;
+  --line:#e7e7e7; --axis:#c2c2c2; --accent:#257de0; --accent-soft:#e8f1fc;
+  --good:#0aac23; --good-ink:#006c10; --warn:#fbb315; --warn-ink:#8a5a00; --bad:#dc3c3d;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 60px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{max-width:1180px;margin:0 auto;padding:14px 24px 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.01em}
+.vbadge{font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.spacer{flex:1}
+.pill{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--axis)}
+.dot.ok{background:var(--good)} .dot.bad{background:var(--bad)}
+.tabs{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tab{border:0;background:none;padding:12px 14px 11px;color:var(--ink2);border-bottom:3px solid transparent;font-weight:600;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+h1{font-size:26px;margin:26px 0 2px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 20px}
+h2{font-size:16px;margin:0 0 12px}
+h3{font-size:14px;margin:16px 0 6px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.card.tight{padding:14px 16px}
+.muted{color:var(--ink2)} .small{font-size:13px} .tiny{font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink)}
+.btn:hover{border-color:var(--axis)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(.95)}
+.btn.link{border:0;background:none;color:var(--accent);padding:0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.banner{background:#fff8e6;border:1px solid #f3d58a;border-radius:var(--radius);padding:12px 16px;margin:16px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.banner.blue{background:var(--accent-soft);border-color:#bcd6f6}
+/* working on */
+.wo-now{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.wo-now .big{font-size:18px;font-weight:700}
+.wo-grid{display:flex;flex-wrap:wrap;gap:8px}
+.wo{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 14px;color:var(--ink)}
+.wo:hover{border-color:var(--accent)}
+.wo.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+/* lists */
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.list li:first-child{border-top:0}
+.time{font-variant-numeric:tabular-nums;color:var(--ink2);min-width:112px;font-size:14px}
+.tag{font-size:12px;border-radius:20px;padding:1px 8px;background:#f0f0f0;color:var(--ink2);white-space:nowrap}
+.tag.high{background:#fde8e8;color:#a12a2b}
+.tag.med{background:#fff3d6;color:var(--warn-ink)}
+.tag.blue{background:var(--accent-soft);color:#1b64be}
+.tag.green{background:#e3f6e6;color:var(--good-ink)}
+.tag.gray{background:#f0f0f0;color:var(--ink2)}
+/* stats */
+.stat{font-size:30px;font-weight:700;line-height:1.1}
+.stat-lbl{color:var(--ink2);font-size:13px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;color:var(--ink2);font-weight:600;font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+table.t tr:last-child td{border-bottom:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 12px;color:var(--ink2);border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--accent-soft);color:#1b64be;font-weight:600}
+/* meter */
+.meter{position:relative;height:14px;background:#eef0f3;border-radius:7px;margin:12px 0 6px;overflow:visible}
+.meter .fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.meter .mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:18px}
+.status .ic{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:13px}
+/* charts */
+.chart{width:100%;display:block}
+.chart text{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink2)}
+.chart .val{fill:var(--ink)}
+.chart rect.bar:hover,.chart rect.bar:focus{filter:brightness(1.12);outline:none}
+#tip{position:fixed;pointer-events:none;background:#191919;color:#fff;font-size:13px;padding:6px 10px;border-radius:6px;display:none;z-index:50;white-space:nowrap}
+/* projects */
+.proj{display:grid;grid-template-columns:minmax(0,1fr) 130px 110px 90px;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.proj:first-of-type{border-top:0}
+.proj .name{font-weight:600}
+.proj .desc{color:var(--ink2);font-size:13px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.proj .desc.open{display:block}
+.proj select,.proj input,.fld{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;width:100%}
+@media (max-width:800px){.proj{grid-template-columns:1fr 1fr}}
+/* md */
+.md{font-size:14px;line-height:1.6}
+.md h1{font-size:20px;margin:0 0 8px}.md h2{font-size:17px;margin:18px 0 6px}.md h3{font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);margin:14px 0 4px}
+.md code{background:#f2f3f5;border-radius:4px;padding:1px 5px;font-size:13px}
+.md code.path{cursor:pointer;background:var(--accent-soft);color:#1b64be}
+.md code.path:hover{text-decoration:underline}
+.md table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+.md td,.md th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.md th{background:#fafafa}
+.md ul{padding-left:20px;margin:6px 0}
+.md pre{background:#f6f7f9;border-radius:8px;padding:10px;overflow:auto;font-size:12px}
+/* links */
+.lgroup{margin-bottom:6px}
+.lk{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.lk:first-child{border-top:0}
+.lk .n{font-weight:600}
+.kids{margin:0 0 6px 6px;padding-left:14px;border-left:2px solid var(--line)}
+.lk.child{padding:7px 0;border-top:0}
+.lk.child .n{font-weight:500}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,96vw);background:#fff;border-left:1px solid var(--line);box-shadow:-8px 0 30px rgba(0,0,0,.08);z-index:20;display:none;flex-direction:column}
+.drawer.on{display:flex}
+.drawer .dh{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drawer .db{padding:16px 20px;overflow:auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#191919;color:#fff;padding:8px 16px;border-radius:8px;font-size:14px;display:none;z-index:60}
+.empty{color:var(--ink2);font-size:14px;padding:6px 0}
+.quick{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0 0 18px}
+.quick a{font-size:17px;font-weight:600}
+.hide{display:none!important}
+.blocks td{padding:6px 4px}
+.blocks td select{max-width:170px}
+.blocks td input,.blocks td select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:#fff}
+
+/* ===== HUB v1.05: Rhoback theme (same look as the NetSuite portal / Logo Library / Embroidery Resources), Aptos font ===== */
+:root{--navy:#1c2340;--navy2:#29304E;--slate:#49516C;--red:#BF2033;--peri:#E6EAF6;
+  --page:#f5f7fb; --ink:#1c2340; --ink2:#49516C; --ink3:#8892a0; --line:#e2e6ef; --axis:#d1d6de;
+  --accent:#29304E; --accent-soft:#E6EAF6; --good-ink:#2f7a4d; --radius:10px}
+html,body{font-family:'Aptos','Aptos Display','Segoe UI','DM Sans',sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+.top-bar{background:var(--navy2);color:rgba(255,255,255,.9);font-size:13px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:8px 24px;text-align:center}
+header{border-bottom:2px solid var(--line)}
+.top{padding:10px 24px 0}
+.ridge{display:flex;gap:3px}.ridge span{width:3px;height:22px;border-radius:1px}.ridge .r{background:var(--red)}.ridge .n{background:var(--navy2)}
+.brand{font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--navy2)}
+.vbadge{padding:1px 7px;border-radius:9px;background:#f0f1f5;border:1px solid #cdd0dc;color:var(--slate);font-size:11px;font-weight:600;letter-spacing:.02em}
+.pill{color:var(--slate)}
+.tab{padding:12px 18px;font-size:14px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink3);border-bottom-width:2px}
+.tab:hover{color:var(--navy)}
+.tab.on{color:var(--navy);border-bottom-color:var(--red)}
+h1{font-size:22px;font-weight:700;color:var(--navy)}
+h2{color:var(--navy);font-size:15px}
+h3{color:var(--ink3);font-size:11px;font-weight:700;letter-spacing:.44px}
+.sub{color:var(--ink2)}
+.card{border-color:var(--line);border-radius:10px;box-shadow:none}
+a{color:var(--navy2)}
+a:hover{text-decoration:underline}
+.btn{border-color:var(--axis);border-radius:8px;color:var(--navy);font-weight:600;font-size:13px}
+.btn:hover{background:#f4f6f8;border-color:var(--axis)}
+.btn.primary{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.btn.primary:hover{background:var(--slate);filter:none}
+.btn.link{color:var(--navy2);font-weight:600;background:none}
+.btn.link:hover{background:none;text-decoration:underline}
+.banner{border-radius:10px}
+.banner.blue{background:var(--peri);border-color:#c4cbe3;color:var(--navy2)}
+.wo{border-color:var(--axis);color:var(--navy);font-size:14px}
+.wo:hover{border-color:var(--navy2)}
+.wo.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.tag{border-radius:11px;padding:2px 9px;font-size:11px;font-weight:600;line-height:1.5;background:#eef0f4;color:#4a5568}
+.tag.high{background:#fde7e3;color:#c0392b}
+.tag.med{background:#fef2d5;color:#b7791f}
+.tag.blue{background:var(--peri);color:var(--navy2)}
+.tag.green{background:#e0efe1;color:#2f7a4d}
+.tag.gray{background:#eef0f4;color:#4a5568}
+table.t th{background:#fafbfc;color:var(--ink3);font-size:11px;font-weight:700;letter-spacing:.44px;text-transform:uppercase}
+.seg{border-color:var(--axis)}
+.seg button{color:var(--slate);font-size:13px;font-weight:500}
+.seg button.on{background:var(--peri);color:var(--navy2);font-weight:700}
+.meter{background:#eef0f4}
+.md code.path{background:var(--peri);color:var(--navy2)}
+.proj select,.proj input,.fld{border-color:var(--axis);border-radius:7px;color:var(--navy)}
+.blocks td input,.blocks td select{border-color:var(--axis)}
+.drawer .dh b{color:var(--navy);font-size:16px}
+#toast{background:var(--navy2);border-radius:10px}
+#tip{background:var(--navy2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top-bar">Rhoback &mdash; Embroidery</div>
+  <div class="top">
+    <div class="ridge"><span class="r"></span><span class="n"></span></div>
+    <div class="brand">My Hub</div>
+    <span class="vbadge" id="vbadge">HUB v1.05</span>
+    <div class="spacer"></div>
+    <div class="pill" id="epPill" title="Your Embroidery Portal Excel"><span class="dot"></span><span>Embroidery Portal</span></div>
+    <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
+    <button class="btn" id="setBtn" title="Settings">Settings</button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="dash">Dashboard</button>
+    <button class="tab" data-tab="today">Today</button>
+    <button class="tab" data-tab="numbers">My numbers</button>
+    <button class="tab" data-tab="turn">Turnaround</button>
+    <button class="tab" data-tab="time">My time</button>
+    <button class="tab" data-tab="projects">Projects</button>
+    <button class="tab" data-tab="map">Folder map</button>
+    <button class="tab" data-tab="links">Links</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <div id="connectCard" class="card" style="margin-top:24px">
+    <h2>Connect your CLAUDE AI folder</h2>
+    <p class="muted small" style="margin:0 0 12px">My Hub reads your Embroidery Portal, project logs, and folder map straight from OneDrive on this laptop. It saves your time tracking to <b>My Hub.xlsx</b> in your My Hub folder. Nothing is stored on GitHub.<br>Pick the <b>CLAUDE AI</b> folder (the one that holds the CLAUDE folder and the folder map). After the first time, you just click Reconnect once per visit.</p>
+    <button class="btn primary" id="connectBtn">Connect folder</button>
+    <span class="muted small" id="connectMsg"></span>
+  </div>
+  <div id="banners"></div>
+  <main id="view"></main>
+</div>
+
+<div class="drawer" id="drawer"><div class="dh"><b id="drTitle"></b><div class="spacer"></div><span id="drExtra"></span><button class="btn" id="drClose">Close</button></div><div class="db" id="drBody"></div></div>
+<div id="tip"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const VERSION = 'HUB v1.05';
+const LS_KEY = 'myHub_data_v1', LS_UI = 'myHub_ui_v1';
+const PATHS = {
+  ep: 'Embroidery Portal/Embroidery Portal.xlsx',
+  index: 'Claude Code Project Logs/00 PROJECT INDEX.md',
+  logs: 'Claude Code Project Logs',
+  hubDir: 'My Hub', hub: 'My Hub/My Hub.xlsx', cal: 'My Hub/calendar.json',
+  map: '00 FOLDER MAP - start here.md'   // in the CLAUDE AI folder
+};
+// Pages on this site (no private links here: those live in My Hub.xlsx > Links)
+const SITE_LINKS = [
+  {name:'Embroidery Portal', url:'/embroidery-portal/', note:'My requests (Excel in OneDrive)'},
+  {name:'Logo Library', url:'/logo-library/', note:'All logos, kits, setup check'},
+  {name:'Embroidery Resources', url:'/embroidery-resources/', note:'To-dos, processes and links for my manager'},
+  {name:'Sew-Out Approver', url:'/sew-out-approver/', note:'Approval sheet generator', kids:[
+    {name:'NetSuite copy', url:'/sew-out-approver/netsuite/', note:'Opened from the live NetSuite portal'},
+    {name:'Sew-Out Request page', url:'/sew-out-approver/request/', note:'Send sew-out requests to Barrett'}
+  ]},
+  {name:'Thread Color Matrix', url:'/thread-color-matrix/', note:'Thread colors by logo'},
+  {name:'Barrett portal demo', url:'/barrett-portal/', note:'Made-up-data copy for Carla'}
+];
+const FIXED_CATS = ['Logo requests (portal)', 'Email & messages', 'Meetings not on calendar', 'Admin & other'];
+const PROJ_STATUSES = ['Active', 'Waiting', 'On hold', 'Done'];
+const DEFAULT_SETTINGS = {dayStart:'08:30', dayEnd:'17:00', routineHours:'1.5', minPerLogo:'20', minPerTask:'30', defaultProjectHours:'4', countFrom:'2026-11-10', localPath:'', goalLow:'48', goalHigh:'72'};
+
+let rootDir = null, claudeDir = null;   // CLAUDE AI folder + CLAUDE folder
+let HUB = {timeLog:[], projects:{}, links:[], settings:{...DEFAULT_SETTINGS}, extraSheets:{}};
+let EP = null, IDX = [], CAL = null, MAP = null;
+let UI = Object.assign({tab:'dash', numMetric:'logos', timeRange:'week', fixDay:ymd(new Date())}, JSON.parse(localStorage.getItem(LS_UI) || '{}'));
+if(!UI.v102){ if(UI.tab==='today') UI.tab = 'dash'; UI.v102 = true; }   // the old Today page is now Dashboard
+let saveTimer = null, saveRetry = null, lastSaved = null, saveErr = '';
+
+/* ---------- small helpers ---------- */
+function $(s, r=document){return r.querySelector(s)}
+function esc(s){return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function localIso(d){return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())}
+function parseLocal(s){ if(!s) return null; const d = new Date(s.length<=10 ? s+'T00:00' : s); return isNaN(d) ? null : d; }
+function hm(d){ return d.toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}); }
+function fmtDay(s){ const d=parseLocal(s); return d ? d.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}) : s; }
+function hrs(min){ if(!min) return '0 h'; const h=min/60; return (h<10 ? Math.round(h*10)/10 : Math.round(h)) + ' h'; }
+function dur(min){ min=Math.max(0,Math.round(min)); const h=Math.floor(min/60), m=min%60; return h ? (h+'h '+pad(m)+'m') : (m+'m'); }
+function num(v, d=0){ const n=parseFloat(v); return isNaN(n) ? d : n; }
+function startOfWeek(d){ const x=new Date(d); x.setHours(0,0,0,0); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x; }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function isWorkday(d){ const k=d.getDay(); return k>0 && k<6; }
+function workdaysBetween(a,b){ let n=0; for(let d=new Date(a); d<=b; d=addDays(d,1)) if(isWorkday(d)) n++; return n; }
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', ms); }
+function uid(){ return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function setting(k){ return HUB.settings[k] ?? DEFAULT_SETTINGS[k]; }
+function timeOn(day, hhmm){ return parseLocal(day+'T'+(hhmm||'00:00')); }
+
+/* ---------- folder access ---------- */
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('myHub',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function kvGet(k){ const db=await idb(); return new Promise(res=>{ const r=db.transaction('kv').objectStore('kv').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); }
+async function kvSet(k,v){ const db=await idb(); return new Promise(res=>{ const t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); }); }
+async function child(dir, name, create=false){ try{ return await dir.getDirectoryHandle(name, {create}); }catch(e){ return null; } }
+async function walk(dir, path, opts={}){
+  const parts = path.split('/'); let d = dir;
+  for(let i=0;i<parts.length-1;i++){ d = await child(d, parts[i], !!opts.create); if(!d) return null; }
+  try{ return await d.getFileHandle(parts[parts.length-1], {create:!!opts.create}); }catch(e){ return null; }
+}
+async function readText(dir, path){ const h=await walk(dir,path); if(!h) return null; try{ return await (await h.getFile()).text(); }catch(e){ return null; } }
+// Data folders may sit in CLAUDE\ or CLAUDE\Projects\ (folder cleanup 12/4): use whichever exists
+async function dirAt(dir, path){ let d = dir; for(const p of path.split('/')){ d = await child(d, p); if(!d) return null; } return d; }
+async function locate(rel){ for(const base of ['', 'Projects/']){ if(await walk(claudeDir, base+rel)) return base+rel; } return null; }
+let HUB_DIR = null;
+async function hubDir(){ if(!HUB_DIR) HUB_DIR = (await dirAt(claudeDir, 'Projects/My Hub')) ? 'Projects/My Hub' : 'My Hub'; return HUB_DIR; }
+async function readBuf(dir, path){ const h=await walk(dir,path); if(!h) return null; try{ return await (await h.getFile()).arrayBuffer(); }catch(e){ return null; } }
+
+async function useFolder(picked){
+  const c = await child(picked, 'CLAUDE');
+  if(c && await child(c, 'Claude Code Project Logs')){ rootDir = picked; claudeDir = c; }
+  else if(await child(picked, 'Claude Code Project Logs')){ rootDir = null; claudeDir = picked; }
+  else { return false; }
+  await kvSet('dir', picked);
+  return true;
+}
+async function connect(){
+  try{
+    const picked = await window.showDirectoryPicker({id:'myhub', mode:'readwrite', startIn:'documents'});
+    if(!await useFolder(picked)){ $('#connectMsg').textContent = "That isn't the CLAUDE AI folder. Pick the folder that holds CLAUDE."; return; }
+    await afterConnect();
+  }catch(e){ if(e.name!=='AbortError') $('#connectMsg').textContent = 'Could not connect: '+e.message; }
+}
+async function reconnect(){
+  const h = await kvGet('dir'); if(!h) return connect();
+  try{ if(await h.requestPermission({mode:'readwrite'})==='granted' && await useFolder(h)) return afterConnect(); }catch(e){}
+  return connect();
+}
+async function tryAuto(){
+  if(!window.showDirectoryPicker){ $('#connectMsg').textContent='Open this page in Edge or Chrome to connect your folder.'; return; }
+  const h = await kvGet('dir');
+  if(h){
+    $('#connectBtn').textContent = 'Reconnect';
+    try{ if(await h.queryPermission({mode:'readwrite'})==='granted' && await useFolder(h)) return afterConnect(); }catch(e){}
+  }
+}
+async function afterConnect(){
+  $('#connectCard').classList.add('hide');
+  await loadHub();
+  await Promise.all([loadEP(), loadIndex(), loadCal(), loadMap(), loadLive()]);
+  render();
+  setInterval(refreshAll, 120000);
+  addEventListener('focus', refreshAll);
+}
+async function refreshAll(){ if(!claudeDir) return; await Promise.all([loadEP(), loadCal(), loadIndex(), loadMap(), loadLive()]); render(); }
+
+/* ---------- My Hub.xlsx ---------- */
+function sheetRows(wb, name){
+  const ws = wb.Sheets[name]; if(!ws) return [];
+  return XLSX.utils.sheet_to_json(ws, {defval:'', raw:false});
+}
+async function loadHub(){
+  HUB_DIR = null; const buf = await readBuf(claudeDir, (await hubDir())+'/My Hub.xlsx');
+  if(!buf){
+    const cached = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if(cached) HUB = Object.assign(HUB, cached);
+    scheduleSave(); return;
+  }
+  const wb = XLSX.read(buf, {type:'array'});
+  HUB.timeLog = sheetRows(wb,'Time Log').filter(r=>r['Start']).map(r=>({id:r['ID']||uid(), start:r['Start'], end:r['End']||'', cat:r['Working on'], note:r['Note']||''}));
+  HUB.projects = {};
+  sheetRows(wb,'Projects').forEach(r=>{ if(r['Folder']) HUB.projects[r['Folder']] = {status:r['Status']||'', hours:r['Hours left']??'', notes:r['Notes']||''}; });
+  HUB.links = sheetRows(wb,'Links').filter(r=>r['Name']&&r['URL']).map(r=>({group:r['Group']||'My links', name:r['Name'], url:r['URL']}));
+  HUB.settings = {...DEFAULT_SETTINGS};
+  sheetRows(wb,'Settings').forEach(r=>{ if(r['Key']) HUB.settings[r['Key']] = String(r['Value']??''); });
+  HUB.extraSheets = {};
+  wb.SheetNames.forEach(n=>{ if(!['Time Log','Projects','Links','Settings','Info'].includes(n)) HUB.extraSheets[n] = wb.Sheets[n]; });
+  localStorage.setItem(LS_KEY, JSON.stringify({timeLog:HUB.timeLog, projects:HUB.projects, links:HUB.links, settings:HUB.settings}));
+  setSavePill();
+}
+function minutesOf(b){ const s=parseLocal(b.start), e=b.end?parseLocal(b.end):new Date(); return s&&e ? Math.max(0,(e-s)/60000) : 0; }
+function buildHubWorkbook(){
+  const wb = XLSX.utils.book_new();
+  const tl = [['ID','Date','Start','End','Minutes','Working on','Note']].concat(
+    [...HUB.timeLog].sort((a,b)=>a.start<b.start?-1:1).map(b=>[b.id, b.start.slice(0,10), b.start, b.end, b.end?Math.round(minutesOf(b)):'', b.cat, b.note||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tl), 'Time Log');
+  const pr = [['Folder','Status','Hours left','Notes']].concat(Object.entries(HUB.projects).map(([k,v])=>[k, v.status||'', v.hours??'', v.notes||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pr), 'Projects');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Group','Name','URL']].concat(HUB.links.map(l=>[l.group,l.name,l.url]))), 'Links');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Key','Value']].concat(Object.entries(HUB.settings))), 'Settings');
+  for(const [n,ws] of Object.entries(HUB.extraSheets||{})) XLSX.utils.book_append_sheet(wb, ws, n);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Saved at', new Date().toISOString()], ['Saved by', VERSION]]), 'Info');
+  return wb;
+}
+function scheduleSave(){
+  localStorage.setItem(LS_KEY, JSON.stringify({timeLog:HUB.timeLog, projects:HUB.projects, links:HUB.links, settings:HUB.settings}));
+  clearTimeout(saveTimer); saveTimer = setTimeout(saveHub, 600);
+}
+async function saveHub(){
+  if(!claudeDir) return;
+  clearTimeout(saveRetry);
+  try{
+    const out = XLSX.write(buildHubWorkbook(), {bookType:'xlsx', type:'array'});
+    const fh = await walk(claudeDir, (await hubDir())+'/My Hub.xlsx', {create:true});
+    const w = await fh.createWritable(); await w.write(out); await w.close();
+    lastSaved = new Date(); saveErr = '';
+  }catch(e){
+    saveErr = "Can't save. If My Hub.xlsx is open in Excel, close it. Trying again in 10 seconds.";
+    saveRetry = setTimeout(saveHub, 10000);
+  }
+  setSavePill();
+}
+function setSavePill(){
+  const p = $('#savePill');
+  if(!claudeDir){ p.innerHTML = '<span class="dot"></span><span>Not connected</span>'; return; }
+  if(saveErr){ p.innerHTML = '<span class="dot bad"></span><span>'+esc(saveErr)+'</span>'; return; }
+  p.innerHTML = '<span class="dot ok"></span><span>'+(lastSaved ? 'Saved '+hm(lastSaved) : 'Connected')+'</span>';
+}
+
+/* ---------- Embroidery Portal (read only) ---------- */
+async function loadEP(){
+  const ep = await locate(PATHS.ep); const buf = ep ? await readBuf(claudeDir, ep) : null;
+  const pill = $('#epPill');
+  if(!buf){ pill.innerHTML = '<span class="dot bad"></span><span>Embroidery Portal Excel not found</span>'; return; }
+  try{
+    const wb = XLSX.read(buf, {type:'array'});
+    EP = {logos:sheetRows(wb,'Logos'), history:sheetRows(wb,'History'), planner:sheetRows(wb,'Planner'), daily:sheetRows(wb,'Daily To Do'), readAt:new Date()};
+    pill.innerHTML = '<span class="dot ok"></span><span>Portal read '+hm(EP.readAt)+'</span>';
+  }catch(e){ /* the portal may be saving right now; keep the last read */ }
+}
+const CLOSED = ['Completed','Archive'];
+function epOpenLogos(){ return (EP?.logos||[]).filter(l=>l['ID'] && !CLOSED.includes(l['Status'])); }
+function epOpenTasks(){ return (EP?.planner||[]).filter(t=>t['Task'] && t['Done']!=='Yes' && !t['Archived'] && t['Status']!=='Done'); }
+function epMetrics(){
+  const logos={}, steps={}, tasks={};
+  const add=(o,day,key)=>{ (o[day]=o[day]||new Set()).add(key); };
+  for(const r of (EP?.history||[])){
+    if(r['By']!=='Noelle') continue;
+    const w = String(r['What happened']||''); if(!w.startsWith('Status:')) continue;
+    const i = w.lastIndexOf(' > '); if(i<0) continue;
+    const to = w.slice(i+3).trim(); if(/live portal/i.test(to)) continue;
+    add(steps, r['Date'], r['ID']+'|'+to);
+    if(to==='Completed') add(logos, r['Date'], r['ID']);
+  }
+  for(const t of (EP?.planner||[])) if(t['Done']==='Yes' && t['Done at']) add(tasks, String(t['Done at']).slice(0,10), 'P'+t['ID']);
+  for(const d of (EP?.daily||[])){
+    let lines=[]; try{ lines = JSON.parse(d['What I did lines (please don’t edit)'] || d[Object.keys(d)[2]] || '[]'); }catch(e){}
+    (lines||[]).forEach((x,i)=>add(tasks, d['Day'], 'L'+i+(x.text||'')));
+  }
+  const cnt = o => Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.size]));
+  return {logos:cnt(logos), steps:cnt(steps), tasks:cnt(tasks)};
+}
+function todayList(){
+  const today = ymd(new Date());
+  const row = (EP?.daily||[]).find(d=>d['Day']===today); if(!row) return null;
+  try{ const j = JSON.parse(row[Object.keys(row)[1]] || '{}'); return j.secs || null; }catch(e){ return null; }
+}
+
+/* ---------- project index + overviews ---------- */
+async function loadIndex(){
+  const t = await readText(claudeDir, PATHS.index); if(!t) return;
+  const out = [];
+  for(const line of t.split(/\r?\n/)){
+    if(line.startsWith('## ') && out.length) break;
+    if(!line.startsWith('| ') || line.startsWith('| Project') || line.startsWith('|---')) continue;
+    const c = line.split('|').slice(1,-1).map(s=>s.trim()); if(c.length<4) continue;
+    const folder = c[1].replace(/`/g,'').replace(/\\+$/,'').trim();
+    out.push({title:c[0], folder, status:c.slice(2,-1).join(' | '), updated:c[c.length-1]});
+  }
+  IDX = out;
+  let changed = false;
+  for(const p of IDX) if(!HUB.projects[p.folder]){ HUB.projects[p.folder] = {status:'', hours:'', notes:''}; changed = true; }
+  if(changed) scheduleSave();
+}
+async function loadCal(){ const t = await readText(claudeDir, (await hubDir())+'/calendar.json'); if(t){ try{ CAL = JSON.parse(t); }catch(e){} } }
+async function loadMap(){ MAP = rootDir ? await readText(rootDir, PATHS.map) : null; }
+function plainStatus(s){ return String(s).replace(/\*\*/g,'').replace(/`/g,'').replace(/\s+/g,' ').trim(); }
+
+/* ---------- calendar ---------- */
+function calEvents(day){
+  if(!CAL?.events) return [];
+  const a = timeOn(day,'00:00'), b = addDays(a,1);
+  return CAL.events.map(e=>({...e, s:new Date(e.start), e:new Date(e.end)}))
+    .filter(e=>e.s<b && e.e>a && !e.declined)
+    .map(e=>({...e, kind: e.showAs==='oof' ? 'off' : e.allDay ? 'allday' : (e.people>0 && e.showAs!=='free') ? 'meeting' : 'block'}))
+    .sort((x,y)=>x.s-y.s);
+}
+function meetingMinutes(day){
+  const ws = timeOn(day, setting('dayStart')), we = timeOn(day, setting('dayEnd'));
+  let m = 0; for(const e of calEvents(day)) if(e.kind==='meeting'){ const s=Math.max(e.s,ws), x=Math.min(e.e,we); if(x>s) m += (x-s)/60000; }
+  return m;
+}
+function isOffDay(day){ return calEvents(day).some(e=>e.kind==='off' && e.s<=timeOn(day,'12:00') && e.e>=timeOn(day,'12:00')); }
+
+/* ---------- time tracking ---------- */
+function running(){ return HUB.timeLog.find(b=>!b.end); }
+function categories(){
+  const act = IDX.filter(p=>(HUB.projects[p.folder]?.status||'')==='Active').map(p=>p.folder);
+  return FIXED_CATS.concat(act);
+}
+function switchTo(cat){
+  const now = new Date(), r = running();
+  if(r){ r.end = localIso(now); if(minutesOf(r) < 1) HUB.timeLog = HUB.timeLog.filter(b=>b!==r); }
+  if(r && r.cat===cat){ scheduleSave(); render(); toast('Stopped: '+cat); return; }
+  HUB.timeLog.push({id:uid(), start:localIso(now), end:'', cat, note:''});
+  scheduleSave(); render(); toast('Working on: '+cat);
+}
+function stopNow(at){ const r=running(); if(!r) return; r.end = at || localIso(new Date()); scheduleSave(); render(); }
+function blocksOn(day){ return HUB.timeLog.filter(b=>b.start.slice(0,10)===day).sort((a,b)=>a.start<b.start?-1:1); }
+function trackedByCat(from, to){
+  const o = {};
+  for(const b of HUB.timeLog){ const d=b.start.slice(0,10); if(d<from||d>to) continue; o[b.cat]=(o[b.cat]||0)+minutesOf(b); }
+  return o;
+}
+
+/* ---------- workload ---------- */
+function workload(){
+  const now = new Date(), today = ymd(now);
+  const logos = epOpenLogos().length, tasks = epOpenTasks().length;
+  const logoH = logos*num(setting('minPerLogo'),20)/60, taskH = tasks*num(setting('minPerTask'),30)/60;
+  let projH = 0, guessed = 0;
+  for(const p of IDX){ const v = HUB.projects[p.folder]||{}; if(v.status!=='Active' && v.status!=='Waiting') continue;
+    if(v.hours===''||v.hours==null){ projH += num(setting('defaultProjectHours'),4); guessed++; } else projH += num(v.hours); }
+  // open hours over the next 10 workdays
+  let avail = 0, meet = 0, days = 0;
+  const dayH = (timeOn(today,setting('dayEnd')) - timeOn(today,setting('dayStart')))/3600000;
+  for(let d=new Date(now); days<10; d=addDays(d,1)){
+    if(!isWorkday(d)) continue; days++;
+    const s = ymd(d); if(isOffDay(s)) continue;
+    let h = dayH;
+    if(s===today){ const end = timeOn(s,setting('dayEnd')), st = timeOn(s,setting('dayStart')); h = Math.max(0, (end - Math.max(now, st))/3600000); }
+    const m = meetingMinutes(s)/60; meet += m;
+    avail += Math.max(0, h - m - (s===today ? Math.min(h, num(setting('routineHours'),1.5)*h/dayH) : num(setting('routineHours'),1.5)));
+  }
+  const plate = logoH + taskH + projH, ratio = avail ? plate/avail : 9;
+  return {logos, tasks, logoH, taskH, projH, guessed, plate, avail, meet, ratio, calOk: !!CAL, calTo: CAL?.to};
+}
+function statusOf(ratio){
+  if(ratio<=0.8) return {label:'Room for more', color:'var(--good)', ic:'✓'};
+  if(ratio<=1) return {label:'Busy', color:'var(--warn)', ic:'!'};
+  return {label:'Full', color:'var(--bad)', ic:'×'};
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===UI.tab));
+  localStorage.setItem(LS_UI, JSON.stringify(UI));
+  renderBanners();
+  const v = $('#view');
+  if(!claudeDir){ v.innerHTML = ''; return; }
+  v.innerHTML = ({dash:vDash, today:vToday, numbers:vNumbers, turn:vTurn, time:vTime, projects:vProjects, map:vMap, links:vLinks}[UI.tab]||vDash)();
+  if(UI.tab==='numbers') drawWeekChart();
+  if(UI.tab==='time') drawTimeChart();
+}
+function renderBanners(){
+  const b = $('#banners'); b.innerHTML = '';
+  if(!claudeDir) return;
+  const r = running(), now = new Date(), today = ymd(now);
+  if(r && r.start.slice(0,10) < today){
+    const d = r.start.slice(0,10), guess = setting('dayEnd');
+    b.innerHTML = `<div class="banner"><b>You were still on "${esc(r.cat)}" from ${esc(fmtDay(d))} at ${esc(hm(parseLocal(r.start)))}.</b> When did you stop?
+      <input type="time" class="fld" style="width:auto" id="stopAt" value="${guess}"><button class="btn primary" data-act="stopOld" data-day="${d}">Save</button></div>`;
+  } else if(r && UI.keep!==r.id && (now - parseLocal(r.start)) > 3*3600000){
+    b.innerHTML = `<div class="banner blue"><b>Still working on "${esc(r.cat)}"?</b> <span class="muted">Started ${esc(hm(parseLocal(r.start)))} (${dur(minutesOf(r))}).</span>
+      <button class="btn" data-act="keep">Yes, keep going</button> or I stopped at <input type="time" class="fld" style="width:auto" id="stopAt" value="${pad(now.getHours())}:${pad(now.getMinutes())}"><button class="btn primary" data-act="stopToday">Save</button></div>`;
+  } else if(now >= timeOn(today, setting('dayEnd')) && isWorkday(now) && !UI['fixed_'+today] && UI.tab!=='time'){
+    b.innerHTML = `<div class="banner blue"><b>End of the day:</b> take 1 minute to check your time for today. <button class="btn primary" data-act="goFix">Check my day</button> <button class="btn link" data-act="fixedOk">Looks right</button></div>`;
+  }
+}
+
+function woCard(){
+  const r = running();
+  const cats = categories();
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Working on</h2>
+      <span class="muted small">One click to switch. Click it again to stop.</span></div>
+    <div class="wo-now" style="margin-top:10px">${r ? `<span class="big">${esc(r.cat)}</span><span class="muted" id="woClock">${dur(minutesOf(r))}</span><button class="btn" data-act="stop">Stop</button>` : `<span class="muted">Nothing running. Pick what you're working on:</span>`}</div>
+    <div class="wo-grid">${cats.map(c=>`<button class="wo ${r&&r.cat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+    ${IDX.length && !cats.slice(FIXED_CATS.length).length ? `<p class="tiny muted" style="margin:10px 0 0">Mark projects as Active on the Projects tab and they show up here.</p>`:''}</div>`;
+}
+function workloadCard(){
+  const w = workload(), st = statusOf(w.ratio), pct = Math.min(w.ratio,1.5)/1.5*100;
+  return `<div class="card"><h2>My workload <span class="muted small" style="font-weight:400">(next 2 weeks)</span></h2>
+    <div class="status"><span class="ic" style="background:${st.color}">${st.ic}</span>${st.label}</div>
+    <div class="meter" title="Work on your plate compared with your open hours"><div class="fill" style="width:${pct}%;background:${st.color}"></div><div class="mark" style="left:${100/1.5}%" title="Your open hours"></div></div>
+    <p class="small" style="margin:4px 0 10px"><b>About ${Math.round(w.plate)} hours</b> of work on your plate. <b>About ${Math.round(w.avail)} open hours</b> in the next 10 workdays.</p>
+    <table class="t small"><tr><td>Open logos in your portal</td><td class="n">${w.logos} × ${esc(setting('minPerLogo'))} min</td><td class="n">${hrs(w.logoH*60)}</td></tr>
+      <tr><td>Open Planner tasks</td><td class="n">${w.tasks} × ${esc(setting('minPerTask'))} min</td><td class="n">${hrs(w.taskH*60)}</td></tr>
+      <tr><td>Active + waiting projects</td><td class="n">${w.guessed ? w.guessed+' not estimated yet' : ''}</td><td class="n">${hrs(w.projH*60)}</td></tr>
+      <tr><td class="muted">Meetings taken out of your open hours</td><td></td><td class="n muted">${hrs(w.meet*60)}</td></tr></table>
+    ${w.guessed ? `<p class="tiny muted" style="margin:8px 0 0">${w.guessed} projects use a ${esc(setting('defaultProjectHours'))}-hour guess. Add "Hours left" on the Projects tab to make this more accurate.</p>`:''}
+    ${!w.calOk ? `<p class="tiny muted">No calendar file yet, so meetings aren't counted.</p>` : ''}</div>`;
+}
+function calCard(day){
+  const ev = calEvents(day);
+  const upd = CAL?.updated ? 'Calendar updated '+fmtDay(ymd(new Date(CAL.updated)))+' '+hm(new Date(CAL.updated)) : 'No calendar file yet';
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Calendar</h2><span class="tiny muted">${esc(upd)}</span></div>
+    ${ev.length ? `<ul class="list" style="margin-top:8px">${ev.map(e=>`<li><span class="time">${e.allDay||e.kind==='off' ? 'All day' : esc(hm(e.s)+' – '+hm(e.e))}</span><span style="flex:1">${esc(e.subject)}</span>${e.kind==='meeting'?'<span class="tag blue">Meeting</span>':e.kind==='block'?'<span class="tag gray">Blocked</span>':e.kind==='off'?'<span class="tag med">Out</span>':''}</li>`).join('')}</ul>` : `<p class="empty">Nothing on your calendar today.</p>`}</div>`;
+}
+function todayTasks(){
+  const today = ymd(new Date()), pri = {High:0, Medium:1};
+  return epOpenTasks().filter(t=>!t['To-do date'] || t['To-do date']<=today)
+    .sort((a,b)=>(pri[a['Priority']]??2)-(pri[b['Priority']]??2) || String(a['Due date']||'9').localeCompare(String(b['Due date']||'9')));
+}
+function tasksCard(){
+  const today = ymd(new Date());
+  const tasks = todayTasks();
+  const secs = todayList();
+  const logoSecs = secs ? Object.entries(secs).filter(([k,v])=>v&&v.length) : [];
+  const open = epOpenLogos(); const byStatus = {};
+  open.forEach(l=>byStatus[l['Status']]=(byStatus[l['Status']]||0)+1);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Today's tasks</h2><a class="small" href="/embroidery-portal/">Open Embroidery Portal →</a></div>
+    <h3>Planner</h3>
+    ${tasks.length ? `<ul class="list">${tasks.map(t=>{ const due=t['Due date']; const late = due && due<today;
+      return `<li><span style="flex:1">${esc(t['Task'])}</span>${t['Priority']==='High'?'<span class="tag high">High</span>':t['Priority']==='Medium'?'<span class="tag med">Medium</span>':''}${due?`<span class="tag ${late?'high':'gray'}">${late?'Late · ':''}Due ${esc(fmtDay(due))}</span>`:''}${t['Status']==='In progress'?'<span class="tag blue">In progress</span>':''}</li>`; }).join('')}</ul>` : `<p class="empty">No Planner tasks for today.</p>`}
+    <h3>Logos on today's list</h3>
+    ${logoSecs.length ? `<ul class="list">${logoSecs.map(([k,v])=>`<li><span style="flex:1"><b>${esc(k)}</b> <span class="muted small">${esc(v.map(x=>x.text).join(', '))}</span></span><span class="tag gray">${v.length}</span></li>`).join('')}</ul>` : `<p class="empty">${secs ? 'Nothing on today’s logo list.' : 'Open your Embroidery Portal To Do to start today’s list.'}</p>`}
+    <h3>Open logos by status</h3>
+    <div class="row">${Object.entries(byStatus).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<span class="tag gray">${esc(s)} <b>${n}</b></span>`).join('') || '<span class="empty">No open logos.</span>'}</div></div>`;
+}
+function vDash(){
+  const now = new Date(), m = epMetrics(), today = ymd(now);
+  const hello = now.getHours()<12 ? 'Good morning' : now.getHours()<17 ? 'Good afternoon' : 'Good evening';
+  const tracked = blocksOn(today).reduce((s,b)=>s+minutesOf(b),0);
+  return `<h1>${hello}, Noelle</h1><p class="sub">${esc(now.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'}))}</p>
+  ${quickLinks()}
+  <div class="grid g3" style="margin-bottom:16px">
+    <div class="card tight"><div class="stat">${m.logos[today]||0}</div><div class="stat-lbl">Logos completed today</div></div>
+    <div class="card tight"><div class="stat">${m.tasks[today]||0}</div><div class="stat-lbl">Tasks done today</div></div>
+    <div class="card tight"><div class="stat">${dur(tracked)}</div><div class="stat-lbl">Time tracked today</div></div>
+  </div>
+  <div class="grid" style="margin-bottom:16px">${woCard()}</div>
+  <div class="grid g2"><div class="grid">${tasksCard()}</div><div class="grid">${calCard(today)}${workloadCard()}</div></div>`;
+}
+const QUICK = ['Embroidery Portal', 'Logo Library', 'Thread Color Matrix', 'Barrett portal demo'];
+function quickLinks(){
+  return `<div class="quick">${QUICK.map(n=>SITE_LINKS.find(l=>l.name===n)).filter(Boolean).map(l=>`<a href="${l.url}">${esc(l.name)}</a>`).join('')}</div>`;
+}
+// Today = just what's on my list today
+function vToday(){
+  const now = new Date(), today = ymd(now), tasks = todayTasks(), secs = todayList();
+  const logoSecs = secs ? Object.entries(secs).filter(([k,v])=>v&&v.length) : [];
+  const nLogos = logoSecs.reduce((s,[k,v])=>s+v.length,0);
+  return `<h1>Today</h1><p class="sub">${esc(now.toLocaleDateString([], {weekday:'long', month:'long', day:'numeric'}))} \u00b7 ${tasks.length} task${tasks.length===1?'':'s'} \u00b7 ${nLogos} logo${nLogos===1?'':'s'}</p>
+  <div class="grid g2">
+    <div class="card"><h2>My tasks</h2>
+      ${tasks.length ? `<ul class="list">${tasks.map(t=>{ const due=t['Due date'], late = due && due<today;
+        return `<li><span style="flex:1">${esc(t['Task'])}</span>${t['Priority']==='High'?'<span class="tag high">High</span>':t['Priority']==='Medium'?'<span class="tag med">Medium</span>':''}${due?`<span class="tag ${late?'high':'gray'}">${late?'Late \u00b7 ':''}Due ${esc(fmtDay(due))}</span>`:''}</li>`; }).join('')}</ul>` : `<p class="empty">Nothing on your task list today.</p>`}
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My logo list</h2><a class="small" href="/embroidery-portal/">Open Embroidery Portal \u2192</a></div>
+      ${logoSecs.length ? logoSecs.map(([k,v])=>`<h3>${esc(k)}</h3><ul class="list">${v.map(x=>`<li>${esc(x.text)}${x.id?` <span class="tiny muted">${esc(x.id)}</span>`:''}</li>`).join('')}</ul>`).join('') : `<p class="empty">${secs ? 'Nothing on today\u2019s logo list.' : 'Open your Embroidery Portal To Do to start today\u2019s list.'}</p>`}
+    </div>
+  </div>`;
+}
+
+/* numbers */
+function periodSums(map){
+  const now = new Date(), today = ymd(now), wk = ymd(startOfWeek(now)), mo = today.slice(0,8)+'01', from = setting('countFrom');
+  let t=0, w=0, m=0, all=0;
+  for(const [d,n] of Object.entries(map)){ if(d===today) t+=n; if(d>=wk && d<=today) w+=n; if(d>=mo && d<=today) m+=n; if(d>=from && d<=today) all+=n; }
+  const wd = Math.max(1, workdaysBetween(parseLocal(from), now));
+  return {t, w, m, all, perDay: all/wd, perWeek: all/wd*5, perMonth: all/wd*21};
+}
+function r1(x){ return x>=10 ? Math.round(x) : Math.round(x*10)/10; }
+function vNumbers(){
+  const m = epMetrics();
+  const rows = [['Logos completed','logos','Logos you moved to Completed'], ['Logo steps','steps','Each status move you made on a logo (digitizing, sew-out, approval...)'], ['Tasks done','tasks','Planner tasks done + "What I did" lines you added']];
+  const labels = {logos:'Logos completed per week', steps:'Logo steps per week', tasks:'Tasks done per week'};
+  return `<h1>My numbers</h1><p class="sub">From your Embroidery Portal. Averages count workdays since ${esc(fmtDay(setting('countFrom')))}.</p>
+  <div class="card" style="margin-bottom:16px"><table class="t"><tr><th></th><th class="n">Today</th><th class="n">This week</th><th class="n">This month</th><th class="n">Avg per day</th><th class="n">Avg per week</th><th class="n">Avg per month</th></tr>
+  ${rows.map(([n,k,tip])=>{ const s=periodSums(m[k]); return `<tr><td><b>${n}</b><div class="tiny muted">${tip}</div></td><td class="n">${s.t}</td><td class="n">${s.w}</td><td class="n">${s.m}</td><td class="n">${r1(s.perDay)}</td><td class="n">${r1(s.perWeek)}</td><td class="n">${r1(s.perMonth)}</td></tr>`; }).join('')}</table></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0" id="wkTitle">${labels[UI.numMetric]}</h2>
+    <div class="row"><div class="seg">${['logos','steps','tasks'].map(k=>`<button class="${UI.numMetric===k?'on':''}" data-metric="${k}">${{logos:'Logos completed',steps:'Logo steps',tasks:'Tasks done'}[k]}</button>`).join('')}</div>
+    <button class="btn link small" data-act="wkTable">${UI.wkTable?'Show chart':'Show as table'}</button></div></div>
+    <div id="wkChart" style="margin-top:12px"></div><p class="tiny muted" style="margin:6px 0 0">Last 10 weeks, Monday to Friday. The current week is still in progress.</p></div>`;
+}
+function weekSeries(map, n=10){
+  const out = [], s0 = startOfWeek(new Date());
+  for(let i=n-1;i>=0;i--){ const a = addDays(s0,-7*i), b = addDays(a,6); const A=ymd(a), B=ymd(b);
+    let v=0; for(const [d,c] of Object.entries(map)) if(d>=A&&d<=B) v+=c;
+    out.push({label:a.toLocaleDateString([], {month:'short', day:'numeric'}), v, cur:i===0}); }
+  return out;
+}
+function drawWeekChart(){
+  const el = $('#wkChart'); if(!el) return;
+  const data = weekSeries(epMetrics()[UI.numMetric]);
+  if(UI.wkTable){ el.innerHTML = `<table class="t"><tr><th>Week of</th><th class="n">Count</th></tr>${data.map(d=>`<tr><td>${esc(d.label)}${d.cur?' (this week)':''}</td><td class="n">${d.v}</td></tr>`).join('')}</table>`; return; }
+  const W = el.clientWidth || 900, H = 240, L = 36, R = 8, T = 18, B = 28;
+  const max = Math.max(4, ...data.map(d=>d.v)); const nice = Math.ceil(max/4)*4;
+  const bw = (W-L-R)/data.length, barW = Math.min(44, bw-8);
+  const y = v => T + (H-T-B)*(1 - v/nice);
+  let g = '';
+  for(let i=0;i<=4;i++){ const v = nice*i/4, yy=y(v); g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${i?'#e7e7e7':'#c2c2c2'}"/><text x="${L-6}" y="${yy+4}" text-anchor="end">${v}</text>`; }
+  data.forEach((d,i)=>{ const x = L + i*bw + (bw-barW)/2, yy = y(d.v), h = Math.max(0,(H-B)-yy);
+    const r = Math.min(4, h/2);
+    const path = h>0 ? `M${x},${H-B} L${x},${yy+r} Q${x},${yy} ${x+r},${yy} L${x+barW-r},${yy} Q${x+barW},${yy} ${x+barW},${yy+r} L${x+barW},${H-B} Z` : '';
+    g += `<path d="${path}" fill="${d.cur?'#9aa3c4':'#29304E'}"/>`;
+    g += `<rect class="bar" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" tabindex="0" data-tip="Week of ${esc(d.label)}${d.cur?' (in progress)':''}: ${d.v}"/>`;
+    if(d.v) g += `<text class="val" x="${x+barW/2}" y="${yy-5}" text-anchor="middle">${d.v}</text>`;
+    g += `<text x="${x+barW/2}" y="${H-8}" text-anchor="middle">${esc(d.label)}</text>`; });
+  el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc($('#wkTitle').textContent)}">${g}</svg>`;
+}
+
+/* time */
+function rangeDates(){
+  const now = new Date(), today = ymd(now);
+  if(UI.timeRange==='today') return [today, today, 'Today'];
+  if(UI.timeRange==='month') return [today.slice(0,8)+'01', today, 'This month'];
+  return [ymd(startOfWeek(now)), today, 'This week'];
+}
+function timeRows(){
+  const [a,b] = rangeDates(); const o = trackedByCat(a,b);
+  let meet = 0; for(let d=parseLocal(a); ymd(d)<=b; d=addDays(d,1)) if(isWorkday(d)) meet += meetingMinutes(ymd(d));
+  const rows = Object.entries(o).map(([k,v])=>({k, v})).sort((x,y)=>y.v-x.v);
+  if(meet) rows.push({k:'Meetings (from calendar)', v:meet, cal:true});
+  // workday time not tracked (only past + today up to now)
+  let work = 0; const now = new Date();
+  const first = HUB.timeLog.map(x=>x.start.slice(0,10)).sort()[0] || ymd(now);   // only count untracked time since you started tracking
+  for(let d=parseLocal(a > first ? a : first); ymd(d)<=b; d=addDays(d,1)){ if(!isWorkday(d) || isOffDay(ymd(d))) continue;
+    const s = timeOn(ymd(d), setting('dayStart')), e = new Date(Math.min(timeOn(ymd(d), setting('dayEnd')), now)); if(e>s) work += (e-s)/60000; }
+  const tracked = rows.reduce((s,r)=>s+r.v,0);
+  if(work - tracked > 5) rows.push({k:'Not tracked', v:work-tracked, gray:true});
+  return {rows, tracked, work};
+}
+function vTime(){
+  const [a,b,lbl] = rangeDates(); const tr = timeRows();
+  const day = UI.fixDay || ymd(new Date()), blocks = blocksOn(day), cats = categories();
+  const allCats = [...new Set(cats.concat(blocks.map(x=>x.cat)))];
+  const projRows = IDX.map(p=>{ const all = HUB.timeLog.filter(x=>x.cat===p.folder); if(!all.length) return null;
+      const wk = ymd(startOfWeek(new Date())); return {p, week: all.filter(x=>x.start.slice(0,10)>=wk).reduce((s,x)=>s+minutesOf(x),0), total: all.reduce((s,x)=>s+minutesOf(x),0), last: all.map(x=>x.start).sort().pop()}; }).filter(Boolean);
+  return `<h1>My time</h1><p class="sub">Where your time goes: what you track with "Working on", plus meetings from your calendar.</p>
+  <div class="grid" style="margin-bottom:16px">${woCard()}</div>
+  <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Where my time goes · ${lbl}</h2>
+    <div class="seg">${[['today','Today'],['week','This week'],['month','This month']].map(([k,t])=>`<button class="${UI.timeRange===k?'on':''}" data-range="${k}">${t}</button>`).join('')}</div></div>
+    <p class="small muted" style="margin:6px 0 0">Tracked + meetings: <b>${dur(tr.tracked)}</b> of about ${dur(tr.work)} of work time so far.</p>
+    <div id="timeChart" style="margin-top:12px"></div></div>
+  <div class="grid g2">
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Check my day</h2><input type="date" class="fld" style="width:auto" id="fixDay" value="${day}"></div>
+    <p class="tiny muted" style="margin:6px 0 10px">Fix any times you forgot to switch. Meetings from your calendar are counted on their own.</p>
+    ${blocks.length ? `<table class="t blocks"><tr><th>Start</th><th>End</th><th>Working on</th><th></th></tr>${blocks.map(x=>`<tr data-id="${x.id}">
+      <td><input type="time" value="${x.start.slice(11,16)}" data-f="start"></td>
+      <td>${x.end ? `<input type="time" value="${x.end.slice(11,16)}" data-f="end">` : '<span class="tag blue">Running</span>'}</td>
+      <td><select data-f="cat">${allCats.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></td>
+      <td><button class="btn link" data-act="delBlock" title="Remove this time" aria-label="Remove this time">×</button></td></tr>`).join('')}</table>` : `<p class="empty">No time tracked on this day.</p>`}
+    <div class="row" style="margin-top:10px"><button class="btn" data-act="addBlock">+ Add time</button>${day===ymd(new Date())?`<button class="btn link small" data-act="fixedOk">Looks right</button>`:''}</div>
+    <h3>Calendar that day</h3>${calEvents(day).filter(e=>e.kind==='meeting').map(e=>`<div class="small"><span class="time">${esc(hm(e.s)+' – '+hm(e.e))}</span> ${esc(e.subject)}</div>`).join('') || '<p class="empty">No meetings.</p>'}
+  </div>
+  <div class="card"><h2>Time on projects</h2>
+    ${projRows.length ? `<table class="t"><tr><th>Project</th><th class="n">This week</th><th class="n">Total</th><th class="n">Last worked</th></tr>${projRows.sort((x,y)=>y.total-x.total).map(r=>`<tr><td>${esc(r.p.folder)}</td><td class="n">${dur(r.week)}</td><td class="n">${dur(r.total)}</td><td class="n">${esc(fmtDay(r.last.slice(0,10)))}</td></tr>`).join('')}</table>` : `<p class="empty">When you track time on a project with "Working on", it shows up here.</p>`}
+  </div></div>`;
+}
+function drawTimeChart(){
+  const el = $('#timeChart'); if(!el) return;
+  const {rows} = timeRows();
+  if(!rows.length){ el.innerHTML = '<p class="empty">Nothing tracked yet for this range. Use "Working on" above to start.</p>'; return; }
+  const W = el.clientWidth || 900, rowH = 30, LBL = Math.min(260, W*0.34), R = 70, H = rows.length*rowH + 6;
+  const max = Math.max(...rows.map(r=>r.v));
+  let g = '';
+  rows.forEach((r,i)=>{ const y = i*rowH + 4, w = Math.max(2, (W-LBL-R)*r.v/max), bh = 18;
+    g += `<text x="${LBL-10}" y="${y+bh/2+4}" text-anchor="end">${esc(r.k.length>34 ? r.k.slice(0,33)+'…' : r.k)}</text>`;
+    g += `<path d="M${LBL},${y} L${LBL+w-4},${y} Q${LBL+w},${y} ${LBL+w},${y+4} L${LBL+w},${y+bh-4} Q${LBL+w},${y+bh} ${LBL+w-4},${y+bh} L${LBL},${y+bh} Z" fill="${r.gray?'#c2c2c2':r.cal?'#9aa3c4':'#29304E'}"/>`;
+    g += `<rect class="bar" x="0" y="${y-4}" width="${W}" height="${rowH}" fill="transparent" tabindex="0" data-tip="${esc(r.k)}: ${dur(r.v)}"/>`;
+    g += `<text class="val" x="${LBL+w+8}" y="${y+bh/2+4}">${dur(r.v)}</text>`; });
+  g += `<line x1="${LBL}" x2="${LBL}" y1="0" y2="${H}" stroke="#c2c2c2"/>`;
+  el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Time by category">${g}</svg>`;
+}
+
+/* projects */
+function vProjects(){
+  if(!IDX.length) return `<h1>Projects</h1><p class="empty">Couldn't read your project index.</p>`;
+  const order = {'Active':0,'Waiting':1,'':2,'On hold':3,'Done':4};
+  const list = [...IDX].sort((a,b)=>(order[HUB.projects[a.folder]?.status||'']-order[HUB.projects[b.folder]?.status||'']) || (b.updated||'').localeCompare(a.updated||''));
+  const spent = f => HUB.timeLog.filter(x=>x.cat===f).reduce((s,x)=>s+minutesOf(x),0);
+  return `<h1>Projects</h1><p class="sub">Everything you work on with Claude, from your project index. Set a status and hours left so the workload meter stays honest.</p>
+  <div class="card"><div class="proj" style="padding-top:0"><span class="small muted"><b>Project</b></span><span class="small muted"><b>Status</b></span><span class="small muted"><b>Hours left</b></span><span class="small muted"><b>Time spent</b></span></div>
+  ${list.map(p=>{ const v = HUB.projects[p.folder]||{}; return `<div class="proj" data-folder="${esc(p.folder)}">
+    <div><div class="name"><button class="btn link" data-act="overview">${esc(p.folder)}</button> <span class="tiny muted">· updated ${esc(p.updated)}</span></div><div class="desc" data-act="more" title="Click to read more">${esc(plainStatus(p.status))}</div></div>
+    <select data-f="status"><option value="">Set status</option>${PROJ_STATUSES.map(s=>`<option ${v.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    <input type="number" min="0" step="1" placeholder="${v.status==='Active'||v.status==='Waiting'?'guess '+esc(setting('defaultProjectHours')):'–'}" value="${esc(v.hours??'')}" data-f="hours">
+    <span class="small">${spent(p.folder) ? dur(spent(p.folder)) : '<span class="muted">–</span>'}</span></div>`; }).join('')}</div>`;
+}
+/* folder map */
+function vMap(){
+  if(!rootDir) return `<h1>Folder map</h1><div class="card"><p>To see your folder map, reconnect and pick the <b>CLAUDE AI</b> folder (the one above CLAUDE).</p><button class="btn primary" data-act="pickAgain">Pick folder</button></div>`;
+  if(!MAP) return `<h1>Folder map</h1><p class="empty">Couldn't find "00 FOLDER MAP - start here.md" in your CLAUDE AI folder.</p>`;
+  return `<h1>Folder map</h1><p class="sub">Read live from <b>CLAUDE AI\\00 FOLDER MAP - start here.md</b>. ${setting('localPath') ? 'Click a blue path to copy it, then paste it in File Explorer’s address bar.' : ''}</p><div class="card md">${md(MAP, true)}</div>`;
+}
+/* links */
+function vLinks(){
+  const groups = {}; HUB.links.forEach((l,i)=>{ (groups[l.group]=groups[l.group]||[]).push({...l,i}); });
+  return `<h1>Links</h1><p class="sub">Your pages on this site, plus your own links. Your own links are saved in My Hub.xlsx, not on GitHub.</p>
+  <div class="grid g2"><div class="card"><h2>My pages</h2>
+    ${SITE_LINKS.map(l=>`<div class="lgroup"><div class="lk"><div><a class="n" href="${l.url}">${esc(l.name)}</a><div class="tiny muted">${esc(l.note)}</div></div><span class="tiny muted">${esc(l.url)}</span></div>
+      ${l.kids ? `<div class="kids">${l.kids.map(k=>`<div class="lk child"><div><a class="n" href="${k.url}">${esc(k.name)}</a><div class="tiny muted">${esc(k.note)}</div></div><span class="tiny muted">${esc(k.url)}</span></div>`).join('')}</div>` : ''}</div>`).join('')}
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My links</h2><button class="btn" data-act="addLink">+ Add link</button></div>
+    ${Object.keys(groups).length ? Object.entries(groups).map(([g,ls])=>`<h3>${esc(g)}</h3>${ls.map(l=>`<div class="lk"><a class="n" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a><span><button class="btn link small" data-act="editLink" data-i="${l.i}">Edit</button> · <button class="btn link small" data-act="delLink" data-i="${l.i}">Remove</button></span></div>`).join('')}`).join('') : '<p class="empty">No links yet.</p>'}
+    <div id="linkForm"></div></div></div>`;
+}
+
+
+/* ---------- Turnaround (live NetSuite portal, from live-portal.json; HUB v1.03) ---------- */
+// Business hours = weekday hours (weekends don't count), same as the 11/10 baseline with Will.
+const T_PAUSE = ['Sent for Approval', 'Waiting on Reply', 'On Hold'];               // rep's turn: not on the 48-72 clock
+const T_AFTER = ['Need to Upload', 'Upload / Send', 'Send Invoice', 'Completed', 'Archive'];   // after approval: not on the clock
+const tActive = st => !T_PAUSE.includes(st) && !T_AFTER.includes(st) && !/revision/i.test(st);
+const tHolder = st => st === 'Digitizing' ? 'Digitizer' : st === 'Pending Sew Out' ? 'Barrett' : 'Me';
+function bizH(a, b){ if(!a || !b || b <= a) return 0; let ms = 0; const t = new Date(a);
+  while(t < b){ const end = new Date(t); end.setHours(24,0,0,0); const stop = end < b ? end : b; const w = t.getDay(); if(w && w !== 6) ms += stop - t; t.setTime(stop); }
+  return ms/3600000; }
+let LIVE = null;
+async function loadLive(){ const t = await readText(claudeDir, (await hubDir())+'/live-portal.json'); if(t){ try{ LIVE = JSON.parse(t); }catch(e){} } }
+function tSpans(r){   // time in each status, from the portal's status changes
+  const out = []; let st = 'New Request', from = parseLocal(r.created);
+  if(!from) return out;
+  for(const [at, , to] of (r.ev||[])){ const d = parseLocal(at); if(!d || d < from) continue; if(to === st) continue;
+    out.push({st, from, to:d, next:to, done:true}); st = to; from = d; }
+  out.push({st, from, to:new Date(), next:'', done:false});
+  return out;
+}
+function tCycles(r){   // cycle 1 = the original request; a new cycle starts when it comes back after Sent for Approval (revision)
+  const cycles = []; let cur = null, sentOnce = false;
+  for(const s of tSpans(r)){
+    if(tActive(s.st)){
+      if(!cur) cur = {n:cycles.length+1, start:s.from, hours:0, by:{Me:0, Digitizer:0, Barrett:0}, end:null, revision:sentOnce};
+      const h = bizH(s.from, s.to); cur.hours += h; cur.by[tHolder(s.st)] += h;
+      if(s.done && s.next === 'Sent for Approval'){ cur.end = s.to; cycles.push(cur); cur = null; sentOnce = true; }
+    } else if(s.st === 'Sent for Approval') sentOnce = true;
+  }
+  if(cur) cycles.push(cur);
+  return cycles;
+}
+const tAvg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const tMed = a => { if(!a.length) return null; const b=[...a].sort((x,y)=>x-y), m=Math.floor(b.length/2); return b.length%2 ? b[m] : (b[m-1]+b[m])/2; };
+const tPct = (a, lim) => a.length ? Math.round(a.filter(x=>x<=lim).length/a.length*100)+'%' : '\u2013';
+const tH = h => h==null ? '\u2013' : (h<10 ? (Math.round(h*10)/10) : Math.round(h)) + ' h';
+function tLevel(h){ const lo = num(setting('goalLow'),48), hi = num(setting('goalHigh'),72); return h<=lo ? 'green' : h<=hi ? 'med' : 'high'; }
+function tStats(){
+  const from = parseLocal(LIVE.trackFrom) || new Date(), recs = Object.entries(LIVE.items||{}).map(([id,r])=>({id, ...r}));
+  const goal = [], goalBy = {Me:[], Digitizer:[], Barrett:[]}, revision = [], first = [], steps = {}, barrett = [], digit = [], approval = [], reply = [], complete = [];
+  for(const r of recs){
+    const created = parseLocal(r.created), spans = tSpans(r), cyc = tCycles(r);
+    if(created && created >= from){
+      const c1 = cyc.find(c=>!c.revision); if(c1 && c1.end){ goal.push(c1.hours); for(const k in goalBy) goalBy[k].push(c1.by[k]); }
+      const fm = parseLocal(r.firstMe); if(fm) first.push(bizH(created, fm));
+      const done = spans.find(s=>s.done && s.next==='Completed'); if(done) complete.push(bizH(created, done.to));
+    }
+    cyc.filter(c=>c.revision && c.end && c.start >= from).forEach(c=>revision.push(c.hours));
+    for(const s of spans){ if(!s.done || s.from < from) continue; const h = bizH(s.from, s.to);
+      (steps[s.st] = steps[s.st] || []).push(h);
+      if(s.st==='Pending Sew Out' && s.next==='Review Sew Out') barrett.push(h);
+      if(s.st==='Digitizing') digit.push(h);
+      if(s.st==='Sent for Approval') approval.push(h);
+      if(s.st==='Waiting on Reply') reply.push(h); }
+  }
+  return {from, goal, goalBy, revision, first, steps, barrett, digit, approval, reply, complete, recs};
+}
+function vTurn(){
+  if(!LIVE) return `<h1>Turnaround</h1><div class="card"><p>No live-portal data yet. Claude reads the live portal (read only) on weekdays at 8 AM, 3 PM and an end-of-day sweep at 4:55 PM, and saves it to <b>My Hub\\live-portal.json</b>.</p></div>`;
+  const S = tStats(), lo = num(setting('goalLow'),48), hi = num(setting('goalHigh'),72), now = new Date();
+  const upd = parseLocal(LIVE.updated);
+  const open = (LIVE.open||[]).map(id=>({id, ...(LIVE.items[id]||{})})).filter(r=>r.created).map(r=>{
+    const sp = tSpans(r), last = sp[sp.length-1], cyc = tCycles(r), c = cyc[cyc.length-1];
+    const onClock = tActive(last.st);
+    return {r, st:last.st, inStep:bizH(last.from, now), age:bizH(parseLocal(r.created), now), clock: onClock && c ? c.hours : null, revision: !!(c && c.revision), who: onClock ? tHolder(last.st) : (last.st==='Waiting on Reply' || last.st==='Sent for Approval') ? 'Rep' : ''};
+  });
+  const mine = open.filter(o=>o.clock!=null).sort((a,b)=>b.clock-a.clock), paused = open.filter(o=>o.clock==null).sort((a,b)=>b.inStep-a.inStep);
+  const met = S.goal.filter(h=>h<=hi).length;
+  const row = o => `<tr><td><b>${esc(o.r.logo||'')}</b><div class="tiny muted">#${esc(o.r.id)} \u00b7 ${esc(o.r.acct||'')} \u00b7 ${esc(o.r.rep||'')}</div></td><td>${esc(o.st)}${o.revision?' <span class="tag gray">Revision</span>':''}</td><td>${esc(o.who)}</td><td class="n">${tH(o.inStep)}</td>`;
+  const stepRows = Object.entries(S.steps).sort((a,b)=>tAvg(b[1])-tAvg(a[1]));
+  const card = (lbl, val, sub) => `<div class="card tight"><div class="stat">${val}</div><div class="stat-lbl">${lbl}</div>${sub?`<div class="tiny muted">${sub}</div>`:''}</div>`;
+  return `<h1>Turnaround</h1><p class="sub">From the live NetSuite portal. Business hours (weekends don't count). Goal: ${lo}\u2013${hi} hrs from submission until it's sent for approval, not counting time waiting on the rep or revisions.<br>
+    <span class="tiny">Tracking since ${esc(fmtDay(ymd(S.from)))} ${esc(hm(S.from))}. Last read ${upd ? esc(fmtDay(ymd(upd))+' '+hm(upd)) : '\u2013'}. Averages fill in as requests move.</span></p>
+  <div class="grid g3" style="margin-bottom:16px">
+    ${card('Average time to send for approval (goal clock)', tH(tAvg(S.goal)), S.goal.length ? `${S.goal.length} requests \u00b7 median ${tH(tMed(S.goal))}` : 'No finished requests yet')}
+    ${card('Within ' + hi + ' hrs', S.goal.length ? Math.round(met/S.goal.length*100)+'%' : '\u2013', S.goal.length ? `${tPct(S.goal, lo)} within ${lo} hrs` : '')}
+    ${card('Average time until I get to a request', tH(tAvg(S.first)), S.first.length ? `${S.first.length} requests \u00b7 median ${tH(tMed(S.first))}` : 'No new requests yet')}
+  </div>
+  <div class="card" style="margin-bottom:16px"><h2>On the clock now <span class="muted small" style="font-weight:400">(${mine.length})</span></h2>
+    ${mine.length ? `<table class="t"><tr><th>Request</th><th>Status</th><th>With</th><th class="n">In this step</th><th class="n">Goal clock</th><th class="n">Since submitted</th></tr>
+      ${mine.map(o=>row(o)+`<td class="n"><span class="tag ${tLevel(o.clock)}">${tH(o.clock)}</span></td><td class="n muted">${tH(o.age)}</td></tr>`).join('')}</table>` : '<p class="empty">Nothing on the clock.</p>'}
+    <p class="tiny muted" style="margin:8px 0 0">Goal clock = business hours this request has been with you, the digitizer or Barrett. Green up to ${lo} h, yellow up to ${hi} h, red after.</p></div>
+  <div class="grid g2" style="margin-bottom:16px">
+    <div class="card"><h2>Where the time goes (goal clock)</h2>
+      <table class="t"><tr><th></th><th class="n">Average</th></tr>
+        <tr><td>Me</td><td class="n">${tH(tAvg(S.goalBy.Me))}</td></tr>
+        <tr><td>Digitizer</td><td class="n">${tH(tAvg(S.goalBy.Digitizer))}</td></tr>
+        <tr><td>Barrett</td><td class="n">${tH(tAvg(S.goalBy.Barrett))}</td></tr></table>
+      <h3>Time at each step</h3>
+      ${stepRows.length ? `<table class="t"><tr><th>Step</th><th class="n">Average</th><th class="n">Times</th></tr>${stepRows.map(([st,a])=>`<tr><td>${esc(st)}</td><td class="n">${tH(tAvg(a))}</td><td class="n muted">${a.length}</td></tr>`).join('')}</table>` : '<p class="empty">No finished steps yet.</p>'}
+    </div>
+    <div class="card"><h2>Barrett + digitizer</h2>
+      <table class="t"><tr><th></th><th class="n">Average</th><th class="n">Median</th><th class="n">Within 24 h</th><th class="n">Within 48 h</th><th class="n">Times</th></tr>
+        <tr><td>Barrett: sew-out back</td><td class="n">${tH(tAvg(S.barrett))}</td><td class="n">${tH(tMed(S.barrett))}</td><td class="n">${tPct(S.barrett,24)}</td><td class="n">${tPct(S.barrett,48)}</td><td class="n muted">${S.barrett.length}</td></tr>
+        <tr><td>Digitizer: digitizing</td><td class="n">${tH(tAvg(S.digit))}</td><td class="n">${tH(tMed(S.digit))}</td><td class="n">${tPct(S.digit,24)}</td><td class="n">${tPct(S.digit,48)}</td><td class="n muted">${S.digit.length}</td></tr></table>
+      <h3>Not on the goal clock</h3>
+      <table class="t"><tr><th></th><th class="n">Average</th><th class="n">Times</th></tr>
+        <tr><td>Rep approving (Sent for Approval)</td><td class="n">${tH(tAvg(S.approval))}</td><td class="n muted">${S.approval.length}</td></tr>
+        <tr><td>Rep answering a question (Waiting on Reply)</td><td class="n">${tH(tAvg(S.reply))}</td><td class="n muted">${S.reply.length}</td></tr>
+        <tr><td>Revisions (back to sent for approval)</td><td class="n">${tH(tAvg(S.revision))}</td><td class="n muted">${S.revision.length}</td></tr>
+        <tr><td>Whole request (submitted to Completed)</td><td class="n">${tH(tAvg(S.complete))}</td><td class="n muted">${S.complete.length}</td></tr></table>
+    </div></div>
+  <div class="card"><h2>Waiting on the rep <span class="muted small" style="font-weight:400">(${paused.length}, not on the clock)</span></h2>
+    ${paused.length ? `<table class="t"><tr><th>Request</th><th>Status</th><th>With</th><th class="n">In this step</th><th class="n">Since submitted</th></tr>${paused.map(o=>row(o)+`<td class="n muted">${tH(o.age)}</td></tr>`).join('')}</table>` : '<p class="empty">Nothing waiting on reps.</p>'}</div>`;
+}
+
+/* ---------- tiny markdown ---------- */
+function inline(s, paths){
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g, (m,c)=> paths && /\\|\.md$|\.xlsx$/.test(c) ? `<code class="path" data-path="${c}" title="Click to copy the full path">${c}</code>` : `<code>${c}</code>`);
+  s = s.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])_([^_]+)_(?=[\s).,]|$)/g,'$1<i>$2</i>');
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  return s;
+}
+function md(text, paths=false){
+  const lines = text.split(/\r?\n/); let out = '', i = 0;
+  while(i<lines.length){
+    let l = lines[i];
+    if(/^```/.test(l)){ let b=[]; i++; while(i<lines.length && !/^```/.test(lines[i])) b.push(lines[i++]); i++; out += `<pre>${esc(b.join('\n'))}</pre>`; continue; }
+    if(/^#{1,4} /.test(l)){ const n = l.match(/^#+/)[0].length; out += `<h${Math.min(n,3)}>${inline(l.replace(/^#+ /,''), paths)}</h${Math.min(n,3)}>`; i++; continue; }
+    if(/^\|/.test(l)){ const rows=[]; while(i<lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = r => r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+      const body = rows.filter(r=>!/^\|[\s:|-]+\|$/.test(r));
+      out += '<table>' + body.map((r,k)=>'<tr>'+cells(r).map(c=>k===0?`<th>${inline(c,paths)}</th>`:`<td>${inline(c,paths)}</td>`).join('')+'</tr>').join('') + '</table>'; continue; }
+    if(/^\s*([-*]|\d+\.) /.test(l)){ let b=[]; while(i<lines.length && /^\s*([-*]|\d+\.) /.test(lines[i])) b.push(lines[i++].replace(/^\s*([-*]|\d+\.) /,''));
+      out += '<ul>'+b.map(x=>`<li>${inline(x,paths)}</li>`).join('')+'</ul>'; continue; }
+    if(!l.trim()){ i++; continue; }
+    let p=[]; while(i<lines.length && lines[i].trim() && !/^(#|\||```|\s*([-*]|\d+\.) )/.test(lines[i])) p.push(lines[i++]);
+    out += `<p>${inline(p.join(' '), paths)}</p>`;
+  }
+  return out;
+}
+function fullPath(p){
+  let base = setting('localPath').replace(/[\\/]+$/,''); if(!base) return null;
+  p = p.replace(/\.\.\.$/,'').replace(/^CLAUDE AI\\/,'');
+  if(!/^CLAUDE\\/.test(p) && p!=='CLAUDE') p = 'CLAUDE\\' + p;
+  return base + '\\' + p;
+}
+
+/* ---------- drawer ---------- */
+async function openOverview(folder){
+  $('#drTitle').textContent = folder; $('#drBody').innerHTML = '<p class="muted">Loading…</p>';
+  $('#drExtra').innerHTML = setting('localPath') ? `<button class="btn" data-copy="Claude Code Project Logs\\${esc(folder)}\\">Copy folder path</button>` : '';
+  $('#drawer').classList.add('on');
+  const t = await readText(claudeDir, PATHS.logs+'/'+folder+'/00 Overview.md');
+  $('#drBody').innerHTML = t ? `<div class="md">${md(t, true)}</div>` : '<p class="empty">This project has no 00 Overview.md yet.</p>';
+}
+async function copyPath(p){
+  const f = fullPath(p); if(!f) return;
+  try{ await navigator.clipboard.writeText(f); toast('Copied. Paste it in File Explorer’s address bar.'); }catch(e){ toast(f, 6000); }
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  const labels = {dayStart:'Workday starts', dayEnd:'Workday ends', routineHours:'Hours a day for email + routine work', minPerLogo:'Minutes per open logo (workload)', minPerTask:'Minutes per open Planner task (workload)', defaultProjectHours:'Hours to guess for a project with no estimate', countFrom:'Count averages from', localPath:'CLAUDE AI folder on this laptop (for copying paths)', goalLow:'Turnaround goal: low end (business hrs)', goalHigh:'Turnaround goal: high end (business hrs)'};
+  const type = {dayStart:'time', dayEnd:'time', countFrom:'date', localPath:'text'};
+  $('#drTitle').textContent = 'Settings'; $('#drExtra').innerHTML = '';
+  $('#drBody').innerHTML = `<div class="grid">${Object.keys(DEFAULT_SETTINGS).map(k=>`<label class="small"><b>${labels[k]}</b><input class="fld" type="${type[k]||'number'}" step="any" data-set="${k}" value="${esc(setting(k))}"></label>`).join('')}
+    <p class="tiny muted">Saved to My Hub.xlsx > Settings. ${VERSION}.</p></div>`;
+  $('#drawer').classList.add('on');
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e=>{
+  const t = e.target.closest('[data-tab],[data-cat],[data-act],[data-metric],[data-range],[data-copy],.path');
+  if(!t) return;
+  if(t.dataset.tab){ UI.tab = t.dataset.tab; render(); return; }
+  if(t.dataset.cat){ switchTo(t.dataset.cat); return; }
+  if(t.dataset.metric){ UI.numMetric = t.dataset.metric; render(); return; }
+  if(t.dataset.range){ UI.timeRange = t.dataset.range; render(); return; }
+  if(t.dataset.copy){ copyPath(t.dataset.copy); return; }
+  if(t.classList.contains('path')){ copyPath(t.dataset.path); return; }
+  const a = t.dataset.act, row = t.closest('[data-id]'), pr = t.closest('[data-folder]');
+  if(a==='stop') stopNow();
+  if(a==='keep'){ const r=running(); if(r){ UI.keep = r.id; } render(); }
+  if(a==='stopToday'){ const v=$('#stopAt').value; if(v) stopNow(ymd(new Date())+'T'+v); }
+  if(a==='stopOld'){ const v=$('#stopAt').value||setting('dayEnd'); stopNow(t.dataset.day+'T'+v); }
+  if(a==='goFix'){ UI.tab='time'; UI.fixDay=ymd(new Date()); render(); }
+  if(a==='fixedOk'){ UI['fixed_'+ymd(new Date())]=true; render(); toast('Thanks! Your day is saved.'); }
+  if(a==='wkTable'){ UI.wkTable=!UI.wkTable; render(); }
+  if(a==='delBlock' && row){ const b = HUB.timeLog.find(x=>x.id===row.dataset.id); HUB.timeLog = HUB.timeLog.filter(x=>x!==b); scheduleSave(); render();
+    showUndo('Time removed.', ()=>{ HUB.timeLog.push(b); scheduleSave(); render(); }); }
+  if(a==='addBlock'){ const d = UI.fixDay||ymd(new Date()); const last = blocksOn(d).filter(x=>x.end).pop();
+    const s = last ? last.end.slice(11,16) : setting('dayStart'); const [h,m] = s.split(':').map(Number); const e2 = pad(Math.min(23,h+1))+':'+pad(m);
+    HUB.timeLog.push({id:uid(), start:d+'T'+s, end:d+'T'+e2, cat:categories()[0], note:''}); scheduleSave(); render(); }
+  if(a==='overview' && pr) openOverview(pr.dataset.folder);
+  if(a==='more') t.classList.toggle('open');
+  if(a==='pickAgain') connect();
+  if(a==='addLink' || a==='editLink'){ const l = a==='editLink' ? HUB.links[+t.dataset.i] : {group:'My links', name:'', url:''};
+    $('#linkForm').innerHTML = `<div class="grid" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <input class="fld" id="lfN" placeholder="Name" value="${esc(l.name)}"><input class="fld" id="lfU" placeholder="https://..." value="${esc(l.url)}"><input class="fld" id="lfG" placeholder="Group" value="${esc(l.group)}">
+      <div class="row"><button class="btn primary" data-act="saveLink" data-i="${a==='editLink'?t.dataset.i:''}">Save link</button><button class="btn" data-act="cancelLink">Cancel</button></div></div>`; }
+  if(a==='cancelLink') $('#linkForm').innerHTML='';
+  if(a==='saveLink'){ const n=$('#lfN').value.trim(), u=$('#lfU').value.trim(), g=$('#lfG').value.trim()||'My links';
+    if(!n || !/^https?:\/\//.test(u)){ toast('Add a name and a link that starts with https://'); return; }
+    const l = {group:g, name:n, url:u}; if(t.dataset.i!=='') HUB.links[+t.dataset.i]=l; else HUB.links.push(l); scheduleSave(); render(); }
+  if(a==='delLink'){ const i=+t.dataset.i, l=HUB.links[i]; HUB.links.splice(i,1); scheduleSave(); render(); showUndo('Link removed.', ()=>{ HUB.links.splice(i,0,l); scheduleSave(); render(); }); }
+});
+function showUndo(msg, fn){
+  const t = $('#toast'); t.innerHTML = esc(msg)+' <button class="btn link" style="color:#c4cbe3;margin-left:8px">Undo</button>'; t.style.display='block';
+  t.querySelector('button').onclick = ()=>{ fn(); t.style.display='none'; };
+  clearTimeout(t._h); t._h = setTimeout(()=>t.style.display='none', 6000);
+}
+document.addEventListener('change', e=>{
+  const t = e.target;
+  if(t.id==='fixDay'){ UI.fixDay = t.value; render(); return; }
+  if(t.dataset.set){ HUB.settings[t.dataset.set] = t.value; scheduleSave(); render(); return; }
+  const row = t.closest('[data-id]');
+  if(row && t.dataset.f){ const b = HUB.timeLog.find(x=>x.id===row.dataset.id); if(!b) return; const d = b.start.slice(0,10);
+    if(t.dataset.f==='cat') b.cat = t.value; else if(t.value) b[t.dataset.f] = d+'T'+t.value;
+    if(b.end && b.end < b.start){ toast('End is before start. Check the times.'); }
+    scheduleSave(); render(); return; }
+  const pr = t.closest('[data-folder]');
+  if(pr && t.dataset.f){ const p = HUB.projects[pr.dataset.folder] = HUB.projects[pr.dataset.folder]||{status:'',hours:'',notes:''};
+    p[t.dataset.f] = t.value; scheduleSave(); render(); }
+});
+document.addEventListener('pointermove', e=>{
+  const tip = $('#tip'), t = e.target.closest && e.target.closest('[data-tip]');
+  if(!t){ tip.style.display='none'; return; }
+  tip.textContent = t.dataset.tip; tip.style.display='block'; tip.style.left = (e.clientX+12)+'px'; tip.style.top = (e.clientY-34)+'px';
+});
+document.addEventListener('focusin', e=>{ const t=e.target.closest&&e.target.closest('[data-tip]'); const tip=$('#tip'); if(!t){tip.style.display='none';return;} const r=t.getBoundingClientRect(); tip.textContent=t.dataset.tip; tip.style.display='block'; tip.style.left=(r.left+r.width/2)+'px'; tip.style.top=(r.top-6)+'px'; });
+$('#connectBtn').onclick = ()=> $('#connectBtn').textContent==='Reconnect' ? reconnect() : connect();
+$('#setBtn').onclick = openSettings;
+$('#drClose').onclick = ()=> $('#drawer').classList.remove('on');
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') $('#drawer').classList.remove('on'); });
+setInterval(()=>{ const c=$('#woClock'), r=running(); if(c&&r) c.textContent = dur(minutesOf(r)); }, 30000);
+addEventListener('resize', ()=>{ if(UI.tab==='numbers') drawWeekChart(); if(UI.tab==='time') drawTimeChart(); });
+render(); tryAuto();
+</script>
+</body>
+</html>
