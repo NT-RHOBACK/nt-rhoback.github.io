@@ -137,7 +137,7 @@ table.t tr:last-child td{border-bottom:0}
 <header>
   <div class="top">
     <div class="brand">My Hub</div>
-    <span class="vbadge" id="vbadge">HUB v1.03</span>
+    <span class="vbadge" id="vbadge">HUB v1.04</span>
     <div class="spacer"></div>
     <div class="pill" id="epPill" title="Your Embroidery Portal Excel"><span class="dot"></span><span>Embroidery Portal</span></div>
     <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
@@ -172,7 +172,7 @@ table.t tr:last-child td{border-bottom:0}
 
 <script>
 'use strict';
-const VERSION = 'HUB v1.03';
+const VERSION = 'HUB v1.04';
 const LS_KEY = 'myHub_data_v1', LS_UI = 'myHub_ui_v1';
 const PATHS = {
   ep: 'Embroidery Portal/Embroidery Portal.xlsx',
@@ -185,6 +185,7 @@ const PATHS = {
 const SITE_LINKS = [
   {name:'Embroidery Portal', url:'/embroidery-portal/', note:'My requests (Excel in OneDrive)'},
   {name:'Logo Library', url:'/logo-library/', note:'All logos, kits, setup check'},
+  {name:'Embroidery Resources', url:'/embroidery-resources/', note:'To-dos, processes and links for my manager'},
   {name:'Sew-Out Approver', url:'/sew-out-approver/', note:'Approval sheet generator', kids:[
     {name:'NetSuite copy', url:'/sew-out-approver/netsuite/', note:'Opened from the live NetSuite portal'},
     {name:'Sew-Out Request page', url:'/sew-out-approver/request/', note:'Send sew-out requests to Barrett'}
