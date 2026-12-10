@@ -335,6 +335,12 @@ h1{font-size:22px;margin-bottom:12px}
 #bulkBar .btn.go{background:#fff;color:var(--navy);border-color:#fff}
 #bulkBar .btn.ghost{background:transparent;color:#fff;border-color:#8b93ad}
 body.bulk-on .toast{bottom:86px}
+/* LL v1.69: last updated under the status dropdowns; edit / delete notes */
+.stlist .lu{font-size:11px;color:var(--grey);margin:3px 0 1px 2px}
+.inote{position:relative}.inote-acts.top{float:right;display:flex;gap:10px;margin-left:10px}
+.inote-acts .lnk{font-size:11.5px;padding:0;background:none;border:none;color:var(--navy);text-decoration:underline;cursor:pointer}.inote-acts .lnk.del{color:#b3261e}
+.inote.editing textarea{width:100%;min-height:60px;margin:4px 0;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box}
+.inote.editing .inote-acts{display:flex;gap:6px}
 /* LL v1.61: Status drop-down on the card + Verified / Unverified pills */
 .stbox{border:1px solid var(--line);border-radius:10px;background:#fff;margin:0 0 12px;min-width:420px}
 .stbox>summary{cursor:pointer;list-style:none;padding:9px 12px;font-size:14px;font-weight:700;color:var(--navy);background:#fafbfc;border-radius:10px}
@@ -356,7 +362,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.68</span>
+    <span class="vbadge">LL v1.69</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -374,7 +380,7 @@ body.bulk-on .toast{bottom:86px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.68';
+const VERSION = 'LL v1.69';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -794,7 +800,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.
 // ---------------- Edits ----------------
 function logEdit(l, what, from, to){ DB.edits.push({ts:nowStamp(), id:l.id, emb:l.emb, what, from:String(from == null ? '' : from), to:String(to == null ? '' : to), by:BY});
   if (!KEEP_VERIFIED.includes(what)) unverify(l, what); }   // LL v1.61: any change to the logo's info makes it Unverified
-const KEEP_VERIFIED = ['Setup Check', 'Internal note', 'Added logo', 'Deleted logo', 'Added product', 'Removed product', 'Archived product', 'Restored product', 'Linked product', 'Product name', 'Product color', 'SKU', 'Placement', 'Insignia URL'];   // internal notes + products (kit info) don't change it
+const KEEP_VERIFIED = ['Setup Check', 'Internal note', 'Internal note edited', 'Internal note deleted', 'Added logo', 'Deleted logo', 'Added product', 'Removed product', 'Archived product', 'Restored product', 'Linked product', 'Product name', 'Product color', 'SKU', 'Placement', 'Insignia URL'];   // internal notes + products (kit info) don't change it
 const showVal = v => v === true ? '✓' : v === false ? '—' : v;
 // LL v1.26 / v1.61: a Verified logo goes back to Unverified when anything about it changes (see logEdit)
 function unverify(l, why){
@@ -834,8 +840,14 @@ function addNote(id, text){
   if (id.startsWith('S:')) schoolLog(id.slice(2), 'Internal note', '', text); else { const l = byId(id); if (l) logEdit(l, 'Internal note', '', text); }
   touch(); return true;
 }
+// LL v1.69: each note can be edited or deleted (both go in History, so the old text is never lost)
+let noteEditing = -1;
+const noteRow = n => { const i = DB.notes.indexOf(n), when = '<span class="when">' + fmtDate(n.ts) + (n.ts === NOTES_V13 ? '' : ' ' + time12(n.ts)) + ' &middot; ' + esc(n.by) + '</span>';
+  if (i === noteEditing) return '<div class="inote editing">' + when + '<textarea class="note-ed" data-ni="' + i + '">' + esc(n.text) + '</textarea><div class="inote-acts"><button class="btn small" data-act="noteSave" data-ni="' + i + '">Save</button><button class="btn light small" data-act="noteCancel">Cancel</button></div></div>';
+  return '<div class="inote"><span class="inote-acts top"><button class="lnk" data-act="noteEdit" data-ni="' + i + '">Edit</button><button class="lnk del" data-act="noteDel" data-ni="' + i + '">Delete</button></span>' + when + esc(n.text) + '</div>'; };
+function noteLog(n, what, from, to){ if (String(n.id).startsWith('S:')) schoolLog(n.id.slice(2), what, from, to); else { const l = byId(n.id); if (l) logEdit(l, what, from, to); } }
 const notesBox = id => { const ns = notesFor(id), a = ' data-nid="' + esc(id) + '"';
-  return '<div class="inote-list">' + (ns.length ? ns.map(n => '<div class="inote"><span class="when">' + fmtDate(n.ts) + (n.ts === NOTES_V13 ? '' : ' ' + time12(n.ts)) + ' &middot; ' + esc(n.by) + '</span>' + esc(n.text) + '</div>').join('') : '<div class="emb-val muted">No notes yet.</div>') + '</div>' +
+  return '<div class="inote-list">' + (ns.length ? ns.map(noteRow).join('') : '<div class="emb-val muted">No notes yet.</div>') + '</div>' +
     '<div class="inote-add"><textarea class="note-in"' + a + ' placeholder="Add an internal note&hellip;"></textarea><button class="btn small" data-act="noteAdd"' + a + '>Add</button></div><div class="note">Ctrl+Enter to save</div>'; };
 function addLogo(emb, school, type){
   const next = DB.logos.reduce((m, l) => Math.max(m, parseInt(String(l.id).replace(/\D/g, ''), 10) || 0), 0) + 1;
@@ -1033,11 +1045,12 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
       ['Size (H × W)', '<div class="szr"><span>Spec</span>' + inp('specH') + '<i>×</i>' + inp('specW') + '</div><div class="szr"><span>DST</span>' + inp('dstH') + '<i>×</i>' + inp('dstW') + '</div>' + '<div class="gszb"><span id="sc-' + id + '" class="gsz">' + scText(l) + '</span></div>', '30%']]);
   // LL v1.61: one Status drop-down on the right, every status control stacked so they're quick to scan (Flag is now part of Setup Check)
   const srow = (label, val) => '<tr><th>' + label + '</th><td>' + val + '</td></tr>';
+  const lu = k => '<div class="lu" id="lu-' + k + '-' + id + '">' + luText(l, k) + '</div>';   // LL v1.69: last updated
   const side = '<details class="stbox" data-fold="' + id + '|st"' + (foldOpen[l.id + '|st'] === false ? '' : ' open') + '><summary>Status</summary><table class="stlist"><tbody>' +
     srow('Status', sel('status', L.status, '—')) +
-    srow('Setup Check', '<span id="ck-' + id + '">' + chkCell(l) + '</span>') +
-    srow('NetSuite thread colors', '<select data-tstat="1" data-id="' + id + '">' + opt(TSTAT, l.tcStatus || '', '—') + '</select>') +
-    srow('Box drive', '<select data-f="boxSt" data-id="' + id + '">' + opt(BOXST, l.boxSt || '', '—') + '</select>') +
+    srow('Setup Check', '<span id="ck-' + id + '">' + chkCell(l) + '</span>' + lu('ck')) +
+    srow('NetSuite thread colors', '<select data-tstat="1" data-id="' + id + '">' + opt(TSTAT, l.tcStatus || '', '—') + '</select>' + lu('ts')) +
+    srow('Box drive', '<select data-f="boxSt" data-id="' + id + '">' + opt(BOXST, l.boxSt || '', '—') + '</select>' + lu('bx')) +
     srow('Wilcom card', '<select data-ccst="1" data-id="' + id + '">' + opt(CCST, l.ccSt || '', '—') + '</select>') +
     srow('Files', '<div class="stfiles">' + FILES.map(([k, n]) => '<label class="gcb"><input type="checkbox" data-f="' + k + '" data-id="' + id + '"' + (l[k] ? ' checked' : '') + '> ' + n + '</label>').join('') + '</div>') +
     '</tbody></table></details>';
@@ -1047,6 +1060,18 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
   return '<div class="emb-card xcard"><div class="ptop"><div class="ppics">' + pics + '</div><div class="pright">' + ftop + side + '</div></div>' + rows + fold('prod', 'Products (kit info)', prodsOf(l.id).length, prodSec(l)) + fold('notes', 'Internal notes', notesFor(l.id).length, notesBox(l.id)) + hist + footHtml(l) + '</div>';
 }
 const foldOpen = {};
+// LL v1.69: when each status was last changed (from History), shown under its dropdown
+const LU_WHAT = {ck:['Setup Check'], ts:['Thread Status'], bx:['Box drive', 'Approved (Box)', 'Added to Box', 'Removed Box entry', 'Box version', 'Box date']};
+function luText(l, k){
+  const e = DB.edits.filter(x => x.id === l.id && LU_WHAT[k].includes(x.what)).reduce((m, x) => !m || x.ts > m.ts ? x : m, null);
+  let ts = e ? e.ts : '';
+  if (!ts && k === 'ck' && DB.check && DB.check[l.id]) ts = String(DB.check[l.id].ts || '').replace(' ', 'T');
+  if (!ts && k === 'ts') ts = l.tcDate || '';
+  const show = t => fmtDate(t) + (t.length > 10 && !/T00:00(:00)?$/.test(t) ? ' ' + time12(t) : '');
+  let out = ts ? 'Updated ' + show(ts) : 'No changes logged yet';
+  if (k === 'bx'){ const b = sortBoxes(l)[0]; if (b) out += ' &middot; Last file: ' + esc(boxText(b)); }
+  return out;
+}
 function prodSec(l){   // LL v1.12: one row per SKU
   const P = prodsOf(l.id), inp = (p, i, k) => '<input data-pf="' + k + '" data-pi="' + i + '" value="' + esc(p[k]) + '"' + (k === 'place' ? ' list="placeList"' : k === 'color' ? ' list="colorList"' : '') + '>';
   return (P.length ? '<table class="ctbl prod-tbl"><thead><tr><th>Display Name</th><th>Product Color</th><th>SKU</th><th>Placement</th><th>Insignia URL</th><th></th></tr></thead><tbody>' +
@@ -1500,6 +1525,13 @@ page.addEventListener('click', async e => {
     if (a === 'boxAdd' && l){ const b = {ver:l.ver || '', date:nowStamp().slice(0, 10)}; bx(l).unshift(b); sortBoxes(l); logEdit(l, 'Added to Box', '', boxText(b)); touch(); render(); toast(esc(l.emb) + ' marked as added to Box.'); return; }
     if (a === 'boxDel' && l){ const b = bx(l)[+act.dataset.i]; if (!b || !confirm('Remove the Box entry ' + boxText(b) + ' from ' + (l.emb || l.id) + '?')) return;
       bx(l).splice(+act.dataset.i, 1); logEdit(l, 'Removed Box entry', boxText(b), ''); touch(); render(); return; }
+    if (a === 'noteEdit'){ noteEditing = +act.dataset.ni; render(); const t = document.querySelector('.note-ed'); if (t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }   // LL v1.69
+    if (a === 'noteCancel'){ noteEditing = -1; render(); return; }
+    if (a === 'noteSave'){ const n = DB.notes[+act.dataset.ni], t = document.querySelector('.note-ed'), v = t ? t.value.trim() : ''; noteEditing = -1; if (!n){ render(); return; }
+      if (!v){ toast('A note can&rsquo;t be empty. Use Delete to remove it.'); noteEditing = +act.dataset.ni; return; }
+      if (v !== n.text){ noteLog(n, 'Internal note edited', n.text, v); n.text = v; touch(); toast('Note saved.'); } render(); return; }
+    if (a === 'noteDel'){ const n = DB.notes[+act.dataset.ni]; if (!n) return; if (!confirm('Delete this note?\n\n' + n.text.slice(0, 300) + '\n\n(The text stays in History.)')) return;
+      DB.notes.splice(+act.dataset.ni, 1); noteEditing = -1; noteLog(n, 'Internal note deleted', n.text, '(deleted)'); touch(); render(); toast('Note deleted.'); return; }
     if (a === 'noteAdd'){ const nid = act.dataset.nid, t = document.querySelector('.note-in[data-nid="' + CSS.escape(nid) + '"]'); if (t && addNote(nid, t.value)){ render(); toast('Note added.'); } return; }
     if (a === 'linkEdit' && l){   // LL v1.32: change / add / remove a file link
       const f = act.dataset.lk, n = (LINKS.find(x => x[0] === f) || [f, f])[1];
@@ -1577,7 +1609,7 @@ function refreshRow(l){
   const tr = document.querySelector('tr.row[data-id="' + l.id + '"]');
   if (tr){ const d = tr.querySelector('[data-todo]'), sec = d ? d.dataset.todo : ''; tr.innerHTML = TAB_COLS[state.tab].map(k => '<td>' + C[k].v(l, sec) + '</td>').join(''); }
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
-  set('cl-' + l.id, checklist(l)); set('nd-' + l.id, needsGrid(l)); set('ck-' + l.id, chkCell(l)); set('ts-' + l.id, tsCell(l)); set('sc-' + l.id, scText(l)); set('ms-' + l.id, msText(l)); set('tc-' + l.id, tcText(l)); set('hs-' + l.id, histSum(l)); set('hl-' + l.id, histRows(l));
+  set('cl-' + l.id, checklist(l)); set('nd-' + l.id, needsGrid(l)); set('ck-' + l.id, chkCell(l)); ['ck', 'ts', 'bx'].forEach(k => set('lu-' + k + '-' + l.id, luText(l, k))); set('ts-' + l.id, tsCell(l)); set('sc-' + l.id, scText(l)); set('ms-' + l.id, msText(l)); set('tc-' + l.id, tcText(l)); set('hs-' + l.id, histSum(l)); set('hl-' + l.id, histRows(l));
 
   renderTabs(); hookImgs();
 }
@@ -1655,7 +1687,8 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
   if (b.dataset.bulk === 'all'){ document.querySelectorAll('#page tr.row[data-id]').forEach(r => bulkSel.add(r.dataset.id)); bulkSync(); return; }
   bulkApply(); });
 page.addEventListener('input', e => { if (e.target.id !== 'aSearch') return; state.audit.q = e.target.value; saveUi(); const pos = e.target.selectionStart; render(); const n = document.getElementById('aSearch'); n.focus(); n.setSelectionRange(pos, pos); });
-page.addEventListener('keydown', e => { const t = e.target; if (!(e.key === 'Enter' && (e.ctrlKey || e.metaKey) && t.classList && t.classList.contains('note-in'))) return;   // LL v1.08: Ctrl+Enter saves the note
+page.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && t.classList && t.classList.contains('note-ed')){ e.preventDefault(); const b = document.querySelector('[data-act="noteSave"]'); if (b) b.click(); return; }
+  if (!(e.key === 'Enter' && (e.ctrlKey || e.metaKey) && t.classList && t.classList.contains('note-in'))) return;   // LL v1.08: Ctrl+Enter saves the note
   e.preventDefault(); if (addNote(t.dataset.nid, t.value)){ render(); toast('Note added.'); } });
 page.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.hist) histOpen[d.dataset.hist] = d.open; if (d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);
 document.getElementById('picFile').onchange = e => { const f = e.target.files[0], l = pickFor && byId(pickFor[0]); if (f && l) putPicture(l, pickFor[1], f); };
