@@ -550,7 +550,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
     <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.81</span>
+    <span class="vbadge">EP v2.82</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -569,7 +569,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.81';
+const VERSION = 'EP v2.82';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -3059,6 +3059,12 @@ document.addEventListener('change', e => { const b = e.target; if (!b.dataset ||
   if (!v || v === old){ b.value = old; return; } if (S.includes(v)){ toast('There&rsquo;s already a section called that.'); b.value = old; return; }
   S[i] = v; PL().forEach(t => { if (t.sec === old){ t.sec = v; plLog(t, 'Section renamed: ' + old + ' > ' + v); } }); touch(); render(); });
 
+// EP v2.82: "Not worked on today" filter (Dashboard, Queue, Barrett Queue, Approvals / Upload, Completed). Worked on = I did anything to it today: moved it, sent something,
+// added a note or file, or changed a field. Submitting it doesn't count, and neither do the portal's own automatic changes.
+function workedToday(){ const day = todayIso(), t = DB.history.filter(h => h.ts.slice(0, 10) === day), added = {}; t.forEach(h => { if (h.kind === 'Added') added[h.id] = h.ts; });
+  const sub = h => h.kind === 'File' && added[h.id] && Math.abs(new Date(h.ts) - new Date(added[h.id])) < 60000;   // files that came with a new request
+  return new Set(t.filter(h => h.by === ME && h.kind !== 'Added' && !sub(h)).map(h => h.id)); }
+const todayCtl = n => '<select id="todayF" title="Worked on = you moved it, sent something, added a note or file, or changed a field today"' + (state.hideToday ? ' style="border-color:var(--navy);font-weight:600"' : '') + '><option value="">All requests</option><option value="1"' + (state.hideToday ? ' selected' : '') + '>Not worked on today' + (state.hideToday ? ' (' + n + ' hidden)' : '') + '</option></select>';
 function render(){ renderMain(); bulkBar(); photoLoad(); }   // EP v2.24
 function renderMain(){
   refreshToday(); { const n1 = barAutoFollow(), n2 = apprAutoRemind(); if (n1 || n2) touch(); } if (tdReady() && (plMigrate() | plRollover() | plHistFix())) touch(); renderNotifs();   // EP v2.36: planner   // EP v2.14 / v2.15
@@ -3082,16 +3088,18 @@ function renderMain(){
   if (tab.reports){ if (rpView === 'audit') renderAudit(AUDIT_TAB); else renderReports(tab); return; }   // EP v2.17; v2.38 Audit sub-tab
   if (tab.today){ if (td2View === 'planner') renderPlanner(tab); else renderToday2(tab); return; }   // EP v2.37: Planner is a sub-tab of To Do   // EP v2.23
   const group = state.group[tab.key] || 'status';
-  let html = (tab.focus ? pipelineHtml() + '<div class="lcard">' + cardHead('Today&rsquo;s Focus') + '<div class="sub" style="margin:-8px 0 16px">' + tab.sub + ' Click a row to open it.</div><div class="bar" style="margin:-6px 0 12px">' + '<select id="deptF"><option value="">All departments</option>' + DEPTS.map(x => '<option' + (state.dept[tab.key] === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' + sortsCtl(tab.key) + '</div>'
+  let html = (tab.focus ? pipelineHtml() + '<div class="lcard">' + cardHead('Today&rsquo;s Focus') + '<div class="sub" style="margin:-8px 0 16px">' + tab.sub + ' Click a row to open it.</div><div class="bar" style="margin:-6px 0 12px">' + '<select id="deptF"><option value="">All departments</option>' + DEPTS.map(x => '<option' + (state.dept[tab.key] === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>@@TODAYF@@' + sortsCtl(tab.key) + '</div>'
                         : '<h1>' + tab.title + '</h1><div class="sub">' + tab.sub + ' Click a row to open it. Red In Hand Dates show first, then the oldest. Change it with Sorts, or click a column name.</div>') +
     (tab.focus ? '' : '<div class="bar"><input id="search" placeholder="Search account, logo, sales rep or #&hellip;" value="' + esc(state.search[tab.key] || '') + '">' +
     (tab.sections ? '<select id="statF"><option value="">All statuses</option>' + tab.sections.map(x => '<option' + (state.stat[tab.key] === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' : '') +
     '<select id="group"><option value="status"' + (group === 'status' ? ' selected' : '') + '>Group: Status</option><option value="account"' + (group === 'account' ? ' selected' : '') + '>Group: Account</option><option value="rep"' + (group === 'rep' ? ' selected' : '') + '>Group: Sales Rep</option><option value="project"' + (group === 'project' ? ' selected' : '') + '>Group: Project</option><option value="none"' + (group === 'none' ? ' selected' : '') + '>Group: No grouping</option></select>' +
-    '<select id="deptF"><option value="">All departments</option>' + DEPTS.map(x => '<option' + (state.dept[tab.key] === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '<option value="none"' + (state.dept[tab.key] === 'none' ? ' selected' : '') + '>No department</option></select>' +
+    '<select id="deptF"><option value="">All departments</option>' + DEPTS.map(x => '<option' + (state.dept[tab.key] === x ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '<option value="none"' + (state.dept[tab.key] === 'none' ? ' selected' : '') + '>No department</option></select>@@TODAYF@@' +
     sortsCtl(tab.key) + '<button class="btn light" id="reset">Reset filters</button><button class="btn light" data-collapse="all">Collapse all</button></div>');
   let list = tab.sections ? DB.logos.filter(l => tab.sections.includes(l.status)) : DB.logos.filter(l => !DONE.includes(l.status) && (subUrg(l) === 'red' || urg(off(l.inHand)) === 'red'));   // EP v1.30: In Hand 30 days or less (or past), or past its due time
   if (tab.focus && state.dept[tab.key]) list = list.filter(l => l.dept === state.dept[tab.key]);   // EP v2.14: Department filter on the Dashboard too
   if (!tab.focus){ const q = (state.search[tab.key] || '').toLowerCase(), dp = state.dept[tab.key], st = state.stat[tab.key]; list = list.filter(l => matchQ(l, q) && (!dp || (dp === 'none' ? !l.dept : l.dept === dp)) && (!st || l.status === st)); }
+  let hidN = 0; if (state.hideToday){ const w = workedToday(), keep = list.filter(l => !w.has(l.id) || state.open[l.id]); hidN = list.length - keep.length; list = keep; }   // EP v2.82
+  html = html.replace('@@TODAYF@@', todayCtl(hidN));
   let groups;
   if (!tab.sections || group === 'none') groups = [[tab.sections ? 'All' : null, list]];
   else if (group === 'status'){ groups = tab.sections.map(s => [s, list.filter(l => l.status === s && !(tab.key === 'barrett' && (barNew(l) || (l.waitThreads && l.status === 'Pending Sew Out'))))]);
@@ -3109,7 +3117,7 @@ function renderMain(){
   } else html += groups.map(([name, items]) => {
     if (name === null && tab.focus && items.length > FOCUS_LIMIT) return rowsHtml(items, tab, columns(tab, null), state.focusAll ? 0 : FOCUS_LIMIT) +
       '<div class="focus-more"><button class="btn light small" id="focusMore">' + (state.focusAll ? 'Show less' : 'Show all ' + items.length) + '</button></div>';
-    return items.length ? rowsHtml(items, tab, columns(tab, null)) : '<div class="empty">' + (DB.logos.length ? 'Nothing needs attention right now.' : 'No logos yet. Add one in the Submit Request tab.') + '</div>';
+    return items.length ? rowsHtml(items, tab, columns(tab, null)) : '<div class="empty">' + (DB.logos.length ? (hidN ? 'Nothing left here. You worked on all of these today.' : 'Nothing needs attention right now.') : 'No logos yet. Add one in the Submit Request tab.') + '</div>';
   }).join('');
   if (tab.focus) html += '</div>';
   document.getElementById('page').innerHTML = html; syncCollapse();
@@ -3118,7 +3126,8 @@ function renderMain(){
   const g = document.getElementById('group'); if (g) g.onchange = () => { state.group[tab.key] = g.value; save(); render(); };
   const sfl = document.getElementById('statF'); if (sfl) sfl.onchange = () => { if (sfl.value) state.stat[tab.key] = sfl.value; else delete state.stat[tab.key]; save(); render(); };   // EP v2.04
   const df = document.getElementById('deptF'); if (df) df.onchange = () => { if (df.value) state.dept[tab.key] = df.value; else delete state.dept[tab.key]; save(); render(); };
-  const rs = document.getElementById('reset'); if (rs) rs.onclick = () => { delete state.sort[tab.key]; delete state.sorts[tab.key]; delete state.group[tab.key]; delete state.search[tab.key]; delete state.dept[tab.key]; delete state.stat[tab.key]; save(); render(); };
+  const tf = document.getElementById('todayF'); if (tf) tf.onchange = () => { state.hideToday = !!tf.value; save(); render(); };   // EP v2.82: stays on from tab to tab
+  const rs = document.getElementById('reset'); if (rs) rs.onclick = () => { state.hideToday = false; delete state.sort[tab.key]; delete state.sorts[tab.key]; delete state.group[tab.key]; delete state.search[tab.key]; delete state.dept[tab.key]; delete state.stat[tab.key]; save(); render(); };
 }
 document.addEventListener('click', e => {
   const so = e.target.closest('[data-srt]'); if (so){ const key = sortKeyNow(), a = so.dataset.srt, act = activeSorts(key).map(x => ({k:x.k, dir:x.dir}));   // EP v1.46
