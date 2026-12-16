@@ -311,6 +311,15 @@ h1{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:16px}
 /* ===== Embroidery Portal (EP) additions ===== */
 .vbadge{font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--grey);border:1px solid var(--line);border-radius:10px;padding:3px 9px;background:#fff}
 .savepill{font:inherit;font-size:12px;font-weight:600;border-radius:14px;padding:6px 12px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer;white-space:nowrap}
+/* EP v2.83: in the navy bar. Quiet when it's saved; yellow or red when something needs attention */
+.top-bar{position:relative}
+.top-info{position:absolute;right:24px;top:0;bottom:0;display:flex;align-items:center;gap:12px;letter-spacing:0;text-transform:none;font-family:'Aptos','Segoe UI',sans-serif}
+.top-info .vbadge{background:none;border:0;padding:0;color:#C9D0E6;font-weight:600}
+.top-info .savepill{font-size:11.5px;padding:2px 10px;border-radius:10px;background:none;border-color:transparent;color:#C9D0E6}
+.top-info .savepill:hover{border-color:#7C87AD}.top-info .savepill.ok{background:none;border-color:transparent;color:#A9DDB1}.top-info .savepill.ok:hover{border-color:#7C87AD}
+.top-info .savepill.warn{background:#fff8e1;border-color:#f0d58a;color:#7a5800}.top-info .savepill.err{background:#fdecec;border-color:#f3c4c4;color:#a61b1b}
+@media(max-width:1100px){.top-bar{text-align:left}}
+@media(max-width:760px){.top-bar{letter-spacing:1px;font-size:0;min-height:34px}.top-info{font-size:12px}}
 .savepill.ok{color:#2e7d32;border-color:#c5e5cb;background:#f1faf2}
 .savepill.warn{color:#7a5800;border-color:#f0d58a;background:#fff8e1}
 .savepill.err{color:#a61b1b;border-color:#f3c4c4;background:#fdecec}
@@ -539,7 +548,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System</div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.83</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -548,9 +557,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
-    <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.82</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -569,7 +576,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.82';
+const VERSION = 'EP v2.83';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -600,7 +607,7 @@ const STATUS_COLORS = {
   'Sent for Approval': {title:'#3b8fd0', bg:'#e6f3fc', fg:'#1f6fa8'},
   'Waiting on Reply':  {title:'#a88600', bg:'#fff6b3', fg:'#6b5600'},
   'Send Invoice':      {title:'#b4236e', bg:'#fbe3ef', fg:'#8a1c55'},   // EP v2.12 (updates doc Part 2)
-  'Upload / Send':    {title:'#1f5fbf', bg:'#c6e4f7', fg:'#0b4f80'},
+  'Need to Upload':    {title:'#1f5fbf', bg:'#c6e4f7', fg:'#0b4f80'},
   'Completed':         {title:'#2e7d32', bg:'#e2f5dc', fg:'#2e7d32'},
   'Archive':           {title:'#6b7280', bg:'#d1d1d1', fg:'#333333'}
 };
@@ -611,8 +618,8 @@ const TABS = [
   {key:'dashboard', title:'Dashboard',     sub:'Every open logo with an In Hand Date 30 days away or less (or past), or past its due time (red Submitted date).', focus:true},
   {key:'queue',     title:'Queue',          sub:'New Request, Digitizing, and Waiting on Reply.', sections:['New Request','Digitizing','Waiting on Reply']},
   {key:'barrett',   title:'Barrett Queue',  sub:'Sew-outs: ones you still need to request, and the ones at Barrett.', sections:['Need to Request Sew Out','Review Sew Out','Pending Sew Out'], extra:{h:'Sew-Out Photo', f:'photo'}, defaultSort:'ih'},
-  {key:'approvals', title:'Approvals / Upload / Send', label:'Approvals / Upload', sub:'Sent for Approval (approval sheet sent to the rep) and Upload / Send (approved: upload to EpicStitch + FTP, or send the files, depending on the department).', sections:['Sent for Approval','Send Invoice','Upload / Send'],
-     extra:{h:'Sheet Sent', f:'sentDate'}, extraBySection:{'Send Invoice':{h:'Approved', f:'approvedDate'}, 'Upload / Send':{h:'Approved', f:'approvedDate'}}, extraMixed:{h:'Sent / Approved', f:'sentOrApproved'}},
+  {key:'approvals', title:'Approvals / Upload', label:'Approvals / Upload', sub:'Sent for Approval (approval sheet sent to the rep) and Need to Upload (approved: upload to EpicStitch + FTP, or send the files, depending on the department).', sections:['Sent for Approval','Send Invoice','Need to Upload'],
+     extra:{h:'Sheet Sent', f:'sentDate'}, extraBySection:{'Send Invoice':{h:'Approved', f:'approvedDate'}, 'Need to Upload':{h:'Approved', f:'approvedDate'}}, extraMixed:{h:'Sent / Approved', f:'sentOrApproved'}},
   {key:'accounts',  title:'Accounts', sub:'', accounts:true},   // EP v2.04
   {key:'submit',    title:'Submit Request', sub:'Add a logo request. It starts as New Request in the Queue.', submit:true},
   {key:'completed', title:'Completed',      sub:'Completed and archived logos.', sections:['Completed','Archive'], extra:{h:'Completed', f:'completedDate'}},
@@ -672,7 +679,7 @@ const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'
 let DB = {logos:[], history:[], notes:[], notifs:[], tasks:[], did:[], todoDays:[], taskLog:[], tdNotes:[], savedAt:''};
 try { const s = JSON.parse(localStorage.getItem(LS_DATA) || 'null'); if (s && Array.isArray(s.logos)) DB = Object.assign({logos:[], history:[], notes:[], notifs:[], tasks:[], did:[], todoDays:[], taskLog:[], tdNotes:[], savedAt:''}, s); } catch(e){}
 // EP v2.03: logos copied from the live portal (they have a NetSuite ID) are set aside: saved to Excel, not shown anywhere
-const stNorm = s => s === 'Need to Upload' ? 'Upload / Send' : s;   // EP v2.22: old name
+const stNorm = s => s === 'Upload / Send' ? 'Need to Upload' : s;   // EP v2.83: back to the live portal's name (it was Upload / Send from v2.22 to v2.82)
 function splitLive(db){ (db.logos || []).forEach(l => { l.status = stNorm(l.status); if (!l.nsId && !l.claimedBy && !DONE.includes(l.status)) l.claimedBy = 'Noelle Thompson'; });   /* EP v2.27: open ones auto-claimed to me */ const keep = [], away = db.hidden || []; (db.logos || []).forEach(l => (l.nsId ? away : keep).push(l)); db.logos = keep; db.hidden = away; return db; }
 const hiddenIds = () => new Set((DB.hidden || []).map(l => l.id));
 splitLive(DB);
@@ -684,7 +691,7 @@ function log(l, kind, what, by){ DB.history.push({ts:nowStamp(), id:l.id, logo:l
 // EP v2.12 (updates doc Parts 4-5): claiming; Assigned To and Logo Status follow the status
 const CLAIMER = 'Noelle Thompson';   // only me in this portal
 const PEOPLE = ['Noelle Thompson', 'Jette Wade', 'Bryana Kramer'];
-const WORKFLOW = ['Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Upload / Send'];
+const WORKFLOW = ['Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Need to Upload'];
 // EP v2.22: who gets the approval sheet and approves it
 const apprContactOf = l => l.apprContact || (l.dept === 'Special Projects' ? 'Elizabeth' : l.rep) || '';
 function assignFor(l, st){ return st === 'Digitizing' ? 'QDigitizing' : st === 'Pending Sew Out' ? 'Barrett' : (st === 'Sent for Approval' || st === 'Waiting on Reply') ? apprContactOf(l) : DONE.includes(st) ? 'No one' : (l.claimedBy || ''); }
@@ -695,8 +702,10 @@ function autoFollow(l, st, from){ const a = assignFor(l, st), s = logoStatusFor(
   if ((l.logoStatus || '') !== s){ log(l, 'Edit', 'Logo Status: ' + (l.logoStatus || 'Not Started') + ' > ' + (s || 'Not Started'), AUTO); l.logoStatus = s; } }
 const OPS_OF = {Mason:['Bryana'], Steve:['Bryana'], Ryan:['Bryana'], Will:['Bryana','Jette'], Rob:['Jette'], Knox:['Jette']};   // updates doc Part 2.3
 const opsFor = l => (OPS_OF[String(l.rep || '').split(/\s+/)[0]] || []).join(' and ');
+const feeDue = l => (digOf(l) || l.rushFee || l.feeWaived) && !l.invoiceSent;
 function setStatus(l, st, by){
   if (l.status === st) return;
+  if (st === 'Need to Upload' && l.status !== 'Send Invoice' && feeDue(l)){ st = 'Send Invoice'; setTimeout(() => toast(esc(l.logo) + ' has a fee notice to send, so it went to Send Invoice first. Pick Need to Upload again to skip it.', 8000), 0); }   // EP v2.83
   const from = l.status;
   if (from === 'New Request' && st !== 'New Request' && l.claimedBy && !l.claimLocked){ l.claimLocked = true; log(l, 'Edit', 'Claim locked to ' + l.claimedBy + ' (moved out of New Request)', AUTO); }   // EP v2.27
   log(l, 'Status', 'Status: ' + l.status + ' > ' + st, by); l.status = st;
@@ -704,7 +713,7 @@ function setStatus(l, st, by){
   if (!TODO_OFF) tdFromPortal(l, st);   // EP v1.24: also lands in today's To Do / What I did
   if (st === 'Pending Sew Out'){ const n = nowStamp(); l.sewSentDate = n.slice(0, 10); l.sewSentTime = n.slice(11, 16); }   // EP v1.32: Pending Sew Out = submitted for sew out
   if (st === 'Sent for Approval' && !l.sentDate) l.sentDate = todayIso();
-  if (st === 'Upload / Send' && !l.approvedDate) l.approvedDate = todayIso();
+  if ((st === 'Need to Upload' || st === 'Send Invoice') && !l.approvedDate) l.approvedDate = todayIso();
   if (st === 'Completed' && !l.completedDate) l.completedDate = todayIso();
 }
 function touch(){ DB.savedAt = new Date().toISOString(); dirty = true; try { localStorage.setItem(LS_DATA, JSON.stringify(DB)); } catch(e){} scheduleSave(); }
@@ -1080,6 +1089,7 @@ async function downloadAll(l){
 // ---------------- UI state ----------------
 let state = {tab:'dashboard', open:{}, collapsed:{}, sort:{}, sorts:{}, group:{}, search:{}, dept:{}, stat:{}, audit:{q:'', type:'', from:'', to:''}};
 try { Object.assign(state, JSON.parse(localStorage.getItem(LS_UI) || '{}')); } catch(e){} state.stat = state.stat || {};   // EP v2.04
+Object.keys(state.stat).forEach(k => { state.stat[k] = stNorm(state.stat[k]); });   // EP v2.83: a saved status filter keeps working
 state.open = {};
 state.tab = sessionStorage.getItem(SS_TAB) || 'dashboard';
 let rpView = 'reports';   /* EP v2.38: Reports tab sub-tabs (Reports / Audit) */
@@ -1129,7 +1139,7 @@ function columns(tab, section){
   const extra = tab.extraBySection && tab.extraBySection[section] ? tab.extraBySection[section]
     : (tab.extraMixed && section && !tab.sections.includes(section)) ? tab.extraMixed : tab.extra;
   if (extra && extra.f === 'sentOrApproved'){
-    const pickD = l => l.status === 'Upload / Send' || l.status === 'Send Invoice' ? l.approvedDate : l.sentDate;
+    const pickD = l => l.status === 'Need to Upload' || l.status === 'Send Invoice' ? l.approvedDate : l.sentDate;
     cols.push({k:'sentOrApproved', h:extra.h, v:l => pickD(l) || '', td:l => dateOnly(pickD(l))});
   } else if (extra && extra.f === 'photo'){
     cols.push({k:'sewSent', h:'Sew-Out Sent', v:l => sentStamp(l), td:l => !sentStamp(l) ? '<span class="muted">&mdash;</span>' : '<span class="dtp ' + (sewLateLevel(l) || 'plain') + '">' + sentText(l) + '</span>' + (sewLate(l) ? ' <span class="dtp ' + sewLateLevel(l) + '">Late</span>' : '')});   // EP v2.34
@@ -1256,7 +1266,7 @@ function mailPicker(l, kind){ const id = esc(l.id), k = l.id + '|' + kind, s = m
     '<div class="snz"><span class="emb-dim" style="width:24px"></span><input class="emb-in ml-other" data-id="' + id + '" data-k="' + esc(kind) + '" value="' + esc(s.other) + '" placeholder="Anyone else (names or emails, separate with ;)" style="flex:1"></div>' +
     '<div class="btns"><button class="btn light small" data-x="mail-tog" data-id="' + id + '" data-k="' + esc(kind) + '">Close</button><button class="btn small" data-x="mail-open" data-id="' + id + '" data-k="' + esc(kind) + '">Open in Outlook</button></div>' +
     '<div class="note">Subject: ' + esc(chainSubject(l)) + '. Outlook opens with To, Cc, and Subject filled in' + (kind === 'appr' ? '; attach the approval sheet PDF and send.' : '; paste the copied question email and send.') + '</div></div>'; }
-function uploadSend(l){ if (l.status !== 'Upload / Send') return ''; const f = finalOf(l);
+function uploadSend(l){ if (l.status !== 'Need to Upload') return ''; const f = finalOf(l);
   return '<div class="f fu-box" style="margin-top:12px"><label>Upload / Send &middot; ' + esc(l.dept || 'No department') + '</label><div>' + f[0] + '</div><div class="btns"><button class="btn small" data-x="final-done" data-id="' + esc(l.id) + '">' + f[1] + '</button></div><div class="note">Moves it to Completed and logs it in History.</div></div>'; }
 function apprExtra(l){ const id = esc(l.id), rs = apprRems(l), due = l.status === 'Sent for Approval' ? apprNextDue(l) : null;   // EP v2.15
   return (rs.length || due ? '<div class="appr-rem">' + rs.map(r => '<div>Approval reminder sent &middot; ' + fmt(r) + ' ' + time12(r) + '</div>').join('') + (due ? '<div class="emb-dim">Next reminder to ' + esc(apprContactOf(l) || 'the rep') + ': ' + fmt(isoOf(due)) + ' (every ' + (urg(off(l.inHand)) === 'red' ? '3' : '5') + ' days)</div>' : '') + '</div>' : '') +
@@ -1448,7 +1458,7 @@ document.addEventListener('click', async e => {
   if (act === 'ren-x'){ renameOpen = {}; render(); return; }
   if (act === 'ren-save'){ const ip = document.querySelector('.ren-in[data-id="' + l.id + '"]'); try { if (await renameFile(l, x.dataset.name, ip ? ip.value.trim() : '')){ renameOpen = {}; touch(); render(); toast('Renamed.'); } else { renameOpen = {}; render(); } } catch(err){ toast('Couldn&rsquo;t rename it. Is the file open somewhere?'); } return; }
   if (act === 'rt-approve'){ const who = apprContactOf(l) || 'the rep', n = nowStamp(); l.approvedBy = who; l.approvedAt = n; l.approvedDate = n.slice(0, 10); log(l, 'Status', 'Approved by ' + who + ' (test: rep)', who);
-    const next = (digOf(l) || l.feeWaived) && !l.invoiceSent ? 'Send Invoice' : 'Upload / Send';   /* EP v2.45: waived still sends the fee email */ setStatus(l, next, who);
+    const next = (digOf(l) || l.feeWaived) && !l.invoiceSent ? 'Send Invoice' : 'Need to Upload';   /* EP v2.45: waived still sends the fee email */ setStatus(l, next, who);
     notify(l, reqNo(l) + ' ' + l.logo + ' was approved by ' + who + '. ' + (next === 'Send Invoice' ? 'Ready to send the invoice.' : 'Ready to upload to ES/FTP.')); touch(); openLogo(l); toast('Approved by ' + esc(who) + '. Moved to ' + next + '.'); return; }
   if (act === 'rt-changes'){ const ta = document.querySelector('.rep-test-in[data-id="' + l.id + '"]'), text = ta ? ta.value.trim() : ''; if (!text){ toast('Type what they want changed first.'); return; } const who = apprContactOf(l) || 'Sales rep';
     (l.comms = l.comms || []).push({id:'M' + Date.now().toString(36), ts:nowStamp(), by:who, text:'Requested changes: ' + text, replies:[], resolved:false, newForMe:true});
@@ -1494,7 +1504,7 @@ document.addEventListener('click', async e => {
     autoFollow(l, l.status, l.status); touch(); render(); return; }
   if (act === 'appr-mark'){ const inp = document.getElementById('apprBy-' + l.id), who = (inp && inp.value.trim()) || l.rep || 'the rep', n = nowStamp();   // EP v2.12 (Departments doc Part 6)
     closeRej(l, 'custRejects'); l.approvedBy = who; l.approvedAt = n; l.approvedDate = n.slice(0, 10); log(l, 'Status', 'Approved by ' + who + ' (marked by ' + ME + ')');
-    const next = (digOf(l) || l.feeWaived) && !l.invoiceSent ? 'Send Invoice' : 'Upload / Send';   /* EP v2.45: waived still sends the fee email */ setStatus(l, next, ME); touch(); openLogo(l);
+    const next = (digOf(l) || l.feeWaived) && !l.invoiceSent ? 'Send Invoice' : 'Need to Upload';   /* EP v2.45: waived still sends the fee email */ setStatus(l, next, ME); touch(); openLogo(l);
     toast(esc(reqNo(l) + ' ' + l.logo) + ' was approved by ' + esc(who) + '. ' + (next === 'Send Invoice' ? 'Ready to send the invoice.' : 'Ready to upload to ES/FTP.')); return; }
   if (act === 'appr-undo'){ if (!confirm('Undo the approval by ' + l.approvedBy + '?\n\nIt goes back to Sent for Approval.')) return;
     log(l, 'Status', 'Approval undone (was approved by ' + l.approvedBy + ')'); l.approvedBy = ''; l.approvedAt = ''; l.approvedDate = ''; setStatus(l, 'Sent for Approval', ME); touch(); openLogo(l); toast('Approval undone. It&rsquo;s back in Sent for Approval.'); return; }
@@ -1548,7 +1558,7 @@ document.addEventListener('click', async e => {
   if (act === 'fee-waive'){ l.feeWaived = x.checked; log(l, 'Edit', x.checked ? 'Digitizing fee waived' : 'Fee waiver removed'); touch(); render(); if (x.checked){ const w = document.querySelector('.fee-why[data-id="' + l.id + '"]'); if (w) w.focus(); } return; }   // EP v2.44
   if (act === 'fee-rush'){ l.rushFee = x.checked; log(l, 'Edit', x.checked ? 'Rush fee added' : 'Rush fee removed'); touch(); render(); return; }
   if (act === 'fee-sent'){ if (!digOf(l) && !l.rushFee && !l.feeWaived){ toast('Check a fee first.'); return; } l.invoiceSent = nowStamp(); log(l, 'Email', 'Digitizing fee email sent' + (opsFor(l) ? ' to ' + opsFor(l) : '') + (l.feeWaived ? ' (fee waived' + (l.feeWaivedReason ? ': ' + l.feeWaivedReason : '') + ')' : ' ($' + (75 + (l.rushFee ? 5 : 0)) + ')'));
-    if (l.status === 'Send Invoice'){ setStatus(l, 'Upload / Send', AUTO); touch(); openLogo(l); toast('Marked sent. Moved to Upload / Send. (No email goes out from this page.)', 6000); return; }   // EP v2.12
+    if (l.status === 'Send Invoice'){ setStatus(l, 'Need to Upload', AUTO); touch(); openLogo(l); toast('Marked sent. Moved to Need to Upload. (No email goes out from this page.)', 6000); return; }   // EP v2.12
     touch(); render(); toast('Marked sent. (No email goes out from this page.)', 6000); return; }
   if (act === 'fee-undo'){ l.invoiceSent = ''; log(l, 'Edit', 'Invoice sent undone'); touch(); render(); return; }
   if (act === 'note-add'){
@@ -2068,7 +2078,7 @@ function emailBox(link, inputId, attrs){   // attrs has ACT where the action goe
     : '<input id="' + inputId + '" placeholder="Paste the Outlook link to the email&hellip;"><button class="btn light small" ' + attrs.replace('ACT', 'emailSave') + '>Save</button>' +
       '<span class="td-when" style="width:100%">In Outlook on the web, open the email and copy the address from the browser bar (or &hellip; &gt; Copy link).</span>') + '</div>';
 }
-const STATUS_TO_TODO = {'Digitizing':'Check on digitization', 'Pending Sew Out':'Check on Sew out requests', 'Review Sew Out':'Review Barrett Sew Out', 'Upload / Send':'Add to ES/FTP'};   // default section when adding from the portal
+const STATUS_TO_TODO = {'Digitizing':'Check on digitization', 'Pending Sew Out':'Check on Sew out requests', 'Review Sew Out':'Review Barrett Sew Out', 'Need to Upload':'Add to ES/FTP'};   // default section when adding from the portal
 let stripOpen = {};   // EP v1.30: the To Do part of a logo card starts closed every time the card opens
 function todoStrip(l){   // EP v1.26: on a logo card, this logo on today's To Do (or add / link it) + its email chain
   const today = todayIso(), t = tdTasks(today).find(x => tdLogo(x) === l), w = !t && tdDid(today).filter(x => !x.taskId && tdLogo(x) === l).map(tdCurrent).pop(), id = esc(l.id), open = stripOpen[l.id];
@@ -2202,7 +2212,7 @@ function tdLinkBox(o){
 }
 
 // Tables (EP v1.30): To Do and What I did look like the queues: sections that open and close, columns you can sort, a Department filter and Group by
-const TODO_SEC_COLOR = {'Review new requests':'New Request', 'Request sew out':'Pending Sew Out', 'Review Barrett Sew Out':'Review Sew Out', 'Add to ES/FTP':'Upload / Send', 'Check on digitization':'Digitizing', 'Check on Sew out requests':'Pending Sew Out', 'Waiting on Barrett':'Waiting on Reply', [APPR_FU]:'Sent for Approval'};
+const TODO_SEC_COLOR = {'Review new requests':'New Request', 'Request sew out':'Pending Sew Out', 'Review Barrett Sew Out':'Review Sew Out', 'Add to ES/FTP':'Need to Upload', 'Check on digitization':'Digitizing', 'Check on Sew out requests':'Pending Sew Out', 'Waiting on Barrett':'Waiting on Reply', [APPR_FU]:'Sent for Approval'};
 const tdSecColor = s => (STATUS_COLORS[TODO_SEC_COLOR[s]] || {}).title || (TD_COLORS[s] && s !== 'Other' ? TD_COLORS[s][1] : 'var(--navy)');
 const PRI_RANK = {Rush:0, Important:1};   // EP v1.35: To Do priority
 const tdPri = o => !o ? '' : o.pri === 'Rush' ? '<span class="rush-r" title="Rush">R</span>' : o.pri === 'Important' ? '<span class="rush-r imp" title="Important">I</span>' : '';
@@ -2492,7 +2502,7 @@ function renderAccounts(tab){
   document.querySelectorAll('#page tr[data-acct]').forEach(tr => tr.onclick = () => { msearch = tr.dataset.acct; const ms = document.getElementById('msearch'); if (ms) ms.value = msearch; render(); });
 }
 // ================= EP v2.17: Reports tab (updates doc Part 18). Only in Noelle's portal. Uses the status changes and dates already saved in History. =================
-const RP_STATUSES = ['New Request','Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Upload / Send'];
+const RP_STATUSES = ['New Request','Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Need to Upload'];
 const RP_TEAM = ['Noelle Thompson','Jette Wade','Bryana Kramer'];
 const RP_HOLDERS = [['all','Everyone together'], ['team','Embroidery team (me, Jette, Bryana)'], ['QDigitizing','QDigitizing'], ['Barrett','Barrett'], ['rep','Sales rep']];
 let rpt = {mode:'month', month:'', from:'', to:'', dept:'', person:'', holder:'all', preview:false, to_:''};
@@ -2541,7 +2551,7 @@ function rpMetrics(r, dept){
   const barSp = spans.filter(s => s.done && s.st === 'Pending Sew Out' && s.next === 'Review Sew Out' && inR(s.to, r));
   const photoDays = {}; spans.filter(s => s.done && s.next === 'Review Sew Out' && inR(s.to, r)).forEach(s => { const k = isoOf(s.to); photoDays[k] = (photoDays[k] || 0) + 1; });
   const fuTs = L.flatMap(l => (l.followUps || []).map(t => ({l, t:new Date(t)}))).filter(x => inR(x.t, r)), sentToBarrett = new Set(spans.filter(s => s.st === 'Pending Sew Out' && inR(s.from, r)).map(s => s.l.id));
-  const approvedL = [...new Set(spans.filter(s => s.done && s.st === 'Sent for Approval' && ['Send Invoice','Upload / Send'].includes(s.next) && inR(s.to, r)).map(s => s.l))];   // approved = moved on from Sent for Approval
+  const approvedL = [...new Set(spans.filter(s => s.done && s.st === 'Sent for Approval' && ['Send Invoice','Need to Upload'].includes(s.next) && inR(s.to, r)).map(s => s.l))];   // approved = moved on from Sent for Approval
   const runs = L.flatMap(rpGoalRuns).filter(x => inR(x.end, r)), hold = x => rpt.holder === 'all' ? x.hours : x.by[rpt.holder] || 0;
   const met = runs.filter(x => hold(x) <= goalAt(x.end).hours);
   return {L, submitted, completed, whole:avg(whole), byStatus, barrett:avg(barSp.map(s => bizHoursBetween(s.from, s.to))), barrettN:barSp.length, photoDays,
@@ -2554,7 +2564,7 @@ function rpReps(r){   // sales reps: reply time, waiting on them, approval time,
   return reps.map(rep => { const L = rpLogos().filter(l => l.rep === rep), sp = L.flatMap(l => rpSpans(l).map(s => Object.assign({l}, s)));
     const replies = []; L.forEach(l => (l.comms || []).forEach(m => { if (m.by !== ME) return; const rr = (m.replies || []).find(x => x.by !== ME && x.ts > m.ts); if (rr && inR(new Date(rr.ts), r)) replies.push(bizHoursBetween(new Date(m.ts), new Date(rr.ts))); }));
     const wait = sp.filter(s => s.done && s.st === 'Waiting on Reply' && inR(s.from, r)).map(s => bizHoursBetween(s.from, s.to));
-    const appr = sp.filter(s => s.done && s.st === 'Sent for Approval' && ['Send Invoice','Upload / Send'].includes(s.next) && inR(s.to, r)).map(s => bizHoursBetween(s.from, s.to));
+    const appr = sp.filter(s => s.done && s.st === 'Sent for Approval' && ['Send Invoice','Need to Upload'].includes(s.next) && inR(s.to, r)).map(s => bizHoursBetween(s.from, s.to));
     const comp = sp.filter(s => s.done && s.next === 'Completed' && inR(s.to, r));
     const L2 = L.filter(l => inR(rpSubmitAt(l), r));
     return {rep, reply:avg(replies), wait:avg(wait), appr:avg(appr), reminders:L.flatMap(l => l.apprRem || []).filter(t => inR(new Date(t), r)).length, submitted:L2.length, completed:comp.length,
@@ -2774,14 +2784,14 @@ function td2Live(day){
   const of = st => DB.logos.filter(l => l.status === st).sort(td2Sort).map(td2Line);
   return {'Request digitization': DB.logos.filter(l => l.status === 'New Request' && l.type === 'Digitize').sort(td2Sort).map(td2Line),
     'Request sew out': DB.logos.filter(l => (l.status === 'New Request' && l.type !== 'Digitize') || l.status === 'Need to Request Sew Out').sort(td2Sort).map(td2Line),   // EP v2.25
-    'Review Barrett Sew Out': of('Review Sew Out'), 'Add to ES/FTP': of('Upload / Send'),
+    'Review Barrett Sew Out': of('Review Sew Out'), 'Add to ES/FTP': of('Need to Upload'),
     'Other': of('Send Invoice').map(x => ({l:x.l, text:(x.l.feeWaived ? 'Send the digitizing fee email (fee waived): ' : 'Send the digitizing fee invoice: ') + x.text})).concat(plFor(day).map(t => ({pl:t, text:t.text, subs:(t.subs || []).map(plSub).map(s => s.t)}))),
     'Check on digitization': of('Digitizing'), 'Check on Sew out requests': of('Pending Sew Out')};
 }
 // EP v2.33: Lock list. Saves the list as it is, so it doesn't change as logos move; logos that moved on since show crossed off.
 function td2InSec(l, sec){ if (!l) return false; const s = l.status;
   return sec === 'Request digitization' ? s === 'New Request' && l.type === 'Digitize' : sec === 'Request sew out' ? (s === 'New Request' && l.type !== 'Digitize') || s === 'Need to Request Sew Out'
-    : sec === 'Review Barrett Sew Out' ? s === 'Review Sew Out' : sec === 'Add to ES/FTP' ? s === 'Upload / Send' : sec === 'Check on digitization' ? s === 'Digitizing'
+    : sec === 'Review Barrett Sew Out' ? s === 'Review Sew Out' : sec === 'Add to ES/FTP' ? s === 'Need to Upload' : sec === 'Check on digitization' ? s === 'Digitizing'
     : sec === 'Check on Sew out requests' ? s === 'Pending Sew Out' : sec === 'Other' ? s === 'Send Invoice' : false; }
 function td2Lock(day){ const live = td2Live(day), secs = {}; TD2_SECS.forEach(s => { secs[s] = live[s].filter(x => !x.pl).map(x => ({id:x.l ? x.l.id : '', text:x.text})); });
   td2Notes(day).locked = {at:nowStamp(), secs}; }
@@ -3111,7 +3121,7 @@ function renderMain(){
       const ck = tab.key + '|' + group + '|' + name, closed = !!state.collapsed[ck];
       const color = (name === FOLLOW_UP || name === BAR_REVIEW) && group === 'status' ? '#a61b1b' : name === BAR_WAIT && group === 'status' ? '#a88600' : (group === 'status' && STATUS_COLORS[name]) ? STATUS_COLORS[name].title : 'var(--navy)';
       return '<div class="sec"><div class="sec-head" data-sec="' + esc(ck) + '"><span class="chev">' + (closed ? '&#9656;' : '&#9662;') + '</span><span class="name" style="color:' + color + '">' + esc(name) + '</span><span class="cnt">' + items.length + '</span>' +
-        (name === BAR_REVIEW && group === 'status' ? '<span class="note">Barrett replied. Resolve the message to clear it.</span>' : name === BAR_WAIT && group === 'status' ? '<span class="note">Barrett is waiting on thread colors. Follow-ups go once a week.</span>' : '') + '</div>' +
+        (name === 'Send Invoice' && group === 'status' ? '<span class="note" style="color:#a61b1b;margin-top:0">Approved logos with a digitizing or rush fee &mdash; send the fee notice to move them to Need to Upload</span>' : name === BAR_REVIEW && group === 'status' ? '<span class="note">Barrett replied. Resolve the message to clear it.</span>' : name === BAR_WAIT && group === 'status' ? '<span class="note">Barrett is waiting on thread colors. Follow-ups go once a week.</span>' : '') + '</div>' +
         (closed ? '' : items.length ? rowsHtml(items, tab, columns(tab, name)) : '<div class="tblwrap"><div class="empty">No logos here.</div></div>') + '</div>';
     }).join('');
   } else html += groups.map(([name, items]) => {
