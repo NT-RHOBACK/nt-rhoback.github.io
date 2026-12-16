@@ -534,7 +534,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search all logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
     <button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button>
     <div class="notif"><button class="notif-btn" id="notifBtn" type="button" title="Notifications">&#128276;<span class="notif-n" id="notifN" hidden></span></button><div class="notif-panel" id="notifPanel" hidden></div></div>
-    <span class="vbadge">EP v2.79</span>
+    <span class="vbadge">EP v2.80</span>
     <div class="header-user"><div class="avatar">NT</div>Noelle Thompson</div>
   </div>
 </div>
@@ -553,7 +553,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.79';
+const VERSION = 'EP v2.80';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -629,6 +629,7 @@ const FOCUS_LIMIT = 10;   // Today's Focus shows this many, then "Show all" (EP 
 // The clock runs until Sent for Approval or Waiting on Reply, and starts over when the logo moves back (Need to Upload, Completed, Archive keep it stopped).
 const CLOCK_RUN = ['New Request','Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out'];
 const TIERS = [{max:30, name:'RUSH', cls:'red', hrs:24}, {max:45, name:'IMPORTANT', cls:'yellow', hrs:72}, {max:Infinity, name:'STANDARD', cls:'std', hrs:120}];
+const PRI_LEVELS = ['Rush','Important','Standard'];   // EP v2.80: same order as TIERS (Collegiate, Mainline, Custom)
 function clockStart(l){   // the latest move back into the queue, or when it was submitted
   const h = DB.history.filter(e => e.id === l.id);
   const back = h.filter(e => { const m = e.kind === 'Status' && e.what.match(/^Status: (.+) > (.+)$/); return m && !CLOCK_RUN.includes(m[1]) && CLOCK_RUN.includes(m[2]); }).map(e => e.ts).sort().pop();
@@ -636,7 +637,8 @@ function clockStart(l){   // the latest move back into the queue, or when it was
 }
 function turnaround(l){   // {tier, due, late} while the clock runs, else null
   if (!CLOCK_RUN.includes(l.status)) return null; const s = clockStart(l); if (!s) return null;
-  const ih = parseIso(l.inHand), n = ih ? Math.round((ih - parseIso(s)) / 86400000) : null, tier = n === null ? TIERS[2] : TIERS.find(t => n <= t.max);   // EP v2.13: marked Rush = RUSH
+  const ih = parseIso(l.inHand), n = ih ? Math.round((ih - parseIso(s)) / 86400000) : null, pick = PRI_LEVELS.indexOf(l.priority),
+    tier = TIERS[Math.min(n === null ? 2 : TIERS.findIndex(t => n <= t.max), pick < 0 ? 2 : pick)];   // EP v2.80: the priority level sets it too (with an In Hand Date, the faster of the two)
   const due = bizAdd(new Date(s), tier.hrs); return {tier, due, late:new Date() > due};
 }
 function bizSince(iso){ const d = parseIso(iso); if (!d) return null; let c = 0; const x = new Date(d); while (x < today){ x.setDate(x.getDate() + 1); const w = x.getDay(); if (w && w !== 6) c++; } return c; }   // EP v2.53: business days from that date to today
@@ -661,7 +663,7 @@ splitLive(DB);
 const byId = id => DB.logos.find(l => String(l.id) === String(id));
 function newId(){ const n = DB.logos.concat(DB.hidden || [], DB.history).reduce((m, x) => Math.max(m, parseInt(String(x.id || '').replace(/\D/g, ''), 10) || 0), 0); return 'EP-' + String(n + 1).padStart(4, '0'); }
 function blankLogo(){ return {id:'', nsId:'', logo:'', account:'', rep:'', type:'Sew-Out', dept:'', status:'New Request', submitted:todayIso(), inHand:'', size:'', sizeNotes:'', count:'', colorType:'', threadNotes:'', placement:'',
-  ver:1, rev:0, scratch:false, submitNotes:'', sewSentDate:'', sewSentTime:'', sentDate:'', approvedDate:'', completedDate:'', files:[], dir:'', sewReq:null, sheetFile:'', school:'', project:'', assigned:'', logoStatus:'', comms:[], digitized:null, rushFee:false, invoiceSent:'', claimedBy:'', approvedBy:'', approvedAt:''}; }
+  ver:1, rev:0, scratch:false, submitNotes:'', sewSentDate:'', sewSentTime:'', sentDate:'', approvedDate:'', completedDate:'', files:[], dir:'', sewReq:null, sheetFile:'', school:'', project:'', assigned:'', logoStatus:'', comms:[], digitized:null, rushFee:false, invoiceSent:'', claimedBy:'', approvedBy:'', approvedAt:'', priority:''}; }
 function log(l, kind, what, by){ DB.history.push({ts:nowStamp(), id:l.id, logo:l.logo, account:l.account, kind, what, by:by || ME}); }
 // EP v2.12 (updates doc Parts 4-5): claiming; Assigned To and Logo Status follow the status
 const CLAIMER = 'Noelle Thompson';   // only me in this portal
@@ -777,7 +779,7 @@ const COLS = [['ID','id'],['Logo','logo'],['Account','account'],['Sales Rep','re
 function buildWorkbook(){
   const wb = XLSX.utils.book_new();
   const rows = DB.logos.concat(DB.hidden || []).map(l => COLS.map(([, k]) => k === 'scratch' ? (l.scratch ? 'Yes' : 'No') : k === 'filesText' ? (l.files || []).map(f => f.name).join('; ')
-    : k === 'extra' ? JSON.stringify({files:l.files || [], dir:l.dir || '', sewReq:l.sewReq || null, sheetFile:l.sheetFile || '', emailLink:l.emailLink || '', followUps:l.followUps || [], apprFu:l.apprFu || '', school:l.school || '', project:l.project || '', assigned:l.assigned || '', logoStatus:l.logoStatus || '', comms:l.comms || [], digitized:l.digitized == null ? null : !!l.digitized, rushFee:!!l.rushFee, invoiceSent:l.invoiceSent || '', claimedBy:l.claimedBy || '', approvedBy:l.approvedBy || '', approvedAt:l.approvedAt || '', rush:!!l.rush, sewUrgent:!!l.sewUrgent, bar:l.bar || [], snoozeUntil:l.snoozeUntil || '', waitThreads:!!l.waitThreads, barPhoto:l.barPhoto || '', apprRem:l.apprRem || [], apprContact:l.apprContact || '', poDate:l.poDate || '', lineSheet:l.lineSheet || '', mailSel:l.mailSel || null, claimLocked:!!l.claimLocked, feeWaived:!!l.feeWaived, feeWaivedReason:l.feeWaivedReason || '', sewRejects:l.sewRejects || [], custRejects:l.custRejects || []})
+    : k === 'extra' ? JSON.stringify({files:l.files || [], dir:l.dir || '', sewReq:l.sewReq || null, sheetFile:l.sheetFile || '', emailLink:l.emailLink || '', followUps:l.followUps || [], apprFu:l.apprFu || '', school:l.school || '', project:l.project || '', assigned:l.assigned || '', logoStatus:l.logoStatus || '', comms:l.comms || [], digitized:l.digitized == null ? null : !!l.digitized, rushFee:!!l.rushFee, invoiceSent:l.invoiceSent || '', claimedBy:l.claimedBy || '', approvedBy:l.approvedBy || '', approvedAt:l.approvedAt || '', rush:!!l.rush, sewUrgent:!!l.sewUrgent, bar:l.bar || [], snoozeUntil:l.snoozeUntil || '', waitThreads:!!l.waitThreads, barPhoto:l.barPhoto || '', apprRem:l.apprRem || [], apprContact:l.apprContact || '', poDate:l.poDate || '', priority:l.priority || '', lineSheet:l.lineSheet || '', mailSel:l.mailSel || null, claimLocked:!!l.claimLocked, feeWaived:!!l.feeWaived, feeWaivedReason:l.feeWaivedReason || '', sewRejects:l.sewRejects || [], custRejects:l.custRejects || []})
     : k === 'sewSentDate' ? (l.sewSentDate || '') + (l.sewSentDate && l.sewSentTime ? ' ' + l.sewSentTime : '') : (l[k] == null ? '' : l[k])));
   const ws = XLSX.utils.aoa_to_sheet([COLS.map(c => c[0])].concat(rows));
   ws['!cols'] = COLS.map(([h, k]) => ({wch: k === 'extra' ? 20 : ['logo','account','threadNotes','submitNotes','filesText'].includes(k) ? 30 : Math.max(12, h.length + 2)}));
@@ -836,7 +838,7 @@ function readWorkbook(buf){
     if (tm){ let h = +tm[1]; if (tm[3]) h = h % 12 + (/p/i.test(tm[3]) ? 12 : 0); l.sewSentTime = pad(h) + ':' + tm[2]; l.sewSentDate = ss.replace(/[ T].*$/, ''); }
     ['submitted','inHand','sewSentDate','sentDate','approvedDate','completedDate'].forEach(k => { l[k] = normDate(l[k]); });
     const st = STATUSES.find(s => s.toLowerCase() === String(l.status).toLowerCase()); if (st) l.status = st;
-    try { const x = JSON.parse(get(COLS[COLS.length - 1][0]) || '{}'); l.files = x.files || []; l.dir = x.dir || ''; l.sewReq = x.sewReq || null; l.sheetFile = x.sheetFile || ''; l.school = x.school || ''; l.project = x.project || ''; l.assigned = x.assigned || ''; l.logoStatus = x.logoStatus || ''; l.comms = x.comms || []; l.digitized = x.digitized == null ? null : !!x.digitized; l.rushFee = !!x.rushFee; l.invoiceSent = x.invoiceSent || ''; l.claimedBy = x.claimedBy || ''; l.approvedBy = x.approvedBy || ''; l.approvedAt = x.approvedAt || ''; l.rush = !!x.rush; l.sewUrgent = !!x.sewUrgent; l.bar = x.bar || []; l.snoozeUntil = x.snoozeUntil || ''; l.waitThreads = !!x.waitThreads; l.barPhoto = x.barPhoto || ''; l.apprRem = x.apprRem || []; l.apprContact = x.apprContact || ''; l.poDate = x.poDate || ''; l.lineSheet = x.lineSheet || ''; l.mailSel = x.mailSel || null; l.claimLocked = !!x.claimLocked; l.feeWaived = !!x.feeWaived; l.feeWaivedReason = x.feeWaivedReason || ''; l.sewRejects = x.sewRejects || []; l.custRejects = x.custRejects || []; if (x.emailLink) l.emailLink = x.emailLink; if (x.followUps && x.followUps.length) l.followUps = x.followUps; if (x.apprFu) l.apprFu = x.apprFu; } catch(e){}
+    try { const x = JSON.parse(get(COLS[COLS.length - 1][0]) || '{}'); l.files = x.files || []; l.dir = x.dir || ''; l.sewReq = x.sewReq || null; l.sheetFile = x.sheetFile || ''; l.school = x.school || ''; l.project = x.project || ''; l.assigned = x.assigned || ''; l.logoStatus = x.logoStatus || ''; l.comms = x.comms || []; l.digitized = x.digitized == null ? null : !!x.digitized; l.rushFee = !!x.rushFee; l.invoiceSent = x.invoiceSent || ''; l.claimedBy = x.claimedBy || ''; l.approvedBy = x.approvedBy || ''; l.approvedAt = x.approvedAt || ''; l.rush = !!x.rush; l.sewUrgent = !!x.sewUrgent; l.bar = x.bar || []; l.snoozeUntil = x.snoozeUntil || ''; l.waitThreads = !!x.waitThreads; l.barPhoto = x.barPhoto || ''; l.apprRem = x.apprRem || []; l.apprContact = x.apprContact || ''; l.poDate = x.poDate || ''; l.priority = x.priority || ''; l.lineSheet = x.lineSheet || ''; l.mailSel = x.mailSel || null; l.claimLocked = !!x.claimLocked; l.feeWaived = !!x.feeWaived; l.feeWaivedReason = x.feeWaivedReason || ''; l.sewRejects = x.sewRejects || []; l.custRejects = x.custRejects || []; if (x.emailLink) l.emailLink = x.emailLink; if (x.followUps && x.followUps.length) l.followUps = x.followUps; if (x.apprFu) l.apprFu = x.apprFu; } catch(e){}
     if (!l.id) l.id = 'EP-X' + Math.random().toString(36).slice(2, 7);
     db.logos.push(l);
   });
@@ -1290,6 +1292,7 @@ function cardBody(l, top){   // the logo card's boxes; top = the To Do strip (qu
     ef('Request Type', '<div class="emb-val">' + esc(l.type) + ' <span class="emb-dim">&rarr; ' + (l.type === 'Digitize' ? 'QDigitizing' : 'Barrett') + '</span></div>') + ef('Department', sel('dept', l, DEPTS)) +
     (l.dept === 'Special Projects' || l.project ? ef('Project name', inp('project', l)) : '') +
     (l.dept === 'Special Projects' || l.poDate ? ef('PO date', '<input type="date" data-edit="poDate" data-id="' + id + '" value="' + esc(l.poDate || '') + '">' + (l.poDate ? '<div class="emb-dim" style="font-size:11px">Embroidery due date (PO date minus 6 weeks): ' + fmt(poDue(l.poDate)) + '</div>' : '')) : '') + (l.dept === 'Collegiate' || l.dept === 'Mainline' || l.school ? ef('School', inp('school', l, ' list="schoolList"')) : '') +
+    (PRI_DEPTS.includes(l.dept) || l.priority ? ef('Priority level', sel('priority', l, PRI_LEVELS)) : '') +   // EP v2.80
     ef('Size', inp('size', l)) + ef('Size notes', ta('sizeNotes'), true) +
     ef('Number of Thread Colors', sel('count', l, SF_COUNTS)) + ef('Color Type', sel('colorType', l, Object.keys(SF_DESC))) +
     ef('Thread Color Notes', ta('threadNotes'), true) +
@@ -1501,7 +1504,7 @@ document.addEventListener('click', async e => {
     log(l, 'Deleted', 'Deleted ' + l.logo); DB.logos = DB.logos.filter(z => z !== l); touch(); render();
   }
 }, true);
-const LABELS = {poDate:'PO date', apprContact:'Approval contact', submitNotes:'Rep Notes', rep:'Sales Rep', assigned:'Assigned To', logoStatus:'Logo Status', school:'School', project:'Project name', dept:'Department', account:'Account', logo:'Logo / Design Name', size:'Size', sizeNotes:'Size notes', count:'Number of Thread Colors', colorType:'Color Type', threadNotes:'Thread Color Notes', placement:'Placement', inHand:'In Hand Date', sewSentDate:'Sent to Barrett date', sewSentTime:'Sent to Barrett time'};
+const LABELS = {poDate:'PO date', priority:'Priority level', apprContact:'Approval contact', submitNotes:'Rep Notes', rep:'Sales Rep', assigned:'Assigned To', logoStatus:'Logo Status', school:'School', project:'Project name', dept:'Department', account:'Account', logo:'Logo / Design Name', size:'Size', sizeNotes:'Size notes', count:'Number of Thread Colors', colorType:'Color Type', threadNotes:'Thread Color Notes', placement:'Placement', inHand:'In Hand Date', sewSentDate:'Sent to Barrett date', sewSentTime:'Sent to Barrett time'};
 document.addEventListener('keydown', e => { if (!(e.key === 'Enter' && (e.ctrlKey || e.metaKey))) return;   // EP v2.05
   const t = e.target; let b = null;
   if (t.classList.contains('note-in')) b = document.querySelector('[data-x="note-add"][data-id="' + t.dataset.id + '"]');
@@ -1570,7 +1573,7 @@ const SF_DESC = {'Club Colors':'Specific club colors — matched to Madeira Poly
 const SF_COUNTS = ['1 color','2 colors','3 colors','4 colors','5 colors','6+ colors','Varies','N/A - Club Colors'];
 const SF_WORD = {'1 color':'One','2 colors':'Two','3 colors':'Three','4 colors':'Four','5 colors':'Five','6+ colors':'Six+','Varies':'Varies'};
 const REPS = ['Mason','Steve','Ryan','Will','Rob','Knox'];
-const sfBlank = () => ({rep:'', account:'', logo:'', placement:'', dept:'Wholesale', po:'', lineFile:null, altName:'', school:'', project:'', type:'', h:'', w:'', sizeNotes:'', scratch:false, count:'', color:'', thread:'', start:'', date:'', notes:'', files:[], review:false, errs:[]});
+const sfBlank = () => ({rep:'', account:'', logo:'', placement:'', dept:'Wholesale', poYn:'', po:'', priority:'', lineFile:null, altName:'', school:'', project:'', type:'', h:'', w:'', sizeNotes:'', scratch:false, count:'', color:'', thread:'', start:'', date:'', notes:'', files:[], review:false, errs:[]});
 let sf = sfBlank();
 // EP v2.13 (updates doc Part 6): Order Start Date colored like In Hand Dates, with a note (never says rush or 30 days)
 const sfDateCls = iso => { const u = iso ? urg(off(iso)) : ''; return u ? ' dt-' + u : ''; };
@@ -1586,7 +1589,10 @@ function sfDateNote(iso, bd){ if (!iso) return '';
   return ''; }
 // EP v2.22 (Special Projects): embroidery due date = PO date minus 6 weeks; becomes the In Hand Date
 const poDue = iso => { const d = parseIso(iso); if (!d) return ''; d.setDate(d.getDate() - 42); return isoOf(d); };
-const sfPO = () => sf.dept === 'Special Projects' && !!sf.po;
+const sfPO = () => sf.dept === 'Special Projects' && sf.poYn === 'yes' && !!sf.po;
+// EP v2.80: what the date section asks, by department: Wholesale = start date, Special Projects = PO date, Collegiate + Mainline = priority level, Custom = priority level or In Hand Date
+const PRI_DEPTS = ['Collegiate','Mainline','Custom'], sfPri = () => PRI_DEPTS.includes(sf.dept);
+const sfInHand = () => sfPO() ? poDue(sf.po) : sf.dept === 'Custom' ? sf.date : sf.dept === 'Wholesale' && sf.start === 'yes' ? sf.date : '';
 function bizDaysTo(iso){ const n = off(iso); return n === null ? null : n < 0 ? -1 : bizDays(n); }
 // EP v2.74: sizes are width first with W / H letters and always two decimals, e.g. "3.00 W x 2.00 H in"
 const num2 = x => { const t = String(x == null ? '' : x).trim(); return t !== '' && !isNaN(+t) ? (+t).toFixed(2) : t; };
@@ -1607,12 +1613,13 @@ function sfMissing(){
   if (!sf.type) m.push('Request Type'); if (sf.type === 'digitize' && !sf.h && !sf.w && !sf.sizeNotes.trim()) m.push('Size (a width, a height, or size notes)');   // EP v2.73: width first
   if (!club && !sf.count) m.push('Number of Thread Colors'); if (!sf.color) m.push('Color Type');
   if (!sf.thread.trim() && sf.dept === 'Wholesale' && !(sf.count === '1 color' && sf.color === 'Color Coordinate')) m.push('Thread Color Notes');   // EP v2.08: only required for Wholesale
-  if (sfDue()){ if (!sf.date) m.push('Due Date'); }   // EP v2.09: non-Wholesale = Due Date (the In Hand Date)
-  else if (!sfPO()) { if (!sf.start) m.push('Does this logo have a start date?'); if (sf.start === 'yes' && !sf.date) m.push('Order Start Date'); }
+  if (sf.dept === 'Special Projects'){ if (!sf.poYn) m.push('Does this logo have a PO date?'); if (sf.poYn === 'yes' && !sf.po) m.push('PO date'); }   // EP v2.80
+  else if (sf.dept === 'Custom'){ if (!sf.priority && !sf.date) m.push('Priority level or In Hand Date'); }
+  else if (sfPri()){ if (!sf.priority) m.push('Priority level'); }
+  else if (sf.dept === 'Wholesale') { if (!sf.start) m.push('Does this logo have a start date?'); if (sf.start === 'yes' && !sf.date) m.push('Order Start Date'); }
   return m;
 }
 const sfW = () => sf.dept === 'Wholesale' || sf.dept === 'Custom', sfSch = () => sf.dept === 'Collegiate' || sf.dept === 'Mainline';   // EP v2.03
-const sfDue = () => false;   // EP v2.11: back to the start-date Yes/No for every department (Noelle 11/11). EP v2.09 had a required Due Date for non-Wholesale.
 function renderSubmit(tab){
   const pick = on => on ? ' sf-on' : '';
   const sec = (t, req, extra) => '<div class="sf-sec-row"><div class="sf-sec">' + t + (req ? ' <span class="req">*</span>' : '') + '</div>' + (extra || '') + '</div>';
@@ -1627,7 +1634,7 @@ function renderSubmit(tab){
       row('Request Type', sf.type === 'digitize' ? 'Digitize' : 'Sew-Out') + row('Size', sfSize()) + (sf.sizeNotes ? row('Size notes', sf.sizeNotes) : '') +
       (sf.type === 'digitize' ? row('Creating from scratch ($75)', sf.scratch ? 'Yes' : 'No') : '') +
       row('Number of Thread Colors', sf.color === 'Club Colors' ? 'N/A - Club Colors' : sf.count) + row('Color Type', sf.color) + row('Thread Color Notes', sf.thread) +
-      (sfPO() ? row('PO date', fmt(sf.po)) + row('Embroidery due date', fmt(poDue(sf.po))) : sfDue() ? row('Due Date', fmt(sf.date)) : row('Start date', sf.start === 'yes' ? fmt(sf.date) : 'No order yet')) + row('Files', sf.files.map(x => x.name).join(', ')) + (sf.dept === 'Special Projects' && sf.lineFile ? row('Line sheet', sf.lineFile.name) : '') + row('Notes', sf.notes) + '</table>' +
+      (sfPO() ? row('PO date', fmt(sf.po)) + row('Embroidery due date', fmt(poDue(sf.po))) : sf.dept === 'Special Projects' ? row('PO date', 'No PO date yet') : sfPri() ? row('Priority level', sf.priority) + (sf.dept === 'Custom' ? row('In Hand Date', fmt(sf.date)) : '') : row('Start date', sf.start === 'yes' ? fmt(sf.date) : 'No order yet')) + row('Files', sf.files.map(x => x.name).join(', ')) + (sf.dept === 'Special Projects' && sf.lineFile ? row('Line sheet', sf.lineFile.name) : '') + row('Notes', sf.notes) + '</table>' +
       (xlOk() ? '' : '<div class="note" style="margin-top:16px;background:#fdecec;border:1px solid #f3b6b6;color:#7a1414;border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span>&#9888; <b>Excel isn&rsquo;t connected</b>, so this request can&rsquo;t be saved yet. Connect it, then click Submit. Your form stays filled in.</span><button class="btn" data-sf="xl-connect">&#9729; ' + (dirHandle ? 'Reconnect Excel' : 'Connect Excel') + '</button></div>') +   // EP v2.62
       '<div class="btns" style="justify-content:flex-end;margin-top:20px"><button class="btn light" data-sf="back">&larr; Back</button><button class="btn" data-sf="submit">Submit</button></div></div>';
     return;
@@ -1649,8 +1656,6 @@ function renderSubmit(tab){
     sec('Department', true) + '<div class="sf-depts">' + DEPTS.map(d => '<label class="sf-dept' + pick(sf.dept === d) + '"><input type="checkbox" data-sf="dept" data-v="' + esc(d) + '"' + (sf.dept === d ? ' checked' : '') + '> ' + esc(d) + '</label>').join('') + '</div>' +
       (SPJ ? '<div class="sf-lav"><div class="sf-mini">Project name</div><input class="sf-in" data-sfv="project" value="' + v('project') + '" placeholder="Optional" style="max-width:420px">' +
         '<div class="sf-italic">Optional. You&rsquo;re the sales rep for Special Projects requests.</div>' +
-        '<div class="sf-mini" style="margin-top:12px">PO date</div><input type="date" class="sf-in" data-sf="po" value="' + v('po') + '" style="max-width:220px">' +
-        '<div class="sf-italic">Optional. The embroidery due date is the PO date minus 6 weeks' + (sf.po ? ': <b>' + fmt(poDue(sf.po)) + '</b>' : '') + '. It becomes the In Hand Date (you can change it later).</div>' +
         '<div class="sf-mini" style="margin-top:12px">Line sheet (PDF or AI)</div><div class="sf-upload sf-line" data-sf="pickLine">' + (sf.lineFile ? '&#128206; ' + esc(sf.lineFile.name) + ' &middot; click to change' : 'Click to add the line sheet') + '</div>' + (sf.lineFile ? '<button class="btn light small" data-sf="unline" style="margin-top:4px">Remove</button>' : '') +
         '<input type="file" id="sfLine" accept=".pdf,.ai" hidden></div>'
        : SCH ? '<div class="sf-lav"><div class="sf-mini">School</div><input class="sf-in" data-sfv="school" list="schoolList" value="' + v('school') + '" placeholder="Optional: search a school or abbreviation (e.g. BAMA)" style="max-width:420px">' +
@@ -1675,9 +1680,11 @@ function renderSubmit(tab){
       Object.keys(SF_DESC).map(c => '<div class="sf-card' + pick(sf.color === c) + '" data-sf="color" data-v="' + c + '"><div class="sf-title">' + c + '</div><div class="sf-desc">' + SF_DESC[c] + '</div></div>').join('') + '</div>' +
     sec('Thread Color Notes', !notesOptional, tag) + '<div class="sf-rednote">&#9888; ' + esc(sf.color ? SF_TIPS[sf.color].tip : 'Select a color type above to see guidance...') + '</div>' +
       '<textarea class="sf-in" style="margin-top:8px;min-height:80px" data-sfv="thread" placeholder="' + esc(sf.color ? SF_TIPS[sf.color].ex : 'Select a color type above...') + '">' + v('thread') + '</textarea>' +
-    (sfPO() ? sec('Embroidery Due Date') + '<div class="sf-lav"><div class="sf-mini">From the PO date (' + fmt(sf.po) + ' minus 6 weeks)</div><div style="font-size:16px;font-weight:700">' + fmt(poDue(sf.po)) + '</div><div class="sf-italic">This is used as the logo&rsquo;s In Hand Date.</div></div>' :
-    sfDue() ? sec('Due Date', true) + '<div class="sf-lav"><div class="sf-mini">Due Date <span class="req">*</span></div><input type="date" class="sf-in" data-sf="date" value="' + v('date') + '" style="max-width:220px">' +
-      '<div class="sf-italic">This is used as the logo&rsquo;s In Hand Date.</div></div>' :
+    (SPJ ? sec('Does This Logo Have a PO Date?', true) + '<div class="sf-grid" style="margin-top:8px"><button class="sf-yn' + pick(sf.poYn === 'yes') + '" data-sf="poYn" data-v="yes">Yes</button><button class="sf-yn' + pick(sf.poYn === 'no') + '" data-sf="poYn" data-v="no">No</button></div>' +   // EP v2.80
+      (sf.poYn === 'yes' ? '<div class="sf-lav"><div class="sf-mini">PO date <span class="req">*</span></div><input type="date" class="sf-in" data-sf="po" value="' + v('po') + '" style="max-width:220px">' +
+        '<div class="sf-italic">The embroidery due date is the PO date minus 6 weeks' + (sf.po ? ': <b>' + fmt(poDue(sf.po)) + '</b>' : '') + '. It becomes the In Hand Date (you can change it later).</div></div>' : '') :
+    sfPri() ? sec(sf.dept === 'Custom' ? 'Priority Level or In Hand Date' : 'Priority Level', true) + '<div class="sf-grid" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr">' + PRI_LEVELS.map(p => '<button class="sf-yn' + pick(sf.priority === p) + '" data-sf="priority" data-v="' + p + '">' + p + '</button>').join('') + '</div>' +
+      (sf.dept === 'Custom' ? '<div class="sf-lav"><div class="sf-mini">In Hand Date</div><input type="date" class="sf-in' + sfDateCls(sf.date) + '" data-sf="date" value="' + v('date') + '" style="max-width:220px">' + sfDateNote(sf.date, bd).replace(/start date/g, 'in hand date') + '</div>' : '') :
     sec('Does This Logo Have a Start Date?', true) + '<div class="sf-blue"><b>Workflow priority:</b> Sew-outs with orders on-hand are completed first, then new account sew-outs. If no order exists, do not include an in-hand date &mdash; we&rsquo;ll still complete it ASAP, but this lets logos with orders waiting go first.</div>' +
       '<div class="sf-grid" style="margin-top:8px"><div class="sf-green">ONLY if there is an order, ATS, or prebook in the system.</div><div class="sf-yellow">No order placed yet &mdash; customer will place an order ASAP once sew-out is received.</div>' +
       '<button class="sf-yn' + pick(sf.start === 'yes') + '" data-sf="start" data-v="yes">Yes</button><button class="sf-yn' + pick(sf.start === 'no') + '" data-sf="start" data-v="no">No</button></div>' +
@@ -1702,7 +1709,7 @@ async function submitLogo(hold){
   const l = blankLogo(), W = sfW(), SCH = sfSch();
   Object.assign(l, {id:newId(), logo:sf.logo.trim(), account:SCH ? '' : sf.account.trim(), school:SCH ? schoolFix(sf.school) : '', project:sf.dept === 'Special Projects' ? sf.project.trim() : '', rep:W ? sf.rep.trim() : 'Noelle Thompson', type:sf.type === 'digitize' ? 'Digitize' : 'Sew-Out', dept:sf.dept, placement:sf.placement.trim(),
     size:sfSize(), sizeNotes:sf.type === 'digitize' ? sf.sizeNotes.trim() : '', scratch:sf.type === 'digitize' && sf.scratch, count:sf.color === 'Club Colors' ? 'N/A - Club Colors' : sf.count,
-    colorType:sf.color, threadNotes:sf.thread.trim(), inHand:sfPO() ? poDue(sf.po) : sfDue() || sf.start === 'yes' ? sf.date : '', poDate:sf.dept === 'Special Projects' ? sf.po : '', submitNotes:sf.notes.trim()});
+    colorType:sf.color, threadNotes:sf.thread.trim(), inHand:sfInHand(), poDate:sfPO() ? sf.po : '', priority:sfPri() ? sf.priority : '', submitNotes:sf.notes.trim()});
   l.claimedBy = CLAIMER;   // EP v2.27: auto-claimed to me
   DB.logos.push(l); log(l, 'Added', 'Submitted (' + l.type + ')' + (W ? ' on behalf of ' + l.rep : ' for ' + l.dept));
   if (sf.files.length) await saveFiles(l, sf.files);
@@ -1725,6 +1732,8 @@ document.addEventListener('click', e => {
   if (k === 'type'){ sf.type = el.dataset.v; if (sf.type !== 'digitize'){ sf.scratch = false; sf.h = sf.w = sf.sizeNotes = ''; } renderSubmit(tab); }
   if (k === 'color'){ const was = sf.color; sf.color = el.dataset.v; if (sf.color === 'Club Colors') sf.count = 'N/A - Club Colors'; else if (was === 'Club Colors') sf.count = ''; renderSubmit(tab); }
   if (k === 'start'){ sf.start = el.dataset.v; if (sf.start === 'no') sf.date = ''; renderSubmit(tab); }
+  if (k === 'poYn'){ sf.poYn = el.dataset.v; if (sf.poYn === 'no') sf.po = ''; renderSubmit(tab); }   // EP v2.80
+  if (k === 'priority'){ sf.priority = sf.priority === el.dataset.v ? '' : el.dataset.v; renderSubmit(tab); }   // click again to clear
   if (k === 'pick'){ document.getElementById('sfFiles').click(); }
   if (k === 'pickLine'){ document.getElementById('sfLine').click(); }
   if (k === 'unline'){ sf.lineFile = null; renderSubmit(tab); }
