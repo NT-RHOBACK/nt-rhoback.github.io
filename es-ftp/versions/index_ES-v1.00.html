@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Approved Logo Upload</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2329304E'/%3E%3Cpath d='M16 23V10M10 15l6-6 6 6' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+/* Same Rhoback look as the Embroidery Portal */
+:root{--navy:#29304E;--navy-h:#49516C;--red:#BF2033;--line:#E8ECF0;--bg:#FAFAFA;--text:#29304E;--grey:#6B7B8D}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:'Aptos','Segoe UI',sans-serif;font-size:14px;line-height:1.45;color:var(--text);background:var(--bg)}
+h1,h2,.top-bar{font-family:"Futura PT",futura-pt,"Tw Cen MT","Century Gothic","Futura",sans-serif}
+.top-bar{background:var(--navy);color:#fff;font-size:12px;font-weight:500;letter-spacing:3px;text-transform:uppercase;padding:10px 24px;display:flex;justify-content:space-between;gap:12px}
+.top-bar span{letter-spacing:0;text-transform:none;color:#C9D0E6;font-family:'Aptos','Segoe UI',sans-serif;font-weight:600;white-space:nowrap}
+.head{background:#fff;border-bottom:3px solid var(--red);position:sticky;top:0;z-index:5}
+.head>div{max-width:900px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:22px}
+.now{flex:1;min-width:0;color:var(--grey);font-size:13px;overflow-wrap:anywhere}
+.page{max-width:900px;margin:0 auto;padding:20px 24px 70px}
+.box{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;margin-bottom:12px}
+.box.done{background:#f6faf6;border-color:#c5e5cb}
+.sh{display:flex;align-items:center;gap:10px}
+.sh input{width:20px;height:20px;accent-color:#2E7D32;cursor:pointer;flex:none}
+.sh label{flex:1;cursor:pointer}
+h2{font-size:15px;font-weight:700;display:inline}
+.app{font-size:11px;font-weight:700;background:#E6EAF6;border-radius:10px;padding:2px 9px;margin-right:8px;white-space:nowrap}
+.in{padding:10px 0 0 30px}
+.f{margin-top:10px}.f>label,.lbl{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=date],input[type=url],textarea{width:100%;padding:9px 11px;border:1px solid #d6dbe4;border-radius:6px;font:inherit;background:#fff;color:var(--text)}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:2px solid #7C87AD;outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+@media(max-width:640px){.two,.three{grid-template-columns:1fr}.in{padding-left:0}}
+.cp{display:flex;gap:8px;align-items:flex-start}.cp>:first-child{flex:1}
+.btn{font:inherit;font-size:13px;font-weight:600;padding:9px 14px;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--navy-h)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.light{background:#fff;color:var(--navy);border-color:#d6dbe4}.btn.light:hover{border-color:var(--navy)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.link{border:0;background:none;color:var(--grey);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.drop{border:2px dashed #b9c1d6;border-radius:8px;padding:22px;text-align:center;background:#F7F8FC;cursor:pointer;display:block}
+.drop.over{background:#E6EAF6;border-color:var(--navy)}
+.drop b{display:block;font-size:15px}.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.slot{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.slot:last-child{border-bottom:0}
+.slot .t{flex:none;font-size:10px;font-weight:700;background:var(--navy);color:#fff;border-radius:4px;padding:2px 6px;width:44px;text-align:center}
+.slot .n{flex:1;min-width:0}
+.thumb{max-width:110px;max-height:64px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.msg{border-radius:6px;padding:8px 11px;font-size:13px;margin-top:8px;border:1px solid}
+.msg:empty{display:none}
+.ok{background:#eaf6ec;border-color:#c5e5cb;color:#256b31}.warn{background:#fdf6e3;border-color:#f0dfaa;color:#7a5a12}.bad{background:#fdecec;border-color:#f3c4c4;color:#8a1c1c}
+.note{font-size:12px;color:var(--grey);margin-top:6px}
+.rowwrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;font-size:12px;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;white-space:nowrap}th{background:#F0F1F3}
+td.miss{background:#fdecec;color:#8a1c1c}
+</style>
+</head>
+<body>
+<div class="top-bar">Rhoback &mdash; Embroidery<span id="ver"></span></div>
+<div class="head"><div>
+  <h1>Approved Logo Upload</h1>
+  <div class="now" id="now"></div>
+  <button class="btn light" id="next" type="button">Start next logo</button>
+</div></div>
+
+<div class="page">
+  <section class="box" data-step="email">
+    <div class="sh"><input type="checkbox" id="c-email"><label for="c-email"><span class="app">Outlook</span><h2>Read the approval email and any notes from the rep</h2></label></div>
+  </section>
+
+  <section class="box" data-step="ns1">
+    <div class="sh"><input type="checkbox" id="c-ns1"><label for="c-ns1"><span class="app">NetSuite</span><h2>Set the status to Need to Upload</h2></label>
+      <button class="btn light" type="button" data-open="netsuite">Open NetSuite</button></div>
+  </section>
+
+  <section class="box" data-step="files">
+    <div class="sh"><input type="checkbox" id="c-files"><label for="c-files"><span class="app">OneDrive</span><h2>Get the files from the club folder</h2></label></div>
+    <div class="in">
+      <label class="drop" id="drop"><input type="file" id="pick" multiple accept=".dst,.png,.pdf"><b>Drop the DST, PNG, and approval sheet PDF here</b>All at once or one at a time, or click to choose. Files stay on your computer.</label>
+      <div id="slots" style="margin-top:8px"></div>
+      <div class="f"><label for="logo">Logo name</label><input type="text" id="logo" placeholder="Fills in from the DST" autocomplete="off" spellcheck="false"></div>
+      <div id="pngMsg"></div>
+      <div class="btns" id="pngBtns" hidden><button class="btn" type="button" id="pngDl"></button></div>
+      <div class="msg" id="fileMsg"></div>
+    </div>
+  </section>
+
+  <section class="box" data-step="es">
+    <div class="sh"><input type="checkbox" id="c-es"><label for="c-es"><span class="app">ES</span><h2>Upload the logo</h2></label>
+      <button class="btn light" type="button" data-open="epicstitch">Open EpicStitch</button></div>
+    <div class="in">
+      <div class="note" style="margin-top:0">File Upload &rarr; Add EMB Logo List. Leave External Logo ID blank, drag in the DST + PNG, then Upload And Save.</div>
+      <div class="f"><label for="desc">Description</label><div class="cp"><input type="text" id="desc" readonly><button class="btn" type="button" data-copy="desc">Copy</button></div></div>
+      <div class="f"><label for="special">Special Instructions (colors + placement)</label><div class="cp"><textarea id="special"></textarea><button class="btn" type="button" data-copy="special">Copy</button></div></div>
+      <div class="note">Then set as needed: Default Threads = club colors, Thread Selection = colorways, Thread Grouping = coordinating.</div>
+    </div>
+  </section>
+
+  <section class="box" data-step="active">
+    <div class="sh"><input type="checkbox" id="c-active"><label for="c-active"><span class="app">ES</span><h2>Click the empty circle so the logo is active (green)</h2></label></div>
+  </section>
+
+  <section class="box" data-step="ftprow">
+    <div class="sh"><input type="checkbox" id="c-ftprow"><label for="c-ftprow"><span class="app">FTP</span><h2>Add the row to LogoCustIndex</h2></label></div>
+    <div class="in">
+      <div class="two">
+        <div class="f"><label for="esid">ES Logo ID</label><input type="text" id="esid" placeholder="1234567AC" autocomplete="off" spellcheck="false"></div>
+        <div class="f"><label for="cust">Account name (top of the ES page)</label><input type="text" id="cust" placeholder="Sample Golf Club" autocomplete="off"></div>
+      </div>
+      <div class="f"><label for="ldesc">Logo description</label><input type="text" id="ldesc" placeholder="Eagle only" autocomplete="off"></div>
+      <div class="rowwrap"><table><thead><tr><th>Logo#</th><th>CustomerCode</th><th>CustomerName</th><th>LogoDescription</th><th>Stitches</th><th>Height</th><th>Width</th><th>Cost</th></tr></thead><tbody><tr id="row"></tr></tbody></table></div>
+      <div class="btns"><button class="btn" type="button" id="rowCopy">Copy row</button><span class="note" style="margin:0">FileZilla &rarr; /Inbox &rarr; LogoCustIndex.xlsx &rarr; View/Edit. Click the first empty Logo# cell and paste once.</span></div>
+      <div id="rowMsg"></div>
+    </div>
+  </section>
+
+  <section class="box" data-step="ftppng">
+    <div class="sh"><input type="checkbox" id="c-ftppng"><label for="c-ftppng"><span class="app">FTP</span><h2>Drag the PNG into /LiveProductImages/ActiveInsignias</h2></label></div>
+  </section>
+
+  <section class="box" data-step="sheet">
+    <div class="sh"><input type="checkbox" id="c-sheet"><label for="c-sheet"><span class="app">OneDrive</span><h2>Mark the approval sheet Approved</h2></label></div>
+    <div class="in">
+      <div class="three">
+        <div class="f"><label for="by">Approved by</label><input type="text" id="by" autocomplete="off"></div>
+        <div class="f"><label for="via">How</label><input type="text" id="via" value="email" autocomplete="off"></div>
+        <div class="f"><label for="date">When</label><input type="date" id="date"></div>
+      </div>
+      <div class="btns"><button class="btn" type="button" id="pdfDl">Download approved PDF</button><span class="note" id="sig" style="margin:0"></span></div>
+      <div id="pdfMsg"></div>
+      <div class="note">Saves to Downloads. Move it and the PNG to the club folder when you're done with them.</div>
+    </div>
+  </section>
+
+  <section class="box" data-step="reply">
+    <div class="sh"><input type="checkbox" id="c-reply"><label for="c-reply"><span class="app">Outlook</span><h2>Reply to the approval email</h2></label></div>
+    <div class="in">
+      <div class="f" style="margin-top:0"><label for="rep">Replying to</label><input type="text" id="rep" placeholder="First name" autocomplete="off"></div>
+      <div class="f"><label for="reply">Reply</label><div class="cp"><textarea id="reply" style="min-height:160px"></textarea><button class="btn" type="button" data-copy="reply">Copy</button></div></div>
+    </div>
+  </section>
+
+  <section class="box" data-step="ns2">
+    <div class="sh"><input type="checkbox" id="c-ns2"><label for="c-ns2"><span class="app">NetSuite</span><h2>Mark the request Completed</h2></label>
+      <button class="btn light" type="button" data-open="netsuite">Open NetSuite</button></div>
+  </section>
+
+  <details class="box"><summary style="cursor:pointer;font-weight:600">My links</summary>
+    <div class="note">Paste each link once. They're saved only in this browser.</div>
+    <div class="f"><label for="l-netsuite">NetSuite portal</label><input type="url" id="l-netsuite" placeholder="https://"></div>
+    <div class="f"><label for="l-epicstitch">EpicStitch</label><input type="url" id="l-epicstitch" placeholder="https://"></div>
+  </details>
+</div>
+
+<script>
+const VERSION = 'ES v1.00';
+const COST = '5.25', MAX_NAME = 44;   // RepSpark: 44 characters including .png
+const $ = id => document.getElementById(id);
+const STEPS = [...document.querySelectorAll('[data-step]')].map(s => s.dataset.step);
+const FIELDS = ['special', 'esid', 'cust', 'ldesc', 'by', 'via', 'date', 'rep', 'reply'];
+const KEY = 'esftp:logo:', LAST = 'esftp:last', LINKS = 'esftp:links';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const baseOf = n => n.replace(/\.[^.]+$/, '').trim();
+const extOf = n => (n.match(/\.([^.]+)$/) || ['', ''])[1];
+const clean = s => String(s || '').replace(/[\t\r\n]+/g, ' ').trim();
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+let files = {dst:null, png:null, pdf:null}, pngUrl = '', pdfLogo = '', pdfProblem = '', pdfWasApproved = false;
+let touched = {};   // boxes I typed in, so the suggestions stop changing them
+
+/* ---------- suggestions ---------- */
+const logo = () => $('logo').value.trim();
+const pngName = () => logo() ? logo() + '.png' : '';
+// SampleGC_EagleOnly_1.19w_v2 -> Eagle only
+function suggestDesc(name){
+  const mid = name.split('_').slice(1).filter(p => !/^\d+(\.\d+)?\s*(in|w|h)?$/i.test(p) && !/^v\d+$/i.test(p)).join(' ');
+  const words = mid.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(/\s+/).filter(Boolean);
+  return words.map((w, i) => i === 0 || w === w.toUpperCase() ? w : w.toLowerCase()).join(' ');
+}
+const suggestReply = () => 'Hi' + ($('rep').value.trim() ? ' ' + $('rep').value.trim() : '') + ',\n\nThis logo has been uploaded to ES/FTP:\n' + (logo() || '[logo name]') + '\n\nThank you!';
+const codeOf = () => { const m = $('esid').value.trim().match(/^(\d+)\s*[A-Za-z]*$/); return m ? m[1] : ''; };
+const sigDate = () => { const p = $('date').value.split('-'); return p.length === 3 ? p[1] + '/' + p[2] + '/' + p[0].slice(-2) : ''; };
+const sigText = () => 'Approved via ' + clean($('via').value) + ' by ' + clean($('by').value) + ', ' + sigDate();
+const today = () => { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); };
+
+/* ---------- save + restore (this browser only) ---------- */
+function save(){
+  if (!logo()) return;
+  const s = {at:Date.now(), name:logo(), touched, done:{}, f:{}};
+  STEPS.forEach(k => s.done[k] = $('c-' + k).checked);
+  FIELDS.forEach(k => s.f[k] = $(k).value);
+  store.set(KEY + logo().toLowerCase(), s); store.set(LAST, logo());
+}
+function restore(name){
+  const s = store.get(KEY + name.toLowerCase()); if (!s) return false;
+  touched = s.touched || {};
+  STEPS.forEach(k => $('c-' + k).checked = !!(s.done || {})[k]);
+  FIELDS.forEach(k => { if (s.f && s.f[k] != null) $(k).value = s.f[k]; });
+  return true;
+}
+function blank(){
+  files = {dst:null, png:null, pdf:null}; if (pngUrl) URL.revokeObjectURL(pngUrl);
+  pngUrl = ''; pdfLogo = ''; pdfProblem = ''; pdfWasApproved = false; touched = {};
+  STEPS.forEach(k => $('c-' + k).checked = false);
+  FIELDS.forEach(k => $(k).value = ''); $('logo').value = '';
+  $('via').value = 'email'; $('date').value = today();
+  $('fileMsg').textContent = ''; $('pdfMsg').innerHTML = ''; $('rowMsg').innerHTML = '';
+  if (location.hash) history.replaceState(null, '', location.pathname);
+}
+
+/* ---------- files ---------- */
+async function takeFiles(list){
+  const all = [...list], skipped = [], kind = f => extOf(f.name).toLowerCase();
+  const only = k => all.filter(f => kind(f) === k);
+  $('fileMsg').textContent = '';
+  for (const k of ['dst', 'png', 'pdf']) if (only(k).length > 1){ fileWarn('That drop had ' + only(k).length + ' ' + k.toUpperCase() + ' files. Drop one logo at a time.'); return; }
+  all.forEach(f => { if (!['dst', 'png', 'pdf'].includes(kind(f))) skipped.push(f.name); });
+  const dst = only('dst')[0], png = only('png')[0], pdf = only('pdf')[0];
+  if (dst){
+    const name = baseOf(dst.name);
+    // A different DST means a different logo: start clean so the last logo's PNG or PDF can't be mixed in
+    if (files.dst && baseOf(files.dst.name) !== name){ save(); blank(); }
+    if (logo() !== name){ const had = logo(); $('logo').value = name; if (!had || store.get(KEY + name.toLowerCase())) restore(name); }
+    files.dst = dst;
+  }
+  if (png){
+    const b = new Uint8Array(await png.slice(0, 4).arrayBuffer());
+    if (b[0] !== 0x89 || b[1] !== 0x50 || b[2] !== 0x4E || b[3] !== 0x47) fileWarn(png.name + ' is named .png but isn’t really a PNG picture. Save it again as a PNG.');
+    else { files.png = png; if (pngUrl) URL.revokeObjectURL(pngUrl); pngUrl = URL.createObjectURL(png); if (!logo()){ $('logo').value = baseOf(png.name); restore(logo()); } }
+  }
+  if (pdf) await takePdf(pdf);
+  if (skipped.length) fileWarn('Not used: ' + skipped.join(', ') + '. This page only needs the DST, PNG, and PDF.');
+  draw(); save();
+}
+function fileWarn(t){ const m = $('fileMsg'); m.className = 'msg warn'; m.textContent = (m.textContent ? m.textContent + ' ' : '') + t; }
+async function takePdf(file){
+  files.pdf = file; pdfLogo = ''; pdfProblem = ''; pdfWasApproved = false; $('pdfMsg').innerHTML = '';
+  try {
+    const form = (await PDFLib.PDFDocument.load(await file.arrayBuffer(), {ignoreEncryption:true})).getForm();
+    pdfWasApproved = form.getCheckBox('APPROVED').isChecked(); form.getTextField('CUSTOMER SIGNATURE');
+    try { pdfLogo = (form.getTextField('FILE NAME').getText() || '').trim(); } catch(e){}
+  } catch(e){ console.error(e); pdfProblem = 'This PDF doesn’t have the fillable Approved box and signature line, so it can’t be marked here. Use the approval sheet from the Sew-Out Approver.'; }
+}
+const norm = s => s.toLowerCase().replace(/\.(dst|emb|pdf|png)$/, '').replace(/[^a-z0-9.]/g, '');
+const pdfMatches = () => { const l = norm(logo()); return !l || norm(pdfLogo) === l || norm(baseOf(files.pdf.name).replace(/^SOA[_ ]/i, '')) === l; };
+function saveAs(blob, name){ const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+
+/* ---------- draw ---------- */
+const msg = (cls, t) => '<div class="msg ' + cls + '">' + esc(t) + '</div>';
+function draw(){
+  const n = logo();
+  if (!touched.ldesc) $('ldesc').value = n ? suggestDesc(n) : '';
+  if (!touched.reply) $('reply').value = suggestReply();
+  $('desc').value = n;
+  const left = STEPS.filter(k => !$('c-' + k).checked).length;
+  $('now').textContent = (n || 'No logo yet') + ' · ' + (left ? (STEPS.length - left) + ' of ' + STEPS.length + ' done' : 'All done');
+  STEPS.forEach(k => document.querySelector('[data-step="' + k + '"]').classList.toggle('done', $('c-' + k).checked));
+  $('slots').innerHTML = [['dst', 'DST'], ['png', 'PNG'], ['pdf', 'PDF']].map(([k, t]) => '<div class="slot"><span class="t">' + t + '</span><span class="n">' + (files[k] ? esc(files[k].name) : '<span style="color:var(--grey)">Not added yet</span>') + '</span>' + (k === 'png' && pngUrl ? '<img class="thumb" alt="Preview of the PNG" src="' + pngUrl + '">' : '') + '</div>').join('');
+  drawPng(n); drawRow(n); drawPdf();
+}
+function drawPng(n){
+  const want = pngName(), out = [], long = want.length > MAX_NAME; let fix = false;
+  if (files.png && n){
+    const have = files.png.name;
+    if (have === want) out.push(long ? '' : msg('ok', 'PNG name is good: matches the logo, lowercase .png, ' + want.length + ' of ' + MAX_NAME + ' characters.'));
+    else if (baseOf(have) === n){ fix = true; out.push(msg('warn', 'The ending needs to be lowercase .png.')); }
+    else { fix = true; out.push(msg('warn', 'The PNG name doesn’t match the logo name. Check that the picture above is the right logo before you rename it.')); }
+  } else if (files.dst && !files.png) out.push(msg('warn', 'No PNG yet. If the club folder doesn’t have one: Embroidery Studio > color it > File > Capture Virtual Decoration Bitmap, and save it as ' + want));
+  if (n && long) out.push(msg('bad', want + ' is ' + want.length + ' characters. RepSpark allows ' + MAX_NAME + ' including .png, so shorten the logo name.'));
+  $('pngMsg').innerHTML = out.join('');
+  $('pngBtns').hidden = !fix || long; $('pngDl').textContent = 'Download as ' + want;
+}
+function rowCells(){ return [pngName(), codeOf(), clean($('cust').value), clean($('ldesc').value), '', '', '', COST]; }
+function drawRow(){
+  $('row').innerHTML = rowCells().map((c, i) => '<td' + (i < 4 && !c ? ' class="miss">missing' : '>' + esc(c)) + '</td>').join('');
+  const bad = $('esid').value.trim() && !codeOf();
+  if (bad) $('rowMsg').innerHTML = msg('bad', 'The ES Logo ID should be numbers then letters, like 1234567AC.'); else $('rowMsg').innerHTML = '';
+  $('rowCopy').disabled = rowCells().slice(0, 4).some(c => !c) || pngName().length > MAX_NAME;
+}
+function drawPdf(){
+  const ready = clean($('by').value) && clean($('via').value) && sigDate();
+  $('sig').textContent = !files.pdf ? 'Add the approval sheet PDF above first.' : pdfProblem ? '' : ready ? sigText() : 'Fill in who, how, and when.';
+  $('pdfDl').disabled = !files.pdf || !!pdfProblem || !ready;
+  if (files.pdf) $('pdfMsg').innerHTML = pdfProblem ? msg('bad', pdfProblem) :
+    (!pdfMatches() ? msg('warn', 'This sheet is for ' + (pdfLogo || files.pdf.name) + ', not ' + logo() + '. Check that it’s the right PDF.') : '') +
+    (pdfWasApproved ? msg('warn', 'This sheet is already marked Approved. Downloading replaces the signature line.') : '');
+}
+
+/* ---------- approved PDF (same fields and wording as the Sew-Out Approver) ---------- */
+async function approvedPdf(){
+  const {PDFDocument, PDFName, PDFString} = PDFLib;
+  const doc = await PDFDocument.load(await files.pdf.arrayBuffer(), {ignoreEncryption:true}), form = doc.getForm();
+  form.getCheckBox('APPROVED').check();
+  try { form.getCheckBox('REVISION NEEDED').uncheck(); } catch(e){}
+  form.getTextField('CUSTOMER SIGNATURE').setText(sigText());
+  const da = (name, v) => { try { form.getTextField(name).acroField.dict.set(PDFName.of('DA'), PDFString.of(v)); } catch(e){} };
+  da('HEIGHT', '/Helv 10 Tf 0.051 0.118 0.314 rg'); da('WIDTH', '/Helv 10 Tf 0.051 0.118 0.314 rg'); da('NOTES', '/Helv 11 Tf 0.051 0.118 0.314 rg');
+  try { form.updateFieldAppearances(); } catch(e){}
+  return new Blob([await doc.save()], {type:'application/pdf'});
+}
+$('pdfDl').onclick = async () => {
+  $('pdfDl').disabled = true;
+  try {
+    const name = baseOf(files.pdf.name).replace(/ - (APPROVED|REJECTED)$/i, '') + ' - APPROVED.pdf';
+    const blob = await approvedPdf(); saveAs(blob, name); drawPdf();
+    $('pdfMsg').innerHTML += msg('ok', 'Saved to Downloads as ' + name);
+  } catch(e){ console.error(e); drawPdf(); $('pdfMsg').innerHTML += msg('bad', 'The PDF couldn’t be made: ' + e.message); }
+};
+
+/* ---------- copy ---------- */
+async function copy(text, btn){
+  const was = btn.dataset.label || (btn.dataset.label = btn.textContent);
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch(e){   // backup for when the browser blocks the clipboard
+    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch(e2){} t.remove(); btn.focus();
+  }
+  btn.textContent = ok ? 'Copied' : 'Couldn\u2019t copy';
+  setTimeout(() => btn.textContent = was, 1600);
+}
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => copy($(b.dataset.copy).value, b));
+$('rowCopy').onclick = e => copy(rowCells().join('\t'), e.currentTarget);
+$('pngDl').onclick = () => saveAs(files.png, pngName());
+
+/* ---------- links ---------- */
+const links = store.get(LINKS) || {};
+['netsuite', 'epicstitch'].forEach(k => { $('l-' + k).value = links[k] || ''; $('l-' + k).oninput = e => { links[k] = e.target.value.trim(); store.set(LINKS, links); }; });
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+  const k = b.dataset.open, u = links[k] || '';
+  if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener');
+  else { const i = $('l-' + k); i.closest('details').open = true; i.scrollIntoView({block:'center'}); i.focus(); }
+});
+
+/* ---------- events ---------- */
+const dz = $('drop');
+document.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) dz.classList.remove('over'); });
+document.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) takeFiles(e.dataTransfer.files); });
+$('pick').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) takeFiles(l); };
+STEPS.forEach(k => $('c-' + k).onchange = () => { draw(); save(); });
+FIELDS.forEach(k => $(k).oninput = () => { touched[k] = !!$(k).value; draw(); save(); });
+$('logo').oninput = draw; $('logo').onchange = () => { draw(); save(); };
+$('next').onclick = () => { save(); blank(); store.del(LAST); draw(); window.scrollTo(0, 0); };
+
+/* ---------- start: the Embroidery Portal sends the logo after the # (never sent to the website) ---------- */
+function fromLink(){
+  const p = new URLSearchParams(location.hash.slice(1)), n = clean(p.get('logo')); if (!n) return false;
+  $('logo').value = n; restore(n);
+  const fill = (id, v) => { if (v && !$(id).value) $(id).value = v; };
+  fill('cust', clean(p.get('customer'))); fill('special', (p.get('thread') || '').trim()); fill('rep', clean(p.get('rep')).split(' ')[0]);
+  return true;
+}
+$('ver').textContent = VERSION; $('date').value = today();
+Object.keys(localStorage).filter(k => k.startsWith(KEY)).forEach(k => { const s = store.get(k); if (!s || Date.now() - s.at > 90 * 864e5) store.del(k); });
+if (!fromLink()){ const last = store.get(LAST); if (last){ $('logo').value = last; restore(last); } }
+window.addEventListener('hashchange', () => { if (location.hash){ const h = location.hash; save(); blank(); history.replaceState(null, '', h); fromLink(); draw(); save(); } });
+draw(); save();
+</script>
+</body>
+</html>
