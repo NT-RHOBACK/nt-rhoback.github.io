@@ -340,11 +340,12 @@ h1{font-size:20px;font-weight:700;color:var(--navy);margin-bottom:16px}
 .notif-btn{position:relative;font-size:17px;line-height:1;background:#fff;border:1px solid var(--line);border-radius:50%;width:36px;height:36px;cursor:pointer}
 .notif-n{position:absolute;top:-5px;right:-5px;background:#a61b1b;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:2px 6px;line-height:1.2}
 .notif-n[hidden],.notif-panel[hidden]{display:none}
-.notif-panel{position:absolute;right:0;top:44px;width:360px;max-width:calc(100vw - 32px);max-height:440px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:60}
+.notif-panel{position:absolute;right:0;top:44px;width:400px;max-width:calc(100vw - 32px);max-height:min(620px,calc(100vh - 110px));overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:60}
 .notif-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px;color:var(--navy)}
 .notif-item{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:#49516C;cursor:pointer}
 .notif-item.unread{background:#f3f5fa;color:var(--navy);font-weight:600}
 .notif-item .nt{flex:1}.notif-item .nwhen{display:block;font-size:11px;font-weight:400;color:#49516C;margin-top:2px}
+.notif-h{font-size:11.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--navy);background:#f3f5fa;padding:7px 14px;border-bottom:1px solid var(--line)}.notif-h span{color:#a61b1b;margin-left:4px}.notif-item:hover{background:#fafbfd}.notif-item b{color:var(--navy);overflow-wrap:anywhere}.notif-item .nwhen{font-size:12px;line-height:1.45}.nacts{display:flex;gap:6px;margin-top:7px}.nacts .btn.small{padding:3px 10px;font-size:11.5px}   /* EP v2.84 */
 .notif-empty{padding:16px 14px;font-size:13px;color:#49516C}
 .tab-right{margin-left:auto}
 .td-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
@@ -548,7 +549,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.83</span></div></div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.84</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -576,7 +577,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.83';
+const VERSION = 'EP v2.84';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -752,7 +753,7 @@ function barAutoFollow(){ return 0;   /* EP v2.34: automatic follow-ups are off;
 function apprSentAt(l){ const h = DB.history.filter(e => e.id === l.id && /> Sent for Approval$/.test(e.what)).map(e => e.ts).sort().pop(); return h ? new Date(h) : l.sentDate ? new Date(l.sentDate + 'T09:00:00') : null; }
 const apprRems = l => { const s = apprSentAt(l); return s ? (l.apprRem || []).filter(x => new Date(x) > s) : []; };
 function apprNextDue(l){ const s = apprSentAt(l); if (!s) return null; const last = apprRems(l).pop(), base = last ? new Date(last) : s; return new Date(base.getTime() + (urg(off(l.inHand)) === 'red' ? 3 : 5) * 86400000); }
-function apprAutoRemind(){ let n = 0; const now = new Date(); if (!tdReady()) return 0;
+function apprAutoRemind(){ return 0;   /* EP v2.84: off. It wrote "Approval reminder sent" in History though no email went out; the bell tells me to follow up instead */ let n = 0; const now = new Date(); if (!tdReady()) return 0;
   DB.logos.forEach(l => { if (l.status !== 'Sent for Approval') return; const due = apprNextDue(l); if (!due || now < due) return;
     (l.apprRem = l.apprRem || []).push(nowStamp()); log(l, 'Email', 'Approval reminder sent to ' + (apprContactOf(l) || 'the rep') + (urg(off(l.inHand)) === 'red' ? ' (in hand date is close)' : ''), AUTO); n++; });
   return n; }
@@ -804,7 +805,7 @@ const COLS = [['ID','id'],['Logo','logo'],['Account','account'],['Sales Rep','re
 function buildWorkbook(){
   const wb = XLSX.utils.book_new();
   const rows = DB.logos.concat(DB.hidden || []).map(l => COLS.map(([, k]) => k === 'scratch' ? (l.scratch ? 'Yes' : 'No') : k === 'filesText' ? (l.files || []).map(f => f.name).join('; ')
-    : k === 'extra' ? JSON.stringify({files:l.files || [], dir:l.dir || '', sewReq:l.sewReq || null, sheetFile:l.sheetFile || '', emailLink:l.emailLink || '', followUps:l.followUps || [], apprFu:l.apprFu || '', school:l.school || '', project:l.project || '', assigned:l.assigned || '', logoStatus:l.logoStatus || '', comms:l.comms || [], digitized:l.digitized == null ? null : !!l.digitized, rushFee:!!l.rushFee, invoiceSent:l.invoiceSent || '', claimedBy:l.claimedBy || '', approvedBy:l.approvedBy || '', approvedAt:l.approvedAt || '', rush:!!l.rush, sewUrgent:!!l.sewUrgent, bar:l.bar || [], snoozeUntil:l.snoozeUntil || '', waitThreads:!!l.waitThreads, barPhoto:l.barPhoto || '', apprRem:l.apprRem || [], apprContact:l.apprContact || '', poDate:l.poDate || '', priority:l.priority || '', sewOk:l.sewOk || null, lineSheet:l.lineSheet || '', mailSel:l.mailSel || null, claimLocked:!!l.claimLocked, feeWaived:!!l.feeWaived, feeWaivedReason:l.feeWaivedReason || '', sewRejects:l.sewRejects || [], custRejects:l.custRejects || []})
+    : k === 'extra' ? JSON.stringify({files:l.files || [], dir:l.dir || '', sewReq:l.sewReq || null, sheetFile:l.sheetFile || '', emailLink:l.emailLink || '', followUps:l.followUps || [], apprFu:l.apprFu || '', school:l.school || '', project:l.project || '', assigned:l.assigned || '', logoStatus:l.logoStatus || '', comms:l.comms || [], digitized:l.digitized == null ? null : !!l.digitized, rushFee:!!l.rushFee, invoiceSent:l.invoiceSent || '', claimedBy:l.claimedBy || '', approvedBy:l.approvedBy || '', approvedAt:l.approvedAt || '', rush:!!l.rush, sewUrgent:!!l.sewUrgent, bar:l.bar || [], snoozeUntil:l.snoozeUntil || '', waitThreads:!!l.waitThreads, barPhoto:l.barPhoto || '', apprRem:l.apprRem || [], apprContact:l.apprContact || '', poDate:l.poDate || '', priority:l.priority || '', ack:l.ack || null, sewOk:l.sewOk || null, lineSheet:l.lineSheet || '', mailSel:l.mailSel || null, claimLocked:!!l.claimLocked, feeWaived:!!l.feeWaived, feeWaivedReason:l.feeWaivedReason || '', sewRejects:l.sewRejects || [], custRejects:l.custRejects || []})
     : k === 'sewSentDate' ? (l.sewSentDate || '') + (l.sewSentDate && l.sewSentTime ? ' ' + l.sewSentTime : '') : (l[k] == null ? '' : l[k])));
   const ws = XLSX.utils.aoa_to_sheet([COLS.map(c => c[0])].concat(rows));
   ws['!cols'] = COLS.map(([h, k]) => ({wch: k === 'extra' ? 20 : ['logo','account','threadNotes','submitNotes','filesText'].includes(k) ? 30 : Math.max(12, h.length + 2)}));
@@ -863,7 +864,7 @@ function readWorkbook(buf){
     if (tm){ let h = +tm[1]; if (tm[3]) h = h % 12 + (/p/i.test(tm[3]) ? 12 : 0); l.sewSentTime = pad(h) + ':' + tm[2]; l.sewSentDate = ss.replace(/[ T].*$/, ''); }
     ['submitted','inHand','sewSentDate','sentDate','approvedDate','completedDate'].forEach(k => { l[k] = normDate(l[k]); });
     const st = STATUSES.find(s => s.toLowerCase() === String(l.status).toLowerCase()); if (st) l.status = st;
-    try { const x = JSON.parse(get(COLS[COLS.length - 1][0]) || '{}'); l.files = x.files || []; l.dir = x.dir || ''; l.sewReq = x.sewReq || null; l.sheetFile = x.sheetFile || ''; l.school = x.school || ''; l.project = x.project || ''; l.assigned = x.assigned || ''; l.logoStatus = x.logoStatus || ''; l.comms = x.comms || []; l.digitized = x.digitized == null ? null : !!x.digitized; l.rushFee = !!x.rushFee; l.invoiceSent = x.invoiceSent || ''; l.claimedBy = x.claimedBy || ''; l.approvedBy = x.approvedBy || ''; l.approvedAt = x.approvedAt || ''; l.rush = !!x.rush; l.sewUrgent = !!x.sewUrgent; l.bar = x.bar || []; l.snoozeUntil = x.snoozeUntil || ''; l.waitThreads = !!x.waitThreads; l.barPhoto = x.barPhoto || ''; l.apprRem = x.apprRem || []; l.apprContact = x.apprContact || ''; l.poDate = x.poDate || ''; l.priority = x.priority || ''; l.sewOk = x.sewOk || null; l.lineSheet = x.lineSheet || ''; l.mailSel = x.mailSel || null; l.claimLocked = !!x.claimLocked; l.feeWaived = !!x.feeWaived; l.feeWaivedReason = x.feeWaivedReason || ''; l.sewRejects = x.sewRejects || []; l.custRejects = x.custRejects || []; if (x.emailLink) l.emailLink = x.emailLink; if (x.followUps && x.followUps.length) l.followUps = x.followUps; if (x.apprFu) l.apprFu = x.apprFu; } catch(e){}
+    try { const x = JSON.parse(get(COLS[COLS.length - 1][0]) || '{}'); l.files = x.files || []; l.dir = x.dir || ''; l.sewReq = x.sewReq || null; l.sheetFile = x.sheetFile || ''; l.school = x.school || ''; l.project = x.project || ''; l.assigned = x.assigned || ''; l.logoStatus = x.logoStatus || ''; l.comms = x.comms || []; l.digitized = x.digitized == null ? null : !!x.digitized; l.rushFee = !!x.rushFee; l.invoiceSent = x.invoiceSent || ''; l.claimedBy = x.claimedBy || ''; l.approvedBy = x.approvedBy || ''; l.approvedAt = x.approvedAt || ''; l.rush = !!x.rush; l.sewUrgent = !!x.sewUrgent; l.bar = x.bar || []; l.snoozeUntil = x.snoozeUntil || ''; l.waitThreads = !!x.waitThreads; l.barPhoto = x.barPhoto || ''; l.apprRem = x.apprRem || []; l.apprContact = x.apprContact || ''; l.poDate = x.poDate || ''; l.priority = x.priority || ''; l.sewOk = x.sewOk || null; if (x.ack) l.ack = x.ack; l.lineSheet = x.lineSheet || ''; l.mailSel = x.mailSel || null; l.claimLocked = !!x.claimLocked; l.feeWaived = !!x.feeWaived; l.feeWaivedReason = x.feeWaivedReason || ''; l.sewRejects = x.sewRejects || []; l.custRejects = x.custRejects || []; if (x.emailLink) l.emailLink = x.emailLink; if (x.followUps && x.followUps.length) l.followUps = x.followUps; if (x.apprFu) l.apprFu = x.apprFu; } catch(e){}
     if (!l.id) l.id = 'EP-X' + Math.random().toString(36).slice(2, 7);
     db.logos.push(l);
   });
@@ -982,7 +983,7 @@ window.addEventListener('beforeunload', e => { if (dirHandle && dirty){ e.preven
 // EP v1.07: look for newly copied live-portal logos (portal-logos.json) every 5 minutes and when you come back to this tab (v1.08: they're added right away)
 async function recheckSeed(){ if (!dirHandle || saveState === 'reconnect' || saveState === 'unsupported' || !(await permOk(dirHandle, false))) return; await checkSeed(); }
 setInterval(recheckSeed, 5 * 60 * 1000);
-setInterval(() => { refreshToday(); const n1 = barAutoFollow(), n2 = apprAutoRemind(); if (n1 || n2){ touch(); renderNotifs(); } }, 5 * 60 * 1000);   // EP v2.14: automatic follow-ups while the page is open
+setInterval(() => { refreshToday(); const n1 = barAutoFollow(), n2 = apprAutoRemind(); if (n1 || n2) touch(); renderNotifs(); }, 5 * 60 * 1000);   // EP v2.14: automatic follow-ups while the page is open
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheckSeed(); });
 
 // Logos copied from the live portal (portal-logos.json in the same folder)
@@ -2433,24 +2434,58 @@ function renderMasterSearch(){
 }
 // Notifications (EP v1.10): stay until marked read
 let notifOpen = false;
-function renderNotifs(){
-  const hidN = hiddenIds(), list = (DB.notifs || []).filter(n => !hidN.has(n.id)).sort((a, b) => b.ts.localeCompare(a.ts)), unread = list.filter(n => !n.read).length;
-  const badge = document.getElementById('notifN'); badge.hidden = !unread; badge.textContent = unread > 99 ? '99+' : unread;
-  const panel = document.getElementById('notifPanel'); panel.hidden = !notifOpen; if (!notifOpen) return;
-  panel.innerHTML = '<div class="notif-head"><span>Notifications</span>' + (unread ? '<button class="btn light small" data-nf="all">Mark all read</button>' : '') + '</div>' +
-    (list.length ? list.slice(0, 50).map(n => '<div class="notif-item' + (n.read ? '' : ' unread') + '" data-nf="open" data-ts="' + esc(n.ts) + '" data-id="' + esc(n.id) + '"><span class="nt">' + esc(n.text) +
-      '<span class="nwhen">' + fmt(n.ts) + ' ' + time12(n.ts) + '</span></span>' + (n.read ? '' : '<button class="btn light small" data-nf="read" data-ts="' + esc(n.ts) + '" data-id="' + esc(n.id) + '">Mark read</button>') + '</div>').join('')
-      : '<div class="notif-empty">No notifications yet.</div>');
+// EP v2.84: the bell shows what needs me right now. It's worked out fresh from each logo every time, so an alert goes away by itself once the logo moves on.
+// Followed up (saved in History) or Clear restarts the count for sew / appr / reply. Clear hides red / due for good (until the date or the clock changes).
+const AL_TYPES = [['hold', 'On hold'], ['sew', 'Sew-out is late'], ['appr', 'Follow up on approval'], ['reply', 'Follow up on reply'], ['due', 'Past due'], ['red', 'In Hand Date turned red'], ['other', 'Other']];
+const AL_FU = ['sew', 'appr', 'reply'], AL_REPLY_DAYS = 5, DAY_MS = 86400000;
+const alMax = (...d) => new Date(Math.max(...d.filter(Boolean).map(x => new Date(x).getTime())));
+const alAgo = d => { const n = Math.round((today - new Date(new Date(d).setHours(0, 0, 0, 0))) / DAY_MS); return n <= 0 ? 'today' : n === 1 ? '1 day ago' : n + ' days ago'; };
+const alLastFu = l => { const t = DB.history.filter(h => h.id === l.id && h.kind === 'Note' && /^Followed up with /.test(h.what)).map(h => h.ts).sort().pop(); return t; };
+function alertsOf(l){
+  if (DONE.includes(l.status)) return []; const out = [], now = new Date(), ack = l.ack || {}, at = t => (ack[t] || {}).at, red = urg(off(l.inHand)) === 'red', who = apprContactOf(l) || 'the rep'; let sewWas = false;
+  const add = (type, when, text, k) => { const f = AL_FU.includes(type) && alLastFu(l); out.push({type, l, when, k:k || '', text:text + (f && new Date(f) > when.from ? ' Last followed up ' + fmt(f) + '.' : '')}); };
+  if (l.status === 'Pending Sew Out' && !photoIn(l) && sewSentAt(l)){ const s = sewSentAt(l), t = turnaround(l), hrs = (t && t.tier.name === 'RUSH') || red ? 24 : 48;   // business hours
+    sewWas = now >= bizAdd(s, hrs);
+    if (now >= bizAdd(alMax(s, fuAt(l), at('sew')), hrs)) add('sew', Object.assign(new Date(s), {from:s}), 'Sent to Barrett ' + sentText(l) + ' (' + Math.floor(bizHoursSince(s)) + ' business hours ago).'); }
+  if (l.status === 'Sent for Approval' && apprSentAt(l)){ const s = alMax(apprSentAt(l), l.sentDate && l.sentDate + 'T09:00:00');
+    if (now - alMax(s, at('appr')) >= (red ? 3 : 5) * DAY_MS) add('appr', Object.assign(new Date(s), {from:s}), 'Approval sheet sent to ' + who + ' ' + fmt(isoOf(s)) + ' (' + alAgo(s) + ').'); }
+  if (l.status === 'Waiting on Reply'){ const h = DB.history.filter(e => e.id === l.id && /> Waiting on Reply$/.test(e.what)).map(e => e.ts).sort().pop(), mine = (l.comms || []).flatMap(m => [m].concat(m.replies || [])).filter(m => m.by === ME).map(m => m.ts).sort().pop();
+    if (h || mine || l.submitted){ const s = h || mine ? alMax(h, mine) : new Date(l.submitted + 'T09:00:00'); if (now - alMax(s, at('reply')) >= AL_REPLY_DAYS * DAY_MS) add('reply', Object.assign(new Date(s), {from:s}), 'Waiting on ' + who + ' since ' + fmt(isoOf(s)) + ' (' + alAgo(s) + ').'); } }
+  const t = turnaround(l);
+  if (t && t.late && !sewWas){ const k = t.due.toISOString(); if ((ack.due || {}).k !== k) add('due', t.due, t.tier.name + ', was due ' + fmt(isoOf(t.due)) + ' ' + time12('T' + pad(t.due.getHours()) + ':' + pad(t.due.getMinutes())) + '.', k); }   // a late sew-out shows once, as the sew-out
+  const ih = parseIso(l.inHand), sb = parseIso(l.submitted);
+  if (ih && red && (!sb || (ih - sb) / DAY_MS > 30.5) && (ack.red || {}).k !== l.inHand){ const n = off(l.inHand), turned = new Date(ih); turned.setDate(turned.getDate() - 30); add('red', turned, 'In Hand Date ' + fmt(l.inHand) + ' (' + (n < 0 ? -n + (n === -1 ? ' day' : ' days') + ' past' : n === 0 ? 'today' : n + (n === 1 ? ' day' : ' days') + ' away') + ').', l.inHand); }   // only when it turned red after it was submitted
+  return out;
 }
-const findNotif = el => (DB.notifs || []).find(n => n.ts === el.dataset.ts && n.id === el.dataset.id);
+function alertsAll(){ const hid = hiddenIds(), out = DB.logos.flatMap(alertsOf);
+  (DB.notifs || []).filter(n => !n.read && !hid.has(n.id)).forEach(n => { const l = byId(n.id), hold = /^ON HOLD/.test(n.text); if (hold && (!l || l.status !== 'Waiting on Reply')) return;   // on hold: gone once it moves
+    out.push({type:hold ? 'hold' : 'other', l, when:new Date(n.ts), k:n.ts, id:n.id, text:hold ? 'Start date is 26 days or sooner. Needs approval from Will or Renée, or a later date.' : n.text}); });
+  return out.sort((a, b) => a.when - b.when); }
+function renderNotifs(){
+  const list = alertsAll(), n = list.length, badge = document.getElementById('notifN'); badge.hidden = !n; badge.textContent = n > 99 ? '99+' : n;
+  const panel = document.getElementById('notifPanel'); panel.hidden = !notifOpen; if (!notifOpen) return; const top = panel.scrollTop;
+  const item = a => { const id = esc(a.l ? a.l.id : a.id), d = ' data-t="' + a.type + '" data-id="' + id + '" data-k="' + esc(a.k) + '"';
+    return '<div class="notif-item" data-nf="open"' + d + '><div class="nt"><b>' + esc(a.l ? a.l.logo : a.id) + '</b>' + (a.l && a.l.dept ? ' <span class="dabbr dpill" style="font-size:10.5px' + deptStyle(a.l.dept).replace(/^ style="/, ';').replace(/"$/, '') + '">' + (DEPT_ABBR[a.l.dept] || esc(a.l.dept)) + '</span>' : '') +
+      '<span class="nwhen">' + (a.l ? esc([reqNo(a.l), acctShown(a.l)].filter(Boolean).join(' · ')) + '<br>' : '') + esc(a.text) + '</span><div class="nacts">' + (AL_FU.includes(a.type) ? '<button class="btn small" data-nf="fu"' + d + '>&#10003; Followed up</button>' : '') + '<button class="btn light small" data-nf="clear"' + d + '>Clear</button></div></div></div>'; };
+  panel.innerHTML = '<div class="notif-head"><span>Notifications</span>' + (n ? '<button class="btn light small" data-nf="all">Clear all</button>' : '') + '</div>' +
+    (n ? AL_TYPES.map(([t, h]) => { const x = list.filter(a => a.type === t); return x.length ? '<div class="notif-h">' + h + ' <span>' + x.length + '</span></div>' + x.map(item).join('') : ''; }).join('') : '<div class="notif-empty">You&rsquo;re all caught up.</div>'); panel.scrollTop = top;
+}
+let alUndo = null;   // the last Clear, so it can be undone
+function alClear(a){ if (a.type === 'hold' || a.type === 'other'){ const n = (DB.notifs || []).find(z => z.ts === a.k && z.id === (a.l ? a.l.id : a.id)); if (n) n.read = true; return () => { if (n) n.read = false; }; }
+  const l = a.l, was = l.ack && l.ack[a.type]; l.ack = Object.assign({}, l.ack, {[a.type]:AL_FU.includes(a.type) ? {at:nowStamp()} : {k:a.k}}); return () => { if (was) l.ack[a.type] = was; else delete l.ack[a.type]; }; }
 document.addEventListener('click', e => {
   if (e.target.closest('#notifBtn')){ notifOpen = !notifOpen; renderNotifs(); return; }
   const el = e.target.closest('[data-nf]');
-  if (el){ const k = el.dataset.nf;
-    if (k === 'all'){ (DB.notifs || []).forEach(n => { n.read = true; }); touch(); renderNotifs(); return; }
-    const n = findNotif(el); if (!n) return;
-    if (k === 'read'){ n.read = true; touch(); renderNotifs(); return; }
-    if (k === 'open'){ n.read = true; touch(); notifOpen = false; renderNotifs(); const l = byId(n.id); if (l) openLogo(l); else toast('That logo isn&rsquo;t in your portal anymore.'); return; }
+  if (el){ const k = el.dataset.nf, list = alertsAll();
+    if (k === 'open'){ notifOpen = false; renderNotifs(); const l = byId(el.dataset.id); if (l) openLogo(l); else toast('That logo isn&rsquo;t in your portal anymore.'); return; }
+    if (!tdReady()){ toast('Connect Excel first (top right), so this saves.'); return; }
+    if (k === 'undo'){ if (alUndo){ alUndo.forEach(f => f()); alUndo = null; touch(); render(); toast('Undone.'); } return; }
+    if (k === 'all'){ if (!list.length || !confirm('Clear all ' + list.length + ' notification' + (list.length === 1 ? '' : 's') + '?\n\nFollow-up ones come back if the logo is still waiting.')) return; alUndo = list.map(alClear); touch(); render(); toast('All cleared.<button class="btn light small" data-nf="undo">Undo</button>', 8000); return; }
+    const a = list.find(z => z.type === el.dataset.t && (z.l ? z.l.id : z.id) === el.dataset.id && z.k === el.dataset.k); if (!a) return;
+    if (k === 'clear'){ alUndo = [alClear(a)]; touch(); render(); toast('Cleared.<button class="btn light small" data-nf="undo">Undo</button>', 8000); return; }
+    if (k === 'fu'){ const l = a.l, n = nowStamp(), who = a.type === 'sew' ? 'Barrett' : apprContactOf(l) || 'the rep'; alClear(a); alUndo = null;
+      if (a.type === 'sew') (l.followUps = l.followUps || []).push(n); if (a.type === 'appr') (l.apprRem = l.apprRem || []).push(n);   // Reports counts these
+      log(l, 'Note', 'Followed up with ' + who + (a.type === 'sew' ? ' on the sew-out' : a.type === 'appr' ? ' on the approval' : ' for a reply')); touch(); render(); toast('Saved as followed up. It comes back if it&rsquo;s still waiting.'); return; }
   }
   if (notifOpen && !e.target.closest('#notifPanel')){ notifOpen = false; renderNotifs(); }
 }, true);
@@ -2762,15 +2797,15 @@ function plTaskRow(t, today){
 function plBox(t){
   const id = esc(t.id), subs = (t.subs || []).map(plSub), sd = subs.filter(s => s.done).length, hist = plHistOf(t.id);
   const fld = (lbl, html, full) => '<div class="emb-fld' + (full ? ' full' : '') + '"><label>' + lbl + '</label>' + html + '</div>';
-  const details = '<div class="emb-grid">' + fld('Task', '<textarea class="emb-in t2-grow" rows="' + t2Rows(t.text) + '" data-pl="text" data-id="' + id + '" title="Extra lines become sub-tasks. Enter = new line.">' + esc(t.text) + '</textarea>', true) +
+  const details = '<div class="emb-grid">' + fld('Task', '<textarea class="emb-in t2-grow" rows="' + t2Rows(t.text) + '" data-pl="text" data-id="' + id + '" title="Extra lines become sub-tasks. Enter saves, Ctrl+Enter = new line.">' + esc(t.text) + '</textarea>', true) +
     fld('Scheduled (the day it shows; blank = backlog)', '<input type="date" data-pl="date" data-id="' + id + '" value="' + esc(t.date || '') + '">') +
     fld('Due date', '<input type="date" data-pl="due" data-id="' + id + '" value="' + esc(t.due || '') + '">') +
     fld('Priority', '<select data-pl="pri" data-id="' + id + '"><option value="">(none)</option>' + PL_PRI.map(p => '<option' + (t.pri === p ? ' selected' : '') + '>' + p + '</option>').join('') + '</select>') +
     fld('Section', '<select data-pl="sec" data-id="' + id + '">' + plSecOpts(t.sec || '') + '</select>') +
     fld('Status', plStSel(t), true) +
     fld('Notes', '<textarea data-pl="notes" data-id="' + id + '" rows="4" placeholder="Add notes for this task&hellip;" style="width:100%;resize:vertical;font:inherit;font-size:13px;padding:6px 8px;border:1px solid #d6dbe4;border-radius:6px">' + esc(t.notes || '') + '</textarea><div class="emb-dim" style="font-size:11px;margin-top:2px">Saves when you click outside the box.</div>', true) + '</div>';   // EP v2.66
-  const subH = subs.map((s, j) => '<div class="pl-subrow"><label class="pl-chk"><input type="checkbox" data-pl="subdone" data-id="' + id + '" data-j="' + j + '"' + (s.done ? ' checked' : '') + '></label><textarea class="emb-in t2-grow' + (s.done ? ' pl-sdone' : '') + '" rows="' + t2Rows(s.t) + '" data-pl="subtext" data-id="' + id + '" data-j="' + j + '" title="Extra lines become more sub-tasks. Enter = new line.">' + esc(s.t) + '</textarea><button class="emb-btn-del" data-pl="subrm" data-id="' + id + '" data-j="' + j + '">Remove</button></div>').join('') +
-    '<div class="pl-subrow"><textarea id="plSubNew" class="emb-in t2-grow" rows="1" data-go="[data-pl=&quot;subadd2&quot;]" placeholder="Add a sub-task&hellip; (Enter = new line: one sub-task per line)"></textarea><button class="btn light small" data-pl="subadd2" data-id="' + id + '">Add</button></div>';
+  const subH = subs.map((s, j) => '<div class="pl-subrow"><label class="pl-chk"><input type="checkbox" data-pl="subdone" data-id="' + id + '" data-j="' + j + '"' + (s.done ? ' checked' : '') + '></label><textarea class="emb-in t2-grow' + (s.done ? ' pl-sdone' : '') + '" rows="' + t2Rows(s.t) + '" data-pl="subtext" data-id="' + id + '" data-j="' + j + '" title="Extra lines become more sub-tasks. Enter saves, Ctrl+Enter = new line.">' + esc(s.t) + '</textarea><button class="emb-btn-del" data-pl="subrm" data-id="' + id + '" data-j="' + j + '">Remove</button></div>').join('') +
+    '<div class="pl-subrow"><textarea id="plSubNew" class="emb-in t2-grow" rows="1" data-go="[data-pl=&quot;subadd2&quot;]" placeholder="Add a sub-task&hellip; (Enter adds it; Ctrl+Enter = new line, one sub-task per line)"></textarea><button class="btn light small" data-pl="subadd2" data-id="' + id + '">Add</button></div>';
   const histH = '<details class="emb-hist" data-plh="' + id + '"' + (plHistOpen === t.id ? ' open' : '') + '><summary>Show history (' + hist.length + ' entr' + (hist.length === 1 ? 'y' : 'ies') + ')</summary>' +
     (hist.length ? hist.map(h => '<div class="emb-hist-row"><span class="emb-hist-date">' + fmt(h.ts) + ' ' + time12(h.ts) + '</span><span>' + esc(h.what) + '</span><span class="emb-hist-by">' + esc(h.by || '') + '</span></div>').join('') : '<div class="emb-dim">No history yet.</div>') + '</details>';
   const foot = '<div class="emb-card-foot">' + (t.date ? '<button class="btn light small" data-pl="backlog" data-id="' + id + '">&rarr; Backlog</button>' : '<button class="btn light small" data-pl="today" data-id="' + id + '">&rarr; Today</button>') +
@@ -2823,7 +2858,7 @@ const t2EdKey = x => x.mine ? 'm|' + x.idx : (x.es && !x.l ? 'e|' + x.es + '|' +
 const t2EdLines = raw => raw.split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*\u2022]|\d+[.)]|[a-z][.)])\s+/i, '').trim()).filter(Boolean);
 function t2EdHtml(x, ek){ const v = [x.text].concat((x.subs || []).map(sb => typeof sb === 'string' ? sb : sb.t)).join('\n');
   return '<li><span class="t2-time">' + (x.at ? time12(x.at) : '') + '</span><div class="snz" style="align-items:flex-start;margin:4px 0"><textarea id="t2Ed" class="emb-in" rows="' + Math.min(v.split('\n').length + 1, 14) + '" style="flex:1;resize:vertical;font:inherit">' + esc(v) + '</textarea>' +
-    '<button class="btn small" data-t2="edsave" data-k="' + esc(ek) + '">Save</button><button class="btn light small" data-t2="edcancel">Cancel</button></div><div class="muted" style="font-size:11px">First line = the heading, each line under it = one item. Enter = new line. Ctrl+Enter saves, Esc cancels.</div></li>'; }
+    '<button class="btn small" data-t2="edsave" data-k="' + esc(ek) + '">Save</button><button class="btn light small" data-t2="edcancel">Cancel</button></div><div class="muted" style="font-size:11px">First line = the heading, each line under it = one item. Enter saves, Ctrl+Enter = new line, Esc cancels.</div></li>'; }
 function t2EdSave(day, ek, raw){ const n = td2Notes(day), lines = t2EdLines(raw); if (!lines.length) return false;
   const lst = lines.length === 1 ? t2SplitOne(lines[0]) : lines, text = lst[0], subs = lst.slice(1), p = ek.split('|');
   const same = (a, b) => a && b && a.text === b.text && (a.at || '') === (b.at || '');
@@ -2833,14 +2868,16 @@ function t2EdSave(day, ek, raw){ const n = td2Notes(day), lines = t2EdLines(raw)
   else { const arr = n.didEdit && n.didEdit.secs[p[1]], y = arr && arr[+p[2]]; if (!y) return false; old = {text:y.text, at:y.at}; y.text = text; y.subs = subs;
     const i = n.did.findIndex(z => same(t2It(z), old)); if (i >= 0) n.did[i] = {text, subs, at:t2It(n.did[i]).at}; }
   return true; }
-// EP v2.79: every To do / Planner / What I did box takes a vertical list. Enter = new line; Ctrl+Enter (or the button / clicking outside) adds or saves.
+// EP v2.79: every To do / Planner / What I did box takes a vertical list. EP v2.84: Enter (or the button / clicking outside) adds or saves; Ctrl+Enter = new line.
 // First line = the item, each line under it = its list (sub-items / sub-tasks). One long line of logo names still splits.
 const t2Parse = raw => { const lines = t2EdLines(raw); return lines.length === 1 ? t2SplitOne(lines[0]) : lines; };
 const t2Rows = v => Math.min(Math.max(1, String(v || '').split('\n').length), 12);
 const t2Grow = el => { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight + 2, 300) + 'px'; };
 document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('t2-grow')) t2Grow(e.target); });
-document.addEventListener('keydown', e => { const b = e.target; if (!b.classList || !b.classList.contains('t2-grow') || e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return; e.preventDefault();
-  const g = b.dataset.go && document.querySelector(b.dataset.go); if (g) g.click(); else b.blur(); });
+document.addEventListener('keydown', e => { const b = e.target; if (!b.classList || !b.classList.contains('t2-grow')) return;
+  t2Enter(e, () => { const g = b.dataset.go && document.querySelector(b.dataset.go), id = b.id; if (!g){ b.blur(); return; } g.click(); if (id) setTimeout(() => { const n = document.getElementById(id); if (n) n.focus(); }, 0); }); });
+function t2Enter(e, done){ if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return; e.preventDefault();   // Enter = done; Ctrl+Enter (or Shift+Enter) = a new line where the cursor is
+  if (!(e.ctrlKey || e.metaKey)){ done(); return; } const b = e.target; b.setRangeText('\n', b.selectionStart, b.selectionEnd, 'end'); b.dispatchEvent(new Event('input', {bubbles:true})); }
 // EP v2.42: Edit list. Fix or move any line on the To do / What I did list. The day's list saves as an edited copy (To do: inside the locked copy; What I did: didEdit). Planner tasks in Other stay live.
 let td2Editing = false;
 function td2DidNew(day, n){   // EP v2.56: live lines that happened after the list was edited and aren't on the edited copy yet
@@ -2867,13 +2904,13 @@ function td2Did(day){ const n = td2Notes(day); td2DidKeyFix(n); if (!n.didEdit) 
 function td2EditHtml(secs, snap, data){
   return secs.map(s => { const arr = snap[s] = snap[s] || [];
     return '<div class="t2-sec"><div class="t2-h">' + esc(s) + ':</div>' + arr.map((x, i) => '<div class="pl-subrow"><span class="muted" style="width:20px;text-align:right">' + (i + 1) + '.</span>' +
-      (v => '<textarea ' + 'class="emb-in t2-grow"' + ' rows="' + t2Rows(v) + '" data-t2e="text" data-s="' + esc(s) + '" data-i="' + i + '" title="First line = the line, each line under it = its list. Enter = new line.">' + esc(v) + '</textarea>')([x.text].concat((x.subs || []).map(sb => typeof sb === 'string' ? sb : sb.t)).join('\n')) +   // EP v2.79
+      (v => '<textarea ' + 'class="emb-in t2-grow"' + ' rows="' + t2Rows(v) + '" data-t2e="text" data-s="' + esc(s) + '" data-i="' + i + '" title="First line = the line, each line under it = its list. Enter saves, Ctrl+Enter = new line.">' + esc(v) + '</textarea>')([x.text].concat((x.subs || []).map(sb => typeof sb === 'string' ? sb : sb.t)).join('\n')) +   // EP v2.79
       '<button class="btn light small" data-t2e="up" data-s="' + esc(s) + '" data-i="' + i + '"' + (i ? '' : ' disabled') + ' title="Move up">&#9650;</button>' +
       '<button class="btn light small" data-t2e="down" data-s="' + esc(s) + '" data-i="' + i + '"' + (i < arr.length - 1 ? '' : ' disabled') + ' title="Move down">&#9660;</button>' +
       '<select class="pl-date" data-t2e="move" data-s="' + esc(s) + '" data-i="' + i + '" title="Move to another section"><option value="">Move to&hellip;</option>' + secs.filter(o => o !== s).map(o => '<option>' + esc(o) + '</option>').join('') + '</select>' +
       '<button class="emb-btn-del" data-t2e="rm" data-s="' + esc(s) + '" data-i="' + i + '">Remove</button></div>').join('') +
       (s === 'Other' ? data['Other'].filter(x => x.pl).map(x => '<div class="pl-subrow" style="padding-left:26px"><span>' + esc(x.text) + '</span> <span class="pl-tag">Planner task: change it in the Planner</span></div>').join('') : '') +
-      '<div class="pl-subrow"><span style="width:20px"></span><textarea class="emb-in t2-grow" rows="1" data-t2e="new" data-s="' + esc(s) + '" data-go="[data-t2e=&quot;add&quot;][data-s=&quot;' + esc(s) + '&quot;]" placeholder="Add a line&hellip; (Enter = new line for a list)"></textarea><button class="btn light small" data-t2e="add" data-s="' + esc(s) + '">Add</button></div></div>'; }).join(''); }
+      '<div class="pl-subrow"><span style="width:20px"></span><textarea class="emb-in t2-grow" rows="1" data-t2e="new" data-s="' + esc(s) + '" data-go="[data-t2e=&quot;add&quot;][data-s=&quot;' + esc(s) + '&quot;]" placeholder="Add a line&hellip; (Enter adds it; Ctrl+Enter = new line for a list)"></textarea><button class="btn light small" data-t2e="add" data-s="' + esc(s) + '">Add</button></div></div>'; }).join(''); }
 function renderToday2(tab){
   const day = td2Day || todayIso(), isToday = day === todayIso(), view = td2View, secs = view === 'did' ? DID2_SECS : TD2_SECS, data = view === 'did' ? td2Did(day) : td2Todo(day), n = td2Notes(day);
   const nice = parseIso(day).toLocaleDateString('en-US', {weekday:'short', month:'numeric', day:'numeric'});
@@ -2895,13 +2932,13 @@ function renderToday2(tab){
         (x.subs && x.subs.length ? '<ol type="a" class="t2-sub">' + x.subs.map(sb => '<li>' + esc(typeof sb === 'string' ? sb : sb.t) + '</li>').join('') + '</ol>' : '') +
         (ek ? ' <button class="btn light small" style="padding:0 6px;font-size:11px" data-t2="ed" data-k="' + esc(ek) + '" title="Change this line and its list">&#9998; Edit</button>' : '') +   // EP v2.78
         (x.mine ? ' <button class="emb-btn-del" style="padding:0 6px;font-size:11px" data-t2="rm" data-i="' + x.idx + '">Remove</button>' : '') + '</li>'; }).join('') : '<li class="muted">&nbsp;</li>') + '</ol>' +
-      (s === 'Other' ? '<div class="snz" style="align-items:flex-start"><textarea id="t2Add" class="emb-in" rows="1" placeholder="' + (view === 'did' ? 'Add something you did&hellip; (Enter = new line for a list; click Add when done)' : 'Add a task for this day (it goes in your Planner)&hellip; (Enter = new line for sub-tasks; click Add when done)') + '" style="flex:1;resize:vertical;min-height:34px;font:inherit"></textarea><button class="btn light small" data-t2="add">Add</button></div>' : '') + '</div>').join('')) + '</div>' +
+      (s === 'Other' ? '<div class="snz" style="align-items:flex-start"><textarea id="t2Add" class="emb-in" rows="1" placeholder="' + (view === 'did' ? 'Add something you did&hellip; (Enter adds it; Ctrl+Enter = new line for a list)' : 'Add a task for this day (it goes in your Planner)&hellip; (Enter adds it; Ctrl+Enter = new line for sub-tasks)') + '" style="flex:1;resize:vertical;min-height:34px;font:inherit"></textarea><button class="btn light small" data-t2="add">Add</button></div>' : '') + '</div>').join('')) + '</div>' +
     (!td2Editing && view === 'did' && edited ? '<div style="margin-top:48px;padding-top:12px;border-top:1px solid #e3e6ea;text-align:right"><button class="btn light small" data-t2="reset" title="Clears your edits to this day&rsquo;s What I did list">Reset to live list</button></div>' : '');   // EP v2.57: moved down here so it isn't clicked by accident
   document.getElementById('page').innerHTML = h;
   const di = document.getElementById('t2Day'); di.onchange = () => { td2Day = di.value || todayIso(); td2Editing = false; t2EdOn = ''; render(); };
-  const ed = document.getElementById('t2Ed'); if (ed) ed.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); document.querySelector('[data-t2="edsave"]').click(); } if (e.key === 'Escape'){ e.preventDefault(); document.querySelector('[data-t2="edcancel"]').click(); } };   // EP v2.78
+  const ed = document.getElementById('t2Ed'); if (ed) ed.onkeydown = e => { t2Enter(e, () => document.querySelector('[data-t2="edsave"]').click()); if (e.key === 'Escape'){ e.preventDefault(); document.querySelector('[data-t2="edcancel"]').click(); } };   // EP v2.78
   plKeys();
-  const ai = document.getElementById('t2Add'); if (ai){ ai.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); document.querySelector('[data-t2="add"]').click(); } };   // EP v2.76 / v2.77: Enter = new line (What I did and To do); Add button or Ctrl+Enter adds
+  const ai = document.getElementById('t2Add'); if (ai){ ai.onkeydown = e => t2Enter(e, () => { document.querySelector('[data-t2="add"]').click(); setTimeout(() => { const n = document.getElementById('t2Add'); if (n) n.focus(); }, 0); });   // EP v2.84: Enter adds, Ctrl+Enter = new line
     const grow = () => { ai.style.height = 'auto'; ai.style.height = Math.min(ai.scrollHeight + 2, 300) + 'px'; }; ai.oninput = grow; }   // EP v2.67: grows when you paste a list
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-t2e]'); if (!b || state.tab !== 'today' || ['INPUT', 'SELECT', 'TEXTAREA'].includes(b.tagName)) return; e.preventDefault();
@@ -2917,8 +2954,7 @@ document.addEventListener('change', e => { const b = e.target; if (!b.dataset ||
   const day = td2Day || todayIso(), snap = td2Snap(day, td2View, true), s = b.dataset.s, arr = snap[s] = snap[s] || [], i = +b.dataset.i, x = arr[i];
   if (b.dataset.t2e === 'text'){ const ls = t2Parse(b.value); if (x && ls.length){ x.text = ls[0]; x.subs = ls.slice(1); touch(); render(); } else if (x) b.value = [x.text].concat(x.subs || []).join('\n'); return; }   // EP v2.79
   if (b.dataset.t2e === 'move' && b.value && x){ arr.splice(i, 1); if (x.id && !x.chk) x.chk = s; (snap[b.value] = snap[b.value] || []).push(x); touch(); render(); } });
-// EP v2.79: Enter in Add a line = new line now (Ctrl+Enter or Add adds it)
-function plKeys(){   // EP v2.79: Add a sub-task: Enter = new line, Ctrl+Enter or Add adds (t2-grow)
+function plKeys(){
   const sc = document.getElementById('plSecNew'); if (sc) sc.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); document.querySelector('[data-pls="add"]').click(); } };
   const ei = document.getElementById('plEditIn'); if (ei){ ei.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); document.querySelector('[data-pl="editsave"]').click(); } if (e.key === 'Escape'){ plEditOpen = null; render(); } }; }
   const si = document.getElementById('plSubIn'); if (si){ si.focus(); si.onkeydown = e => { if (e.key === 'Enter'){ e.preventDefault(); document.querySelector('[data-pl="subadd"]').click(); } if (e.key === 'Escape'){ plSubOpen = null; render(); } }; } }
@@ -3032,7 +3068,7 @@ function renderPlanner(tab){
     S.map((s, i) => '<div class="pl-subrow"><input class="emb-in" data-pls="ren" data-i="' + i + '" value="' + esc(s) + '"><button class="btn light small" data-pls="up" data-i="' + i + '"' + (i ? '' : ' disabled') + ' title="Move up">&#9650;</button><button class="btn light small" data-pls="down" data-i="' + i + '"' + (i < S.length - 1 ? '' : ' disabled') + ' title="Move down">&#9660;</button><button class="emb-btn-del" data-pls="rm" data-i="' + i + '">Remove</button></div>').join('') +
     '<div class="pl-subrow"><input id="plSecNew" class="emb-in" placeholder="New section name&hellip;"><button class="btn light small" data-pls="add">Add section</button><button class="btn light small" data-pls="close">Done</button></div></div>' : '';
   document.getElementById('page').innerHTML = '<h1>To Do</h1>' + td2Tabs() + '<div class="sub">Your own tasks, grouped like the other tabs. Click a task to open it and edit it (its History is in there too). <b>Scheduled</b> is the day it shows on your To do list (under Other); anything not done rolls over to the next day, and no scheduled date = backlog. <b>Due</b> turns red at 5 business days or less and yellow at 6&ndash;14. Tick a task when it&rsquo;s done and it goes in What I did.</div>' +
-    '<div class="bar"><textarea id="plNew" class="emb-in t2-grow" rows="1" data-go="[data-pl=&quot;add&quot;]" placeholder="New task&hellip; (Enter = new line for sub-tasks)" style="flex:1;min-width:260px;width:auto;font-size:13px"></textarea><label class="muted" style="font-size:12px">Scheduled <input type="date" id="plNewDate" value="' + today + '" style="flex:none;min-width:0" title="The day it shows on your To do list"></label><label class="muted" style="font-size:12px">Due <input type="date" id="plNewDue" value="" style="flex:none;min-width:0" title="Due date (turns red/yellow as it gets close)"></label><select id="plNewPri" title="Priority"><option value="">Priority</option>' + PL_PRI.map(p => '<option>' + p + '</option>').join('') + '</select>' +
+    '<div class="bar"><textarea id="plNew" class="emb-in t2-grow" rows="1" data-go="[data-pl=&quot;add&quot;]" placeholder="New task&hellip; (Enter adds it; Ctrl+Enter = new line for sub-tasks)" style="flex:1;min-width:260px;width:auto;font-size:13px"></textarea><label class="muted" style="font-size:12px">Scheduled <input type="date" id="plNewDate" value="' + today + '" style="flex:none;min-width:0" title="The day it shows on your To do list"></label><label class="muted" style="font-size:12px">Due <input type="date" id="plNewDue" value="" style="flex:none;min-width:0" title="Due date (turns red/yellow as it gets close)"></label><select id="plNewPri" title="Priority"><option value="">Priority</option>' + PL_PRI.map(p => '<option>' + p + '</option>').join('') + '</select>' +
       '<select id="plNewSec" title="Section">' + plSecOpts(plV.lastSec || '') + '</select><button class="btn" data-pl="add">Add</button><button class="btn light" data-pl="addBacklog">Add to backlog</button></div>' +
     '<div class="bar"><select id="plShow">' + PL_SHOW.map(([v, l]) => '<option value="' + v + '"' + (plV.show === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>' +
       '<input type="date" id="plPick" value="' + (plV.show === 'day' ? (plV.day || today) : '') + '" style="flex:none;min-width:0" title="Pick a day to see its tasks">' +
@@ -3043,7 +3079,6 @@ function renderPlanner(tab){
       '<button class="btn light" id="plReset">Reset filters</button><button class="btn light" data-pls="toggle">Sections</button><button class="btn light" data-collapse="all">Collapse all</button></div>' +
     secPanel + (body || '<div class="empty">No tasks here.</div>');
   syncCollapse(); plKeys();
-  // EP v2.79: New task: Enter = new line, Ctrl+Enter or the button adds (t2-grow)
   const on = (id, f) => { const el = document.getElementById(id); if (el) el.onchange = () => { f(el.value); render(); }; };
   on('plShow', v => { plV.show = v; if (v === 'day' && !plV.day) plV.day = today; }); on('plPri', v => { plV.pri = v; }); on('plSort', v => { plV.sort = v; }); on('plDay', v => { plV.day = v || today; }); on('plPick', v => { plV.day = v || today; plV.show = v ? 'day' : 'upcoming'; }); on('plGroup', v => { plV.group = v; });
   const ns = document.getElementById('plNewSec'); if (ns) ns.onchange = () => { if (ns.value !== '__new'){ plV.lastSec = ns.value; return; }
