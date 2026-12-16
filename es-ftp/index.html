@@ -74,7 +74,7 @@ td.miss{background:#fdecec;color:#8a1c1c}
 
   <section class="box" data-step="ns1">
     <div class="sh"><input type="checkbox" id="c-ns1"><label for="c-ns1"><span class="app">NetSuite</span><h2>Set the status to Need to Upload</h2></label>
-      <button class="btn light" type="button" data-open="netsuite">Open NetSuite</button></div>
+      <a class="btn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://5263233.app.netsuite.com/app/site/hosting/scriptlet.nl?script=3566&amp;deploy=1&amp;compid=5263233&amp;whence=">Open NetSuite</a></div>
   </section>
 
   <section class="box" data-step="files">
@@ -146,18 +146,17 @@ td.miss{background:#fdecec;color:#8a1c1c}
 
   <section class="box" data-step="ns2">
     <div class="sh"><input type="checkbox" id="c-ns2"><label for="c-ns2"><span class="app">NetSuite</span><h2>Mark the request Completed</h2></label>
-      <button class="btn light" type="button" data-open="netsuite">Open NetSuite</button></div>
+      <a class="btn light" style="text-decoration:none" target="_blank" rel="noopener" href="https://5263233.app.netsuite.com/app/site/hosting/scriptlet.nl?script=3566&amp;deploy=1&amp;compid=5263233&amp;whence=">Open NetSuite</a></div>
   </section>
 
-  <details class="box"><summary style="cursor:pointer;font-weight:600">My links</summary>
-    <div class="note">Paste each link once. They're saved only in this browser.</div>
-    <div class="f"><label for="l-netsuite">NetSuite portal</label><input type="url" id="l-netsuite" placeholder="https://"></div>
+  <details class="box"><summary style="cursor:pointer;font-weight:600">EpicStitch link</summary>
+    <div class="note">Paste it once so the Open EpicStitch button works. It's saved only in this browser.</div>
     <div class="f"><label for="l-epicstitch">EpicStitch</label><input type="url" id="l-epicstitch" placeholder="https://"></div>
   </details>
 </div>
 
 <script>
-const VERSION = 'ES v1.01';
+const VERSION = 'ES v1.02';
 const COST = '5.25', MAX_NAME = 44;   // RepSpark: 44 characters including .png
 const $ = id => document.getElementById(id);
 const STEPS = [...document.querySelectorAll('[data-step]')].map(s => s.dataset.step);
@@ -332,7 +331,7 @@ $('pngDl').onclick = () => saveAs(files.png, pngName());
 
 /* ---------- links ---------- */
 const links = store.get(LINKS) || {};
-['netsuite', 'epicstitch'].forEach(k => { $('l-' + k).value = links[k] || ''; $('l-' + k).oninput = e => { links[k] = e.target.value.trim(); store.set(LINKS, links); }; });
+['epicstitch'].forEach(k => { $('l-' + k).value = links[k] || ''; $('l-' + k).oninput = e => { links[k] = e.target.value.trim(); store.set(LINKS, links); }; });
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
   const k = b.dataset.open, u = links[k] || '';
   if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener');
