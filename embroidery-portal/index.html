@@ -549,7 +549,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.85</span></div></div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.86</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -577,11 +577,10 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.85';
+const VERSION = 'EP v2.86';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
-const UPLOAD_URL   = new URL('../es-ftp/', location.href).href;   // EP v2.85: the Approved Logo Upload page (Wholesale)
 const REQUEST_URL  = new URL('/sew-out-approver/request/', location.href).href;    // the Sew-Out Request page (same repo)
 const APPROVER_URL = new URL('/sew-out-approver/netsuite/', location.href).href;   // the NetSuite copy of the Sew-Out Approver (fills itself in from the link)
 const BARRETT_TO = ['Rhobackembroideryteam@barrettdistribution.com', 'carla.gotera@barrettdistribution.com'];
@@ -1161,7 +1160,6 @@ const f = (label, input, full) => '<div class="f' + (full ? ' full' : '') + '"><
 const sel = (field, l, opts) => '<select data-edit="' + field + '" data-id="' + esc(l.id) + '"><option value=""></option>' + opts.map(o => '<option' + (o === l[field] ? ' selected' : '') + '>' + esc(o) + '</option>').join('') +
   (l[field] && !opts.includes(l[field]) ? '<option selected>' + esc(l[field]) + '</option>' : '') + '</select>';
 const inp = (field, l, extra) => '<input data-edit="' + field + '" data-id="' + esc(l.id) + '" value="' + esc(l[field]) + '"' + (extra || '') + '>';
-function uploadLink(l){ const p = new URLSearchParams({logo:l.logo || '', customer:l.account || '', rep:l.rep || ''}); if (l.threadNotes) p.set('thread', l.threadNotes); return UPLOAD_URL + '#' + p.toString().replace(/\+/g, '%20'); }   // EP v2.85
 function requestLink(l){ const p = new URLSearchParams({customer:l.account, logo:l.logo, id:String(l.id)}); if (l.inHand) p.set('inhand', l.inHand); return REQUEST_URL + '#' + p.toString().replace(/\+/g, '%20'); }
 function approverLink(l){
   const p = new URLSearchParams({customer:l.account, logo:l.logo, id:String(l.id), ver:String(l.ver)});
@@ -1247,7 +1245,6 @@ function barConv(l){ const id = esc(l.id), key = l.id + '|bar', shut = !!boxShut
 function sheetBox(l){
   const id = esc(l.id), who = esc(apprContactOf(l) || 'the rep');
   return ebox(5, 'Approval Sheet', '', '<button class="btn small" data-x="appr-open" data-id="' + id + '">&#8599; Open Sew-Out Approver</button>' +
-    (l.dept === 'Wholesale' && l.status === 'Need to Upload' ? ' <a class="btn small" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="' + esc(uploadLink(l)) + '">&#8599; Open upload steps</a>' : '') +   // EP v2.85: Approved Logo Upload page
     '<div class="emb-dim" style="margin:8px 0">Open the Sew-Out Approver to make the approval sheet, then upload the PDF here to email it to ' + who + '.</div>' +
     '<div style="display:flex;align-items:center;gap:6px"><button class="sw-choose" data-x="appr-upload" data-id="' + id + '">Choose File</button><span style="flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere">' + (l.sheetFile ? esc(l.sheetFile) : 'No file chosen') + '</span>' +
     '<button class="btn small" data-x="appr-sent" data-id="' + id + '">Send</button></div>' +

@@ -157,7 +157,7 @@ td.miss{background:#fdecec;color:#8a1c1c}
 </div>
 
 <script>
-const VERSION = 'ES v1.00';
+const VERSION = 'ES v1.01';
 const COST = '5.25', MAX_NAME = 44;   // RepSpark: 44 characters including .png
 const $ = id => document.getElementById(id);
 const STEPS = [...document.querySelectorAll('[data-step]')].map(s => s.dataset.step);
@@ -260,7 +260,7 @@ function draw(){
   if (!touched.reply) $('reply').value = suggestReply();
   $('desc').value = n;
   const left = STEPS.filter(k => !$('c-' + k).checked).length;
-  $('now').textContent = (n || 'No logo yet') + ' · ' + (left ? (STEPS.length - left) + ' of ' + STEPS.length + ' done' : 'All done');
+  $('now').textContent = (n || 'No logo added yet') + ' · ' + (left ? (STEPS.length - left) + ' of ' + STEPS.length + ' steps done' : 'All ' + STEPS.length + ' steps done');
   STEPS.forEach(k => document.querySelector('[data-step="' + k + '"]').classList.toggle('done', $('c-' + k).checked));
   $('slots').innerHTML = [['dst', 'DST'], ['png', 'PNG'], ['pdf', 'PDF']].map(([k, t]) => '<div class="slot"><span class="t">' + t + '</span><span class="n">' + (files[k] ? esc(files[k].name) : '<span style="color:var(--grey)">Not added yet</span>') + '</span>' + (k === 'png' && pngUrl ? '<img class="thumb" alt="Preview of the PNG" src="' + pngUrl + '">' : '') + '</div>').join('');
   drawPng(n); drawRow(n); drawPdf();
@@ -350,7 +350,7 @@ FIELDS.forEach(k => $(k).oninput = () => { touched[k] = !!$(k).value; draw(); sa
 $('logo').oninput = draw; $('logo').onchange = () => { draw(); save(); };
 $('next').onclick = () => { save(); blank(); store.del(LAST); draw(); window.scrollTo(0, 0); };
 
-/* ---------- start: the Embroidery Portal sends the logo after the # (never sent to the website) ---------- */
+/* ---------- start: a link can carry the logo after the # (never sent to the website); nothing links here yet ---------- */
 function fromLink(){
   const p = new URLSearchParams(location.hash.slice(1)), n = clean(p.get('logo')); if (!n) return false;
   $('logo').value = n; restore(n);
