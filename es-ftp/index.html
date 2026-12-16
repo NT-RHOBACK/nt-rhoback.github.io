@@ -20,6 +20,7 @@ h1,h2,.top-bar{font-family:"Futura PT",futura-pt,"Tw Cen MT","Century Gothic","F
 .head>div{max-width:900px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 h1{font-size:22px}
 .now{flex:1;min-width:0;color:var(--grey);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){.head h1{flex:1}.now{order:3;flex:1 0 100%}}
 .page{max-width:900px;margin:0 auto;padding:20px 24px 70px}
 .box{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);padding:16px 18px;margin-bottom:12px}
 .box.done{background:#f6faf6;border-color:#c5e5cb}
@@ -64,7 +65,7 @@ td.miss{background:#fdecec;color:#8a1c1c}
 <div class="head"><div>
   <h1>Approved Logo Upload</h1>
   <div class="now" id="now"></div>
-  <button class="btn light" id="next" type="button">Start next logo</button>
+  <div style="display:flex;gap:8px"><button class="btn light" id="clear" type="button">Clear</button><button class="btn light" id="next" type="button">Start next logo</button></div>
 </div></div>
 
 <div class="page">
@@ -153,7 +154,7 @@ td.miss{background:#fdecec;color:#8a1c1c}
 </div>
 
 <script>
-const VERSION = 'ES v1.04';
+const VERSION = 'ES v1.05';
 const COST = '5.25', MAX_NAME = 44;   // RepSpark: 44 characters including .png
 const $ = id => document.getElementById(id);
 const STEPS = [...document.querySelectorAll('[data-step]')].map(s => s.dataset.step);
@@ -340,6 +341,12 @@ document.querySelectorAll('.pick').forEach(i => i.onchange = e => { const l = [.
 STEPS.forEach(k => $('c-' + k).onchange = () => { draw(); save(); });
 FIELDS.forEach(k => $(k).oninput = () => { touched[k] = !!$(k).value; draw(); save(); });
 $('logo').oninput = draw; $('logo').onchange = () => { draw(); save(); };
+// Clear = wipe this logo, saved progress included. Start next logo = keep this logo's progress and move on.
+$('clear').onclick = () => {
+  if (!confirm('Clear everything for ' + (logo() || 'this logo') + '? This removes the files, checkmarks, and typing on this page. Your real files are not touched.')) return;
+  if (logo()) store.del(KEY + logo().toLowerCase());
+  store.del(LAST); blank(); draw(); window.scrollTo(0, 0);
+};
 $('next').onclick = () => { save(); blank(); store.del(LAST); draw(); window.scrollTo(0, 0); };
 
 /* ---------- start: a link can carry the logo after the # (never sent to the website); nothing links here yet ---------- */
