@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
 <title>Rhoback — Embroidery Management System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2329304E'/%3E%3Cpath d='M22 9H11v14h11M11 16h9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 /* Rhoback brand kit (same as the live portal): Admiral Navy, Old Glory Red, Steel text, #E8ECF0 borders.
    Fonts: Futura PT for headings + tab names, Aptos for body text, tables, and forms (Segoe UI backup). */
@@ -549,7 +550,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.86</span></div></div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.87</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -577,7 +578,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.86';
+const VERSION = 'EP v2.87';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
