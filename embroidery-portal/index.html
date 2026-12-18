@@ -545,12 +545,19 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 .tbl td{border-bottom:1px solid #E8ECF0}
 .tbl tr:last-child td{border-bottom:none}
 .tblwrap .empty{padding:14px 16px;color:var(--grey);font-size:13px;border:none;background:#fff;text-align:left}
+.img-rej{color:#a61b1b;font-weight:600;font-size:12px}
+.sw-line{border:1px solid #e3e6ee;border-radius:8px;padding:8px 10px;margin:0 0 10px;font-size:13px;background:#fafbfd}
+.sw-line-hd{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#29304E;margin-bottom:4px}
+.sw-line-row{padding:3px 0;border-top:1px solid #eef0f5}.sw-line-row:first-of-type{border-top:0}
+.sw-st{font-weight:600}.sw-st.rej{color:#a61b1b}.sw-st.ok{color:#1E8C3A}.sw-st.pend{color:#9a6700}.sw-st.old{color:#6b7280;font-weight:400}
+.rej-opts{margin-top:6px}.fu-box label.rej-opt{display:flex;align-items:center;gap:6px;margin:3px 0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:inherit;word-break:break-all}.f .rej-opt input, .emb-card .rej-opt input{flex:none;width:auto !important;margin:0;padding:0}
+.rej-files{border:1px solid #e3e6ee;border-radius:6px;padding:4px 8px;margin-top:4px;max-height:160px;overflow:auto}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.87</span></div></div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.88</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -578,7 +585,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.87';
+const VERSION = 'EP v2.88';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -603,7 +610,7 @@ const AUTO = 'System (auto)';   // who, for moves the portal makes on its own
 const STATUS_COLORS = {
   'New Request':       {title:'#5b3a8e', bg:'#5b3a8e', fg:'#ffffff'},
   'Digitizing':        {title:'#0f766e', bg:'#d2f0ec', fg:'#0f5f58'},
-  'Need to Request Sew Out': {title:'#ea580c', bg:'#fed7aa', fg:'#9a3412'},   // EP v2.25: ready for a sew-out, not requested yet
+  'Needs Sew Out': {title:'#ea580c', bg:'#fed7aa', fg:'#9a3412'},   // EP v2.25: ready for a sew-out, not requested yet
   'Pending Sew Out':   {title:'#d9822b', bg:'#fdeee2', fg:'#a35a1f'},
   'Review Sew Out':    {title:'#c25e00', bg:'#f6b26b', fg:'#4a2a00'},
   'Sent for Approval': {title:'#3b8fd0', bg:'#e6f3fc', fg:'#1f6fa8'},
@@ -619,7 +626,7 @@ const TODO_OFF = true;   // EP v2.10: no To Do tab, no To Do strip on logo cards
 const TABS = [
   {key:'dashboard', title:'Dashboard',     sub:'Every open logo with an In Hand Date 30 days away or less (or past), or past its due time (red Submitted date).', focus:true},
   {key:'queue',     title:'Queue',          sub:'New Request, Digitizing, and Waiting on Reply.', sections:['New Request','Digitizing','Waiting on Reply']},
-  {key:'barrett',   title:'Barrett Queue',  sub:'Sew-outs: ones you still need to request, and the ones at Barrett.', sections:['Need to Request Sew Out','Review Sew Out','Pending Sew Out'], extra:{h:'Sew-Out Photo', f:'photo'}, defaultSort:'ih'},
+  {key:'barrett',   title:'Barrett Queue',  sub:'Sew-outs: ones you still need to request, and the ones at Barrett.', sections:['Needs Sew Out','Review Sew Out','Pending Sew Out'], extra:{h:'Sew-Out Photo', f:'photo'}, defaultSort:'ih'},
   {key:'approvals', title:'Approvals / Upload', label:'Approvals / Upload', sub:'Sent for Approval (approval sheet sent to the rep) and Need to Upload (approved: upload to EpicStitch + FTP, or send the files, depending on the department).', sections:['Sent for Approval','Send Invoice','Need to Upload'],
      extra:{h:'Sheet Sent', f:'sentDate'}, extraBySection:{'Send Invoice':{h:'Approved', f:'approvedDate'}, 'Need to Upload':{h:'Approved', f:'approvedDate'}}, extraMixed:{h:'Sent / Approved', f:'sentOrApproved'}},
   {key:'accounts',  title:'Accounts', sub:'', accounts:true},   // EP v2.04
@@ -652,7 +659,7 @@ const FOCUS_LIMIT = 10;   // Today's Focus shows this many, then "Show all" (EP 
 // Turnaround (EP v1.29): how far away the In Hand Date is when the clock starts sets how fast it's due (weekends don't count):
 // 30 days or less (or past) RUSH 24 business hours, 31-45 IMPORTANT 72, 46+ (or no date) STANDARD 5 business days.
 // The clock runs until Sent for Approval or Waiting on Reply, and starts over when the logo moves back (Need to Upload, Completed, Archive keep it stopped).
-const CLOCK_RUN = ['New Request','Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out'];
+const CLOCK_RUN = ['New Request','Digitizing','Needs Sew Out','Pending Sew Out','Review Sew Out'];
 const TIERS = [{max:30, name:'RUSH', cls:'red', hrs:24}, {max:45, name:'IMPORTANT', cls:'yellow', hrs:72}, {max:Infinity, name:'STANDARD', cls:'std', hrs:120}];
 const PRI_LEVELS = ['Rush','Important','Standard'];   // EP v2.80: same order as TIERS (Collegiate, Mainline, Custom)
 function clockStart(l){   // the latest move back into the queue, or when it was submitted
@@ -693,7 +700,7 @@ function log(l, kind, what, by){ DB.history.push({ts:nowStamp(), id:l.id, logo:l
 // EP v2.12 (updates doc Parts 4-5): claiming; Assigned To and Logo Status follow the status
 const CLAIMER = 'Noelle Thompson';   // only me in this portal
 const PEOPLE = ['Noelle Thompson', 'Jette Wade', 'Bryana Kramer'];
-const WORKFLOW = ['Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Need to Upload'];
+const WORKFLOW = ['Digitizing','Needs Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Need to Upload'];
 // EP v2.22: who gets the approval sheet and approves it
 const apprContactOf = l => l.apprContact || (l.dept === 'Special Projects' ? 'Elizabeth' : l.rep) || '';
 function assignFor(l, st){ return st === 'Digitizing' ? 'QDigitizing' : st === 'Pending Sew Out' ? 'Barrett' : (st === 'Sent for Approval' || st === 'Waiting on Reply') ? apprContactOf(l) : DONE.includes(st) ? 'No one' : (l.claimedBy || ''); }
@@ -1145,7 +1152,7 @@ function columns(tab, section){
     cols.push({k:'sentOrApproved', h:extra.h, v:l => pickD(l) || '', td:l => dateOnly(pickD(l))});
   } else if (extra && extra.f === 'photo'){
     cols.push({k:'sewSent', h:'Sew-Out Sent', v:l => sentStamp(l), td:l => !sentStamp(l) ? '<span class="muted">&mdash;</span>' : '<span class="dtp ' + (sewLateLevel(l) || 'plain') + '">' + sentText(l) + '</span>' + (sewLate(l) ? ' <span class="dtp ' + sewLateLevel(l) + '">Late</span>' : '')});   // EP v2.34
-    cols.push({k:'photo', h:extra.h, v:l => photoIn(l) ? 1 : sewLateLevel(l) === 'red' ? -2 : sewLate(l) ? -1 : 0, td:l => l.status === 'Need to Request Sew Out' ? '<span class="muted">&mdash;</span>' : photoIn(l) ? '<span class="img-ok">&#10003; Uploaded</span>' : sewLate(l) ? '<span class="dtp ' + sewLateLevel(l) + '">Late</span>' : '<span class="img-pend">Pending</span>'});
+    cols.push({k:'photo', h:extra.h, v:l => photoIn(l) ? 1 : sewLateLevel(l) === 'red' ? -2 : sewLate(l) ? -1 : 0, td:l => l.status === 'Needs Sew Out' ? (openRej(l, 'sewRejects') ? '<span class="img-rej">&#10007; Rejected</span>' : '<span class="muted">&mdash;</span>') : photoIn(l) ? '<span class="img-ok">&#10003; Uploaded</span>' : sewLate(l) ? '<span class="dtp ' + sewLateLevel(l) + '">Late</span>' : '<span class="img-pend">Pending</span>'});
   } else if (extra){
     cols.push({k:extra.f, h:extra.h, v:l => l[extra.f] || '', td:l => dateOnly(l[extra.f])});
   }
@@ -1203,10 +1210,30 @@ async function photoLoad(){ for (const im of document.querySelectorAll('img[data
 async function sendPhoto(l, win){ const ph = sewPhoto(l); if (!win || !ph || !dirHandle || !(await permOk(dirHandle, false))) return;   // into the Sew-Out Approver, the same way the live portal does it
   let dataUrl; try { const fl = await getFile(l, ph.name); dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(fl); }); } catch(e){ return; }
   let n = 0; const send = () => { try { win.postMessage({type:'rhoback-sewout-photo', requestId:String(l.id), name:ph.name, dataUrl}, location.origin); } catch(e){} if (++n < 10) setTimeout(send, 1000); }; send(); }
+// EP v2.88: every sew-out sent to Barrett, newest first, with its date and time, photo, and Rejected / Approved / Pending
+function sewList(l){ const hist = DB.history.filter(x => x.id === l.id && x.kind === 'Email' && /^Sew-out request sent to Barrett/.test(x.what)).map(x => x.ts.slice(0, 16)).sort();
+  const cur = sentStamp(l).slice(0, 16), rj = (l.sewRejects || []).filter(r => !r.undone);
+  let sends = [...new Set(hist.concat(rj.map(r => (r.sent || '').slice(0, 16)).filter(Boolean)))].sort();
+  if (cur){ sends = sends.filter(t => t.slice(0, 10) !== cur.slice(0, 10) || t === cur); if (!sends.includes(cur)) sends.push(cur); sends.sort(); }
+  const imgs = (l.files || []).filter(f => !f.msg && IMG_RE.test(f.name));
+  return sends.map((t, i) => { const next = sends[i + 1] || '9999', last = i === sends.length - 1;
+    const r = rj.filter(x => (x.sent || '').slice(0, 16) === t || (!x.sent && x.at >= t && x.at < next)).pop();
+    const ok = DB.history.filter(x => x.id === l.id && x.kind === 'Status' && x.what === 'Sew-out photo approved' && x.ts.slice(0, 16) >= t && x.ts.slice(0, 16) < next).pop();
+    const ph = r && r.photo ? imgs.find(f => f.name === r.photo) : imgs.filter(f => (f.added || '') >= t.slice(0, 10) && (f.added || '') < next.slice(0, 10)).pop();
+    const st = r ? {k:'rej', t:'Rejected ' + fmt(r.at) + ' ' + time12(r.at) + (r.why ? ': ' + r.why : '')}
+      : last && sewOk(l) ? {k:'ok', t:'Approved ' + fmt(sewOk(l).at) + ' ' + time12(sewOk(l).at)} : !last && ok ? {k:'ok', t:'Approved ' + fmt(ok.ts) + ' ' + time12(ok.ts)}
+      : last ? (photoIn(l) ? {k:'pend', t:'Photo uploaded, waiting on review'} : {k:'pend', t:'Pending (no photo yet)'}) : {k:'old', t:'Replaced by a new request'};
+    return {n:i + 1, sent:t, photo:ph ? ph.name : '', st}; }).reverse(); }
+function sewLine(l){ const a = sewList(l); if (!a.length) return '';
+  return '<div class="sw-line"><div class="sw-line-hd">Sew-outs (' + a.length + ')</div>' + a.map(s => '<div class="sw-line-row">' +
+    '<b>Sew-out ' + s.n + '</b> <span class="emb-dim">&middot; sent ' + fmt(s.sent) + ' ' + time12(s.sent) + '</span>' +
+    ' <span class="sw-st ' + s.st.k + '">' + (s.st.k === 'rej' ? '&#10007; ' : s.st.k === 'ok' ? '&#10003; ' : '') + esc(s.st.t) + '</span>' +
+    (s.photo ? ' <a href="#" data-x="file-dl" data-id="' + esc(l.id) + '" data-name="' + esc(s.photo) + '">&#128247; ' + esc(s.photo) + '</a>' : '') + '</div>').join('') + '</div>'; }
 function sewBox(l){
   const id = esc(l.id), sent = sentStamp(l), open = !!sewOpen[l.id]; let h = '';
-  if (sent && !open) h = '<div class="emb-ok" style="margin-top:0">&#10003; Sent to Barrett on ' + fmt(sent) + '</div><button class="btn light small" data-x="sew-tog" data-id="' + id + '">Start a new request</button>';
-  else { h = '<div class="emb-sew-toggle" data-x="sew-tog" data-id="' + id + '">' + (open ? '&#9662; &nbsp;Hide sew-out request form' : '&#9656; &nbsp;Fill out sew-out request &amp; email preview') + '</div>';
+  const sr0 = openRej(l, 'sewRejects'); h = sewLine(l);   // EP v2.88
+  if (sent && !open && !sr0) h += '<div class="emb-ok" style="margin-top:0">&#10003; Sent to Barrett on ' + fmt(sent) + '</div><button class="btn light small" data-x="sew-tog" data-id="' + id + '">Start a new request</button>';
+  else { h += '<div class="emb-sew-toggle" data-x="sew-tog" data-id="' + id + '">' + (open ? '&#9662; &nbsp;Hide sew-out request form' : '&#9656; &nbsp;Fill out sew-out request &amp; email preview') + '</div>';
     if (open){ const x = sewF(l), m = sewMail(l), lab = t => '<label class="sw-lbl">' + t + '</label>';
       const opts = g => SEW_OPTS[g].map(o => '<button type="button" class="sw-opt' + (x[g] === o[0] ? ' on' : '') + '" data-x="sew-pick" data-id="' + id + '" data-g="' + g + '" data-v="' + o[0] + '"><span class="sw-dot"></span><span style="' + o[2] + 'padding:1px 3px">' + esc(o[1]) + '</span></button>').join('');
       h += '<div class="emb-dim" style="margin:8px 0 0">Fill this in, check the email, then send it to Barrett with the DST and color card.</div>' +
@@ -1221,7 +1248,7 @@ function sewBox(l){
   h += '<div class="emb-grid sw-foot">' + ef('Sent to Barrett', sent ? '<div style="display:flex;gap:6px"><input type="datetime-local" id="sentAt-' + id + '" value="' + esc(sent.slice(0, 10) + 'T' + (sent.slice(11, 16) || '00:00')) + '"><button class="btn light small" style="flex:none;white-space:nowrap" data-x="sent-save" data-id="' + id + '">Save</button></div>' : '<div class="emb-val emb-dim">Not sent yet</div>') +
     ef('Sew-out image', photoIn(l) ? '<div class="emb-ok">&#10003; Uploaded</div>' : '<div class="emb-val emb-dim">Pending</div>') + '</div>';
   const sr = openRej(l, 'sewRejects'), ph = sewPhoto(l), ok = sewOk(l);
-  if (sr) h += '<div style="margin-top:10px;color:#a61b1b;font-weight:600;font-size:13px">&#10007; Rejected by Noelle Thompson &middot; ' + fmt(sr.at) + ' ' + time12(sr.at) + ': ' + esc(sr.why) + '</div><button class="btn light small" style="margin-top:6px" data-x="rej-undo" data-id="' + id + '" data-k="sew">&#8630; Undo</button>';
+  if (sr) h += '<div style="margin-top:10px;color:#a61b1b;font-weight:600;font-size:13px">&#10007; Sew-out rejected by Noelle Thompson &middot; ' + fmt(sr.at) + ' ' + time12(sr.at) + ': ' + esc(sr.why) + '</div><button class="btn light small" style="margin-top:6px" data-x="rej-undo" data-id="' + id + '" data-k="sew">&#8630; Undo</button>';
   else if (photoIn(l)) h += '<div class="sw-photo"><div class="sw-photo-hd">Review sew-out photo</div><div class="sw-photo-bd"><div class="sw-photo-im">' + (ph ? '<img data-photo="' + esc(ph.name) + '" data-id="' + id + '" alt="Sew-out photo"' + (photoUrl[l.id + '|' + ph.name] ? ' src="' + photoUrl[l.id + '|' + ph.name] + '"' : '') + '>' : '<div class="emb-dim">Add the photo in Files to see it here.</div>') + '</div><div style="min-width:0;flex:1">' +
     (ok ? '<div class="emb-ok" style="margin-top:0;font-size:14px">&#10003; Approved by ' + esc(ok.by) + ' &middot; ' + fmt(ok.at) + ' ' + time12(ok.at) + '</div><div class="emb-dim">Next: add it to the Sew-Out Approver and send the approval sheet below.</div><div style="margin:6px 0"><button class="btn small" data-x="photo-appr" data-id="' + id + '">&#8599; Open Sew-Out Approver with photo</button></div><button class="btn light small" data-x="sew-unok" data-id="' + id + '">&#8630; Undo approval</button>'
       : '<button class="btn small" data-x="sew-ok" data-id="' + id + '">&#10003; Approve</button> <button class="emb-btn-del" style="padding:6px 12px" data-x="rej-open" data-id="' + id + '" data-k="sew">&#10007; Reject</button>' + (rejOpen[l.id + '|sew'] ? rejBox(l, 'sew') : '')) +
@@ -1277,13 +1304,16 @@ function apprExtra(l){ const id = esc(l.id), rs = apprRems(l), due = l.status ==
 const openRej = (l, k) => { const a = l[k] || [], x = a[a.length - 1]; return x && x.open ? x : null; };   // EP v2.61: the rejection that's showing now
 const closeRej = (l, k) => { const x = openRej(l, k); if (x) x.open = false; };
 let rejOpen = {};   // EP v2.59: reject forms (sew = I don't approve the sew-out; cust = the customer rejected the logo)
+function rejMailBox(l){ const id = esc(l.id), fs = (l.files || []).filter(f => !f.msg);   // EP v2.88: email Barrett, like the live portal's Send back to Barrett
+  return '<div class="rej-opts"><label class="rej-opt"><input type="checkbox" class="rej-bmail" data-id="' + id + '" checked> Email Barrett (opens Outlook)</label></div>' +
+    (fs.length ? '<div class="emb-dim" style="margin-top:6px">Send files with it (optional)</div><div class="rej-files">' + fs.map(f => '<label class="rej-opt"><input type="checkbox" class="rej-att" data-id="' + id + '" value="' + esc(f.name) + '"> ' + esc(f.name) + '</label>').join('') + '</div>' : ''); }
 function rejBox(l, kind){ const id = esc(l.id), sew = kind === 'sew', who = apprContactOf(l) || l.rep || 'the rep';
-  if (!rejOpen[l.id + '|' + kind]) return '<div class="btns" style="margin-top:8px"><button class="btn light small" data-x="rej-open" data-id="' + id + '" data-k="' + kind + '">&#10007; ' + (sew ? 'Sew-out not approved' : 'Customer rejected') + '&hellip;</button></div>';
-  return '<div class="f fu-box" style="margin-top:8px"><label>' + (sew ? 'Sew-out not approved' : 'Customer rejected') + '</label>' +
+  if (!rejOpen[l.id + '|' + kind]) return '<div class="btns" style="margin-top:8px"><button class="btn light small" data-x="rej-open" data-id="' + id + '" data-k="' + kind + '">&#10007; ' + (sew ? 'Reject sew-out' : 'Customer rejected') + '&hellip;</button></div>';
+  return '<div class="f fu-box" style="margin-top:8px"><label>' + (sew ? 'Reject sew-out' : 'Customer rejected') + '</label>' +
     '<textarea class="emb-in rej-in" data-id="' + id + '" data-k="' + kind + '" placeholder="' + (sew ? 'Why (required)' : 'What they want changed (required)') + '&hellip;"></textarea>' +
-    (sew ? '<div class="snz"><span class="emb-dim">Next:</span><label class="chk" style="display:inline-flex;align-items:center;gap:4px;margin:0 0 0 10px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:inherit"><input type="radio" name="rejTo-' + id + '" value="Digitizing" checked> Back to Digitizing</label><label class="chk" style="display:inline-flex;align-items:center;gap:4px;margin:0 0 0 10px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:inherit"><input type="radio" name="rejTo-' + id + '" value="Need to Request Sew Out"> New sew-out request</label></div>'
+    (sew ? '<div class="rej-opts"><div class="emb-dim">Next:</div><label class="rej-opt"><input type="radio" name="rejTo-' + id + '" value="Needs Sew Out" checked> Needs Sew Out (new sew-out request)</label><label class="rej-opt"><input type="radio" name="rejTo-' + id + '" value="Digitizing"> Back to Digitizing</label></div>' + rejMailBox(l)
          : '<div class="snz"><span class="emb-dim">Next: back to New Request.</span><label class="chk" style="display:inline-flex;align-items:center;gap:4px;margin:0 0 0 10px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:inherit"><input type="checkbox" class="rej-mail" data-id="' + id + '" checked> Email ' + esc(who) + ' (opens Outlook)</label></div>') +
-    '<div class="btns"><button class="btn light small" data-x="rej-x" data-id="' + id + '">Cancel</button><button class="btn small" data-x="rej-save" data-id="' + id + '" data-k="' + kind + '">' + (sew ? 'Mark not approved' : 'Mark customer rejected') + '</button></div>' +
+    '<div class="btns"><button class="btn light small" data-x="rej-x" data-id="' + id + '">Cancel</button><button class="btn small" data-x="rej-save" data-id="' + id + '" data-k="' + kind + '">' + (sew ? 'Reject sew-out' : 'Mark customer rejected') + '</button></div>' +
     '<div class="note">' + (sew ? 'Saved in History with the date and time. Reps never see sew-outs.' : 'Saved in Communication and History with the date and time.') + ' Revisions doesn&rsquo;t go up on its own (it isn&rsquo;t always a revision); change it by hand if it is one.</div></div>'; }
 // EP v2.05: the logo card, laid out like the live portal's
 const ebox = (num, title, right, body) => '<div class="emb-box"><div class="emb-box-hd">' + (num ? '<span class="emb-box-num">' + num + '</span>' : '') + '<span class="emb-box-title">' + title + '</span>' + (right ? '<span class="emb-box-right">' + right + '</span>' : '') + '</div><div class="emb-box-bd">' + body + '</div></div>';
@@ -1519,9 +1549,13 @@ document.addEventListener('click', async e => {
     log(l, 'Status', (sew ? 'Sew-out not approved undone' : 'Rejection undone (was rejected by ' + r.from + ')') + ': ' + r.why); setStatus(l, back, ME); touch(); openLogo(l); toast('Undone. It&rsquo;s back in ' + esc(back) + '.'); return; }
   if (act === 'rej-save'){ const kind = x.dataset.k, ta = document.querySelector('.rej-in[data-id="' + l.id + '"][data-k="' + kind + '"]'), why = ta ? ta.value.trim() : '', n = nowStamp();
     if (!why){ toast(kind === 'sew' ? 'Type why first.' : 'Type what they want changed first.'); return; }
-    if (kind === 'sew'){ const r = document.querySelector('input[name="rejTo-' + l.id + '"]:checked'), to = r ? r.value : 'Digitizing';
-      (l.sewRejects = l.sewRejects || []).push({at:n, by:ME, why, to, sent:sentStamp(l), from:l.status, open:true});
-      log(l, 'Status', 'Sew-out not approved (marked by ' + ME + '): ' + why); setStatus(l, to, ME); rejOpen = {}; touch(); openLogo(l); toast('Sew-out not approved. Moved to ' + esc(to) + '.'); return; }
+    if (kind === 'sew'){ const r = document.querySelector('input[name="rejTo-' + l.id + '"]:checked'), to = r ? r.value : 'Needs Sew Out';
+      const bm = document.querySelector('.rej-bmail[data-id="' + l.id + '"]'), mailB = !!(bm && bm.checked), files = [...document.querySelectorAll('.rej-att[data-id="' + l.id + '"]:checked')].map(c => c.value);   // EP v2.88
+      (l.sewRejects = l.sewRejects || []).push({at:n, by:ME, why, to, sent:sentStamp(l), from:l.status, open:true, photo:(sewPhoto(l) || {}).name || '', mailed:mailB, files});
+      log(l, 'Status', 'Sew-out rejected (marked by ' + ME + '): ' + why); setStatus(l, to, ME); rejOpen = {}; delete sewOpen[l.id]; touch(); openLogo(l);
+      if (mailB){ log(l, 'Email', 'Sew-out rejected email opened in Outlook: to Barrett' + (files.length ? ' (' + files.join(', ') + ')' : ''));
+        openMail('mailto:' + BARRETT_TO.join(',') + '?cc=' + encodeURIComponent(BARRETT_CC.join(',')) + '&subject=' + encodeURIComponent(sewMail(l).subject) + '&body=' + encodeURIComponent('Hi Barrett team,\n\nThe sew-out for ' + l.logo + ' (' + reqNo(l) + ') needs another look:\n' + why + '\n\nThank you!')); }
+      toast('Sew-out rejected. Moved to ' + esc(to) + '.' + (mailB && files.length ? ' Attach ' + esc(files.join(', ')) + ' in Outlook.' : ''), 9000); return; }
     const who = apprContactOf(l) || l.rep || 'the rep', mail = document.querySelector('.rej-mail[data-id="' + l.id + '"]'), send = !!(mail && mail.checked);
     (l.custRejects = l.custRejects || []).push({at:n, by:ME, from:who, why, was:l.status, open:true});
     (l.comms = l.comms || []).push({id:'M' + Date.now().toString(36), ts:n, by:ME, text:'Customer rejected (from ' + who + '): ' + why, replies:[], resolved:false});
@@ -2538,7 +2572,7 @@ function renderAccounts(tab){
   document.querySelectorAll('#page tr[data-acct]').forEach(tr => tr.onclick = () => { msearch = tr.dataset.acct; const ms = document.getElementById('msearch'); if (ms) ms.value = msearch; render(); });
 }
 // ================= EP v2.17: Reports tab (updates doc Part 18). Only in Noelle's portal. Uses the status changes and dates already saved in History. =================
-const RP_STATUSES = ['New Request','Digitizing','Need to Request Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Need to Upload'];
+const RP_STATUSES = ['New Request','Digitizing','Needs Sew Out','Pending Sew Out','Review Sew Out','Sent for Approval','Waiting on Reply','Send Invoice','Need to Upload'];
 const RP_TEAM = ['Noelle Thompson','Jette Wade','Bryana Kramer'];
 const RP_HOLDERS = [['all','Everyone together'], ['team','Embroidery team (me, Jette, Bryana)'], ['QDigitizing','QDigitizing'], ['Barrett','Barrett'], ['rep','Sales rep']];
 let rpt = {mode:'month', month:'', from:'', to:'', dept:'', person:'', holder:'all', preview:false, to_:''};
@@ -2819,14 +2853,14 @@ function plBox(t){
 function td2Live(day){
   const of = st => DB.logos.filter(l => l.status === st).sort(td2Sort).map(td2Line);
   return {'Request digitization': DB.logos.filter(l => l.status === 'New Request' && l.type === 'Digitize').sort(td2Sort).map(td2Line),
-    'Request sew out': DB.logos.filter(l => (l.status === 'New Request' && l.type !== 'Digitize') || l.status === 'Need to Request Sew Out').sort(td2Sort).map(td2Line),   // EP v2.25
+    'Request sew out': DB.logos.filter(l => (l.status === 'New Request' && l.type !== 'Digitize') || l.status === 'Needs Sew Out').sort(td2Sort).map(td2Line),   // EP v2.25
     'Review Barrett Sew Out': of('Review Sew Out'), 'Add to ES/FTP': of('Need to Upload'),
     'Other': of('Send Invoice').map(x => ({l:x.l, text:(x.l.feeWaived ? 'Send the digitizing fee email (fee waived): ' : 'Send the digitizing fee invoice: ') + x.text})).concat(plFor(day).map(t => ({pl:t, text:t.text, subs:(t.subs || []).map(plSub).map(s => s.t)}))),
     'Check on digitization': of('Digitizing'), 'Check on Sew out requests': of('Pending Sew Out')};
 }
 // EP v2.33: Lock list. Saves the list as it is, so it doesn't change as logos move; logos that moved on since show crossed off.
 function td2InSec(l, sec){ if (!l) return false; const s = l.status;
-  return sec === 'Request digitization' ? s === 'New Request' && l.type === 'Digitize' : sec === 'Request sew out' ? (s === 'New Request' && l.type !== 'Digitize') || s === 'Need to Request Sew Out'
+  return sec === 'Request digitization' ? s === 'New Request' && l.type === 'Digitize' : sec === 'Request sew out' ? (s === 'New Request' && l.type !== 'Digitize') || s === 'Needs Sew Out'
     : sec === 'Review Barrett Sew Out' ? s === 'Review Sew Out' : sec === 'Add to ES/FTP' ? s === 'Need to Upload' : sec === 'Check on digitization' ? s === 'Digitizing'
     : sec === 'Check on Sew out requests' ? s === 'Pending Sew Out' : sec === 'Other' ? s === 'Send Invoice' : false; }
 function td2Lock(day){ const live = td2Live(day), secs = {}; TD2_SECS.forEach(s => { secs[s] = live[s].filter(x => !x.pl).map(x => ({id:x.l ? x.l.id : '', text:x.text})); });
@@ -3111,7 +3145,8 @@ function workedToday(){ const day = todayIso(), t = DB.history.filter(h => h.ts.
   const sub = h => h.kind === 'File' && added[h.id] && Math.abs(new Date(h.ts) - new Date(added[h.id])) < 60000;   // files that came with a new request
   return new Set(t.filter(h => h.by === ME && h.kind !== 'Added' && !sub(h)).map(h => h.id)); }
 const todayCtl = n => '<select id="todayF" title="Worked on = you moved it, sent something, added a note or file, or changed a field today"' + (state.hideToday ? ' style="border-color:var(--navy);font-weight:600"' : '') + '><option value="">All requests</option><option value="1"' + (state.hideToday ? ' selected' : '') + '>Not worked on today' + (state.hideToday ? ' (' + n + ' hidden)' : '') + '</option></select>';
-function render(){ renderMain(); bulkBar(); photoLoad(); }   // EP v2.24
+function nsoMigrate(){ let n = 0; DB.logos.forEach(l => { if (l.status === 'Need to Request Sew Out'){ l.status = 'Needs Sew Out'; n++; } }); return n; }   // EP v2.88: renamed from Need to Request Sew Out
+function render(){ if (nsoMigrate()) touch(); renderMain(); bulkBar(); photoLoad(); }   // EP v2.24
 function renderMain(){
   refreshToday(); { const n1 = barAutoFollow(), n2 = apprAutoRemind(); if (n1 || n2) touch(); } if (tdReady() && (plMigrate() | plRollover() | plHistFix())) touch(); renderNotifs();   // EP v2.36: planner   // EP v2.14 / v2.15
   if (!TODO_OFF && tdApprovalCheck()) touch();
