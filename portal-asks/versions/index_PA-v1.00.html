@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal Asks</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2329304E'/%3E%3Cpath d='M9 10l2 2 4-4M9 17l2 2 4-4M18 10h6M18 17h6M9 24h15' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#29304E;--navy2:#3b4470;--red:#C1273B;--page:#f5f6f8;--card:#fff;--ink:#1b2033;--ink2:#5d6475;--ink3:#8b91a0;--line:#e3e6ee;
+  --good:#1E8C3A;--good-soft:#e5f4e8;--warn:#9a6700;--warn-soft:#fff3d6;--blue:#1b64be;--blue-soft:#e8f1fc;--radius:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 Aptos,"Segoe UI",system-ui,sans-serif}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
+.topin{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:19px;letter-spacing:.01em}
+.brand small{font-weight:400;opacity:.7;font-size:13px;margin-left:8px}
+.vbadge{font-size:11px;border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:1px 8px;opacity:.85}
+.spacer{flex:1}
+.pill{font-size:13px;display:flex;align-items:center;gap:6px;opacity:.95}
+.dot{width:8px;height:8px;border-radius:50%;background:#aab}
+.dot.ok{background:#4ade80}.dot.bad{background:#f87171}.dot.busy{background:#fbbf24}
+.search{border:0;border-radius:8px;padding:7px 11px;width:250px;background:#fff;color:var(--ink)}
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:56px;z-index:9}
+.tabsin{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;gap:2px;overflow-x:auto}
+.tab{border:0;background:none;padding:11px 13px 9px;color:var(--ink2);border-bottom:3px solid transparent;font-weight:600;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--navy);border-bottom-color:var(--red)}
+.cnt{font-size:12px;font-weight:600;background:#eef0f5;color:var(--ink2);border-radius:20px;padding:0 7px;margin-left:5px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 6px}
+.bar h1{font-size:22px;margin:0 12px 0 0;color:var(--navy)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:5px 11px;color:var(--ink2);border-left:1px solid var(--line);font-size:13px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--navy);color:#fff;font-weight:600}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;color:var(--ink);font-size:14px}
+.btn:hover{border-color:#c3c8d4}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:2px 9px;font-size:13px}
+.btn.link{border:0;background:none;color:var(--blue);padding:0;font-size:13px}
+.sub{color:var(--ink2);font-size:13px;margin:0 0 14px}
+.hide{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:14px}
+.connect{padding:28px;text-align:center;margin-top:40px}
+.connect h2{color:var(--navy);margin:0 0 8px}
+.portalh{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--red);margin:26px 0 8px}
+.sech{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sec.shut .sech{border-bottom:0}
+.sech .chev{color:var(--ink3);width:12px;flex:none}
+.sech h2{font-size:16px;margin:0;color:var(--navy)}
+.prog{width:90px;height:6px;background:#eef0f3;border-radius:3px;overflow:hidden;flex:none}
+.prog div{height:100%;background:var(--good)}
+.secnote{font-size:12px;color:var(--ink2);padding:8px 16px 0;white-space:pre-line}
+.secnote summary{cursor:pointer;color:var(--ink3)}
+.secbody{padding:4px 16px 12px}
+.sec.shut .secbody,.sec.shut .secnote{display:none}
+.ask{display:flex;gap:10px;padding:9px 0;border-top:1px solid #eef0f5;align-items:flex-start}
+.kids>.ask:first-child,.secbody>.ask:first-child{border-top:0}
+.ask .ck{width:18px;height:18px;margin-top:3px;accent-color:var(--good);cursor:pointer;flex:none}
+.ask .body{flex:1;min-width:0}
+.ask .txt{white-space:pre-wrap;word-wrap:break-word}
+.ask.lvl0>.body>.txt{font-weight:600}
+.ask.done>.body>.txt,.ask.dropped>.body>.txt{text-decoration:line-through;color:var(--ink3)}
+.ask .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--ink3)}
+.ask .acts{flex:none;display:flex;gap:2px;opacity:.35}
+.ask:hover>.acts{opacity:1}
+.ib{border:0;background:none;color:var(--ink2);padding:2px 5px;border-radius:5px;font-size:13px}
+.ib:hover{background:#eef0f5;color:var(--ink)}
+.kids{margin:2px 0 0 4px;padding-left:16px;border-left:2px solid #eef0f5}
+.kids .ask{padding:6px 0}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 6px;background:#fff;color:var(--ink2);cursor:pointer}
+.chip.s-notsent{background:var(--warn-soft);border-color:#f3d58a;color:var(--warn);font-weight:600}
+.chip.s-sent{background:var(--blue-soft);border-color:#bcd6f6;color:var(--blue)}
+.chip.s-prog{background:#efe8fb;border-color:#d7c8f3;color:#5b3aa0}
+.chip.s-done{background:var(--good-soft);border-color:#b9e2c1;color:var(--good)}
+.chip.s-hold,.chip.s-drop{background:#f1f2f5;color:var(--ink3)}
+.chip.p-now{background:#fde8ea;border-color:#f5b8c0;color:var(--red);font-weight:700}
+.chip.p-next{background:var(--warn-soft);border-color:#f3d58a;color:var(--warn);font-weight:600}
+.chip.p-later{background:#f1f2f5;color:var(--ink2)}
+.tag{font-size:11px;border-radius:20px;padding:0 7px;font-weight:700}
+.tag.new{background:var(--red);color:#fff}
+.src{font-size:11px;color:var(--ink3)}
+.kidtog{font-size:12px;color:var(--blue);cursor:pointer;border:0;background:none;padding:0}
+.notes{font-size:13px;background:#fafbfd;border-left:3px solid var(--line);padding:3px 9px;margin-top:5px;color:var(--ink2);white-space:pre-wrap}
+.edit textarea,.edit input,.edit select{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;color:var(--ink)}
+.edit textarea{min-height:64px;resize:vertical}
+.edit label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin:8px 0 3px}
+.edit .row{display:flex;gap:8px;margin-top:8px}
+.addrow{margin-top:8px}
+mark{background:#fff0b3;color:inherit;border-radius:2px}
+.empty{padding:14px 0;color:var(--ink3);font-size:14px}
+.pgroup h3{font-size:14px;margin:18px 0 6px;color:var(--navy)}
+.where{font-size:11px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.modal{position:fixed;inset:0;background:rgba(20,24,40,.45);z-index:40;display:none;align-items:center;justify-content:center;padding:24px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:12px;width:min(760px,96vw);max-height:90vh;display:flex;flex-direction:column}
+.mbox .mh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.mbox .mh h2{margin:0;font-size:17px;color:var(--navy)}
+.mbox .mb{padding:14px 18px;overflow:auto}
+.mbox .mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.mbox textarea{width:100%;min-height:340px;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 Aptos,"Segoe UI",sans-serif}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:50;display:none;max-width:90vw}
+.banner{background:#fff8e6;border:1px solid #f3d58a;border-radius:var(--radius);padding:10px 14px;margin:14px 0;font-size:14px}
+.banner.red{background:#fdecec;border-color:#f3b9b9}
+.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%{background:#fff0b3}100%{background:transparent}}
+</style>
+</head>
+<body>
+<div class="top"><div class="topin">
+  <div class="brand">Portal Asks<small>everything I&rsquo;ve asked for, in one place</small></div><span class="vbadge" id="ver"></span>
+  <div class="spacer"></div>
+  <input class="search hide" id="q" placeholder="&#128269; Search all asks&hellip;">
+  <div class="pill hide" id="savePill"></div>
+</div></div>
+<div class="tabs hide" id="tabs"><div class="tabsin" id="tabsin"></div></div>
+<div class="wrap">
+  <div id="banners"></div>
+  <div class="card connect" id="connectCard">
+    <h2>Connect your Portal Asks Excel</h2>
+    <p class="sub">Pick the folder that has <b>Portal Asks.xlsx</b> in it (Embroidery Binder &rsaquo; 08 Tools &amp; Systems &rsaquo; EMB Hub). Nothing is stored on this website; everything saves to that Excel.</p>
+    <button class="btn primary" id="connectBtn">Connect folder</button>
+    <p class="sub" id="connectMsg" style="margin-top:10px"></p>
+  </div>
+  <div id="main"></div>
+</div>
+<div class="modal" id="modal"><div class="mbox"><div class="mh"><h2 id="mTitle"></h2><div class="spacer"></div><button class="ib" data-act="mclose">&#10005;</button></div><div class="mb" id="mBody"></div><div class="mf" id="mFoot"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const VERSION = 'PA v1.00';
+const XL = 'Portal Asks.xlsx', BK = 'Portal Asks (backup).xlsx';
+const SHEETS = {asks:{name:'Asks', headers:['ID','Parent','Portal','Section','Text','Status','Priority','Order','Source','Added','Notes','Done']},
+  secs:{name:'Sections', headers:['Portal','Section','Order','Note']}, log:{name:'Log', headers:['When','What']}};
+const DEF = {portals:['My portal',"Barrett's portal","Sales reps' portal",'All portals','Logo Library portal','Ideas (not sent yet)','Backlog (later, not now)'],
+  status:['Not sent','Sent to Renée','In progress','Done','On hold','Dropped'], prio:['Now','Next','Later']};
+const ST_CLASS = {'Not sent':'s-notsent','Sent to Renée':'s-sent','In progress':'s-prog','Done':'s-done','On hold':'s-hold','Dropped':'s-drop'};
+const P_CLASS = {Now:'p-now', Next:'p-next', Later:'p-later'};
+const LS_UI = 'portalAsks_ui_v1';
+let dir = null, DATA = null, LISTS = {...DEF}, lastMod = 0, busy = 0, chain = Promise.resolve();
+let UI = Object.assign({view:'all', status:'open', prio:'all', shut:{}, open:{}, q:''}, JSON.parse(localStorage.getItem(LS_UI) || '{}'));
+let editing = null, adding = null;   // editing = row ID; adding = {parent} or {portal, section}
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const nowIso = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+const today = () => nowIso().slice(0, 10);
+const fmtD = s => { if (!s) return ''; const [y, m, d] = String(s).slice(0, 10).split('-'); return m + '/' + d + '/' + y.slice(2); };
+const num = (v, d = 1e9) => { const n = parseFloat(v); return isNaN(n) ? d : n; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function toast(m, ms = 2800){ const t = $('#toast'); t.innerHTML = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms); }
+function saveUI(){ const {q, ...keep} = UI; localStorage.setItem(LS_UI, JSON.stringify(keep)); }
+$('#ver').textContent = VERSION;
+
+/* ---------- folder + Excel ---------- */
+function idb(){ return new Promise((res, rej) => { const r = indexedDB.open('portalAsks', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kvGet(k){ const db = await idb(); return new Promise(res => { const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
+async function kvSet(k, v){ const db = await idb(); return new Promise(res => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); }); }
+async function fileIn(d, name, create = false){ try { return await d.getFileHandle(name, {create}); } catch(e){ return null; } }
+async function useFolder(picked){
+  if (await fileIn(picked, XL)) dir = picked;
+  else { try { const sub = await picked.getDirectoryHandle('EMB Hub'); if (await fileIn(sub, XL)) dir = sub; else return false; } catch(e){ return false; } }
+  await kvSet('dir', picked); return true;
+}
+async function connect(){
+  if (!window.showDirectoryPicker){ $('#connectMsg').textContent = 'Open this page in Edge or Chrome on your computer.'; return; }
+  try { const picked = await window.showDirectoryPicker({id:'portalasks', mode:'readwrite', startIn:'documents'});
+    if (!await useFolder(picked)){ $('#connectMsg').textContent = "That folder doesn't have Portal Asks.xlsx in it. Pick the EMB Hub folder."; return; }
+    await afterConnect(); } catch(e){ if (e.name !== 'AbortError') $('#connectMsg').textContent = 'Could not connect: ' + e.message; }
+}
+async function tryAuto(){
+  if (!window.showDirectoryPicker){ $('#connectMsg').textContent = 'Open this page in Edge or Chrome on your computer.'; $('#connectBtn').disabled = true; return; }
+  const h = await kvGet('dir'); if (!h) return;
+  $('#connectBtn').textContent = 'Reconnect';
+  try { if (await h.queryPermission({mode:'readwrite'}) === 'granted' && await useFolder(h)) return afterConnect(); } catch(e){}
+  $('#connectBtn').onclick = async () => { try { if (await h.requestPermission({mode:'readwrite'}) === 'granted' && await useFolder(h)) return afterConnect(); } catch(e){} connect(); };
+}
+async function afterConnect(){
+  $('#connectCard').classList.add('hide'); ['#tabs', '#q', '#savePill'].forEach(s => $(s).classList.remove('hide'));
+  if (!await reload()) return; render();
+  setInterval(checkForChanges, 60000); addEventListener('focus', checkForChanges);
+}
+function readSheet(wb, key){
+  const spec = SHEETS[key], ws = wb.Sheets[spec.name];
+  if (!ws) return {headers:[...spec.headers], rows:[], cols:null};
+  const aoa = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:false});
+  const headers = (aoa[0] || []).map(h => String(h).trim()); spec.headers.forEach(h => { if (!headers.includes(h)) headers.push(h); });
+  const rows = aoa.slice(1).filter(r => r.some(v => String(v).trim() !== '')).map(r => { const o = {}; headers.forEach((h, i) => { if (h) o[h] = r[i] === undefined ? '' : String(r[i]); }); return o; });
+  return {headers, rows, cols:ws['!cols'] || null};
+}
+function parseWorkbook(wb){ const D = {}; for (const k of Object.keys(SHEETS)) D[k] = readSheet(wb, k); return D; }
+function readLists(wb){
+  const ws = wb.Sheets['Lists']; LISTS = {...DEF}; if (!ws) return;
+  const rows = XLSX.utils.sheet_to_json(ws, {defval:'', raw:false}), col = n => rows.map(r => String(r[n] || '').trim()).filter(Boolean);
+  if (col('Portals').length) LISTS.portals = col('Portals'); if (col('Status').length) LISTS.status = col('Status'); if (col('Priority').length) LISTS.prio = col('Priority');
+}
+async function readFile(){ const fh = await fileIn(dir, XL); if (!fh) throw new Error('Portal Asks.xlsx is missing from the folder.');
+  const f = await fh.getFile(), buf = await f.arrayBuffer(); return {fh, buf, wb:XLSX.read(buf, {type:'array', cellStyles:true}), mod:f.lastModified}; }
+async function reload(){
+  try { const {wb, mod} = await readFile(); DATA = parseWorkbook(wb); readLists(wb); lastMod = mod; setPill('ok', 'Up to date'); $('#banners').innerHTML = ''; return true; }
+  catch(e){ setPill('bad', "Can't read the Excel"); $('#banners').innerHTML = '<div class="banner red">Could not read <b>Portal Asks.xlsx</b>: ' + esc(e.message) + ' (If it&rsquo;s open in Excel, close it.) <button class="btn sm" onclick="location.reload()">Try again</button></div>'; return false; }
+}
+async function checkForChanges(){ if (!dir || busy || editing || adding) return; try { const f = await (await fileIn(dir, XL)).getFile(); if (f.lastModified !== lastMod){ await reload(); render(); } } catch(e){} }
+function buildWorkbook(D, fresh){
+  const wb = XLSX.utils.book_new(), managed = Object.fromEntries(Object.entries(SHEETS).map(([k, s]) => [s.name, k])), order = [...fresh.SheetNames];
+  Object.values(SHEETS).forEach(s => { if (!order.includes(s.name)) order.push(s.name); });
+  for (const name of order){ const key = managed[name]; if (!key){ XLSX.utils.book_append_sheet(wb, fresh.Sheets[name], name); continue; }
+    const t = D[key], aoa = [t.headers].concat(t.rows.map(r => t.headers.map(h => { const v = r[h] ?? ''; return h === 'Order' && v !== '' && !isNaN(v) ? Number(v) : v; })));
+    const ws = XLSX.utils.aoa_to_sheet(aoa); if (t.cols) ws['!cols'] = t.cols; XLSX.utils.book_append_sheet(wb, ws, name); }
+  return wb;
+}
+async function backupOnce(buf){   // one backup file next to the Excel, refreshed with the first save of each day
+  try { if ((await kvGet('backupDay')) === today()) return; const h = await fileIn(dir, BK, true), w = await h.createWritable(); await w.write(buf); await w.close(); await kvSet('backupDay', today()); } catch(e){}
+}
+function commit(mutate, what){ busy++; setPill('busy', 'Saving&hellip;'); chain = chain.then(() => doCommit(mutate, what)).finally(() => { busy--; }); return chain; }
+async function doCommit(mutate, what){   // re-read the Excel, apply just this change, save
+  let err = null;
+  for (let i = 0; i < 4; i++){
+    try { const {fh, buf, wb} = await readFile(), D = parseWorkbook(wb); mutate(D); if (what) D.log.rows.push({When:nowIso(), What:what});
+      await backupOnce(buf); const out = XLSX.write(buildWorkbook(D, wb), {bookType:'xlsx', type:'array'});
+      const w = await fh.createWritable(); await w.write(out); await w.close();
+      DATA = D; readLists(wb); lastMod = (await fh.getFile()).lastModified; setPill('ok', 'Saved ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'})); render(); return true; }
+    catch(e){ err = e; await sleep(2500); }
+  }
+  setPill('bad', 'Not saved'); toast("Couldn&rsquo;t save. Close Portal Asks.xlsx in Excel, then try again.", 6000); await reload(); render(); return false;
+}
+function setPill(kind, text){ $('#savePill').innerHTML = '<span class="dot ' + kind + '"></span><span>' + text + '</span>'; }
+
+/* ---------- data helpers ---------- */
+const rows = () => DATA.asks.rows;
+const byId = id => rows().find(r => r.ID === id);
+const byOrder = (a, b) => num(a.Order) - num(b.Order);
+const kids = id => rows().filter(r => r.Parent === id).sort(byOrder);
+const tops = (p, s) => rows().filter(r => !r.Parent && r.Portal === p && r.Section === s).sort(byOrder);
+const closed = r => r.Status === 'Done' || r.Status === 'Dropped';
+const desc = r => kids(r.ID).flatMap(k => [k, ...desc(k)]);
+const topOf = r => { while (r && r.Parent) r = byId(r.Parent); return r; };
+const sections = p => { const s = DATA.secs.rows.filter(x => x.Portal === p).sort(byOrder).map(x => x.Section);
+  rows().forEach(r => { if (!r.Parent && r.Portal === p && !s.includes(r.Section)) s.push(r.Section); }); return s; };
+const portals = () => { const p = [...LISTS.portals]; rows().forEach(r => { if (!r.Parent && r.Portal && !p.includes(r.Portal)) p.push(r.Portal); }); return p; };
+const secNote = (p, s) => (DATA.secs.rows.find(x => x.Portal === p && x.Section === s) || {}).Note || '';
+function nextId(){ let m = 0; rows().forEach(r => { const n = parseInt(String(r.ID).replace(/\D/g, ''), 10); if (n > m) m = n; }); return 'A' + String(m + 1).padStart(4, '0'); }
+function words(){ return UI.q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+const hitSelf = r => { const w = words(); if (!w.length) return true; const t = (r.Text + ' ' + r.Notes + ' ' + r.Source).toLowerCase(); return w.every(x => t.includes(x)); };
+function statusOk(r){ const s = UI.status;
+  return s === 'all' ? true : s === 'open' ? !closed(r) : s === 'notsent' ? r.Status === 'Not sent' : s === 'sent' ? r.Status === 'Sent to Renée' || r.Status === 'In progress' : s === 'done' ? r.Status === 'Done' : r.Status === 'On hold' || r.Status === 'Dropped'; }
+// a top-level ask shows when it (or something under it) passes the filters
+function shows(top){ if (UI.prio !== 'all' && (UI.prio === 'none' ? !!top.Priority : top.Priority !== UI.prio)) return false;
+  const all = [top, ...desc(top)]; return all.some(r => statusOk(r) && hitSelf(r)); }
+function hl(s){ let h = esc(s); words().forEach(w => { h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'gi'), '<mark>$1</mark>'); }); return h; }
+
+/* ---------- rendering ---------- */
+function render(){
+  if (!DATA) return; renderTabs();
+  const v = UI.view, m = $('#main');
+  const filt = '<div class="bar">' +
+    '<span class="seg">' + [['open','Open'],['notsent','Not sent'],['sent','Sent'],['done','Done'],['parked','On hold / Dropped'],['all','All']].map(([k, t]) => '<button data-act="fstatus" data-v="' + k + '" class="' + (UI.status === k ? 'on' : '') + '">' + t + '</button>').join('') + '</span>' +
+    '<span class="seg">' + [['all','Any priority'],['Now','Now'],['Next','Next'],['Later','Later'],['none','No priority']].map(([k, t]) => '<button data-act="fprio" data-v="' + k + '" class="' + (UI.prio === k ? 'on' : '') + '">' + t + '</button>').join('') + '</span>' +
+    '<div class="spacer"></div><button class="btn sm" data-act="expand">Open all</button><button class="btn sm" data-act="collapse">Close all</button>' +
+    '<button class="btn red sm" data-act="copy">Copy for Ren&eacute;e</button></div>';
+  if (v === 'prio'){ m.innerHTML = '<div class="bar"><h1>Priorities</h1></div><p class="sub">Every open ask, by priority. Change a priority with its chip; reorder inside a section with the arrows.</p>' + prioView(); after(); return; }
+  const list = v === 'all' ? portals() : [v];
+  let h = '<div class="bar"><h1>' + (v === 'all' ? 'All asks' : esc(v)) + '</h1></div>' + filt;
+  const nNot = rows().filter(r => r.Status === 'Not sent').length;
+  if (nNot && v === 'all' && UI.status !== 'notsent') h += '<div class="banner">' + nNot + ' item' + (nNot === 1 ? '' : 's') + ' not sent to Ren&eacute;e yet. <button class="btn sm" data-act="fstatus" data-v="notsent">Show them</button> <button class="btn sm red" data-act="copy">Copy for Ren&eacute;e</button></div>';
+  let any = false;
+  list.forEach(p => { const secs = sections(p).map(s => secHtml(p, s)).filter(Boolean); if (!secs.length && v === 'all') return; any = true;
+    h += (v === 'all' ? '<div class="portalh">' + esc(p) + '</div>' : '') + secs.join('') + '<button class="btn sm" data-act="addsec" data-p="' + esc(p) + '">+ Add section</button>' + (adding && adding.newSec === p ? addSecBox(p) : ''); });
+  if (!any) h += '<div class="empty">Nothing matches.</div>';
+  m.innerHTML = h; after();
+}
+function after(){ const f = $('.edit textarea'); if (f && !f._done){ f._done = 1; f.focus(); } }
+function renderTabs(){
+  const open = p => rows().filter(r => !r.Parent && r.Portal === p && !closed(r)).length;
+  const t = [['all', 'All asks', rows().filter(r => !r.Parent && !closed(r)).length], ['prio', 'Priorities', rows().filter(r => !r.Parent && !closed(r) && r.Priority === 'Now').length]].concat(portals().map(p => [p, p, open(p)]));
+  $('#tabsin').innerHTML = t.map(([k, n, c]) => '<button class="tab' + (UI.view === k ? ' on' : '') + '" data-act="view" data-v="' + esc(k) + '">' + esc(n) + '<span class="cnt">' + c + '</span></button>').join('');
+}
+function secHtml(p, s){
+  const all = tops(p, s), vis = all.filter(shows), key = p + '|' + s, shut = !!UI.shut[key] && !words().length;
+  if (!vis.length && (words().length || UI.status !== 'all' || UI.prio !== 'all') && !(adding && adding.portal === p && adding.section === s)) return '';
+  const done = all.filter(closed).length, note = secNote(p, s);
+  return '<div class="card sec' + (shut ? ' shut' : '') + '"><div class="sech" data-act="sec" data-k="' + esc(key) + '"><span class="chev">' + (shut ? '&#9656;' : '&#9662;') + '</span><h2>' + esc(s) + '</h2>' +
+    '<span class="cnt">' + (all.length - done) + ' open</span><div class="spacer"></div><span class="src">' + done + ' of ' + all.length + ' done</span><div class="prog"><div style="width:' + (all.length ? Math.round(done / all.length * 100) : 0) + '%"></div></div></div>' +
+    (note ? '<div class="secnote"><details><summary>Where these came from</summary>' + esc(note) + '</details></div>' : '') +
+    '<div class="secbody">' + (vis.length ? vis.map(r => askHtml(r, 0)).join('') : '<div class="empty">No asks here yet.</div>') +
+    (adding && adding.portal === p && adding.section === s ? addBox() : '<div class="addrow"><button class="btn link" data-act="add" data-p="' + esc(p) + '" data-s="' + esc(s) + '">+ Add ask</button></div>') + '</div></div>';
+}
+function chips(r, top){
+  const st = '<select class="chip ' + (ST_CLASS[r.Status] || '') + '" data-act="status" data-id="' + r.ID + '">' + LISTS.status.map(x => '<option' + (x === r.Status ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + (LISTS.status.includes(r.Status) ? '' : '<option selected>' + esc(r.Status) + '</option>') + '</select>';
+  const pr = top ? '<select class="chip ' + (P_CLASS[r.Priority] || '') + '" data-act="prio" data-id="' + r.ID + '"><option value="">Priority&hellip;</option>' + LISTS.prio.map(x => '<option' + (x === r.Priority ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' : '';
+  return pr + st;
+}
+function askHtml(r, lvl){
+  const ks = kids(r.ID), top = !lvl, autoOpen = words().length || UI.status === 'notsent', open = UI.open[r.ID] !== undefined ? UI.open[r.ID] : !!autoOpen && ks.some(k => [k, ...desc(k)].some(x => statusOk(x) && hitSelf(x)));
+  const cls = 'ask' + (top ? ' lvl0' : '') + (r.Status === 'Done' ? ' done' : '') + (r.Status === 'Dropped' ? ' dropped' : '');
+  if (editing === r.ID) return '<div class="' + cls + '" id="r-' + r.ID + '">' + editBox(r, top) + '</div>';
+  const nOpen = ks.filter(k => !closed(k)).length;
+  return '<div class="' + cls + '" id="r-' + r.ID + '"><input type="checkbox" class="ck" data-act="done" data-id="' + r.ID + '"' + (r.Status === 'Done' ? ' checked' : '') + ' title="Done">' +
+    '<div class="body"><div class="txt">' + hl(r.Text) + '</div>' + (r.Notes ? '<div class="notes">' + hl(r.Notes) + '</div>' : '') +
+    '<div class="meta">' + chips(r, top) + (r.Added ? '<span class="tag new">New ' + fmtD(r.Added) + '</span>' : '') +
+      (ks.length ? '<button class="kidtog" data-act="kids" data-id="' + r.ID + '">' + (open ? '&#9662; Hide' : '&#9656; Show') + ' ' + ks.length + ' sub-task' + (ks.length === 1 ? '' : 's') + (nOpen < ks.length ? ' (' + (ks.length - nOpen) + ' done)' : '') + '</button>' : '') +
+      (top && r.Source && !/^Added|^Saved/.test(r.Source) ? '<span class="src">' + esc(r.Source.replace(/ · [\d.]+$/, '')) + '</span>' : top && r.Source ? '<span class="src">' + esc(r.Source) + '</span>' : '') +
+      (r.Done && r.Status === 'Done' ? '<span class="src">done ' + fmtD(r.Done) + '</span>' : '') + '</div>' +
+    (open && ks.length ? '<div class="kids">' + ks.map(k => askHtml(k, lvl + 1)).join('') + '</div>' : '') +
+    (adding && adding.parent === r.ID ? '<div class="kids">' + addBox() + '</div>' : '') + '</div>' +
+    '<div class="acts"><button class="ib" title="Move up" data-act="up" data-id="' + r.ID + '">&#9650;</button><button class="ib" title="Move down" data-act="down" data-id="' + r.ID + '">&#9660;</button>' +
+    '<button class="ib" title="Edit" data-act="edit" data-id="' + r.ID + '">&#9998;</button><button class="ib" title="Add a sub-task" data-act="addkid" data-id="' + r.ID + '">+</button></div></div>';
+}
+function editBox(r, top){
+  const secOpts = top ? portals().flatMap(p => sections(p).map(s => '<option value="' + esc(p + '|' + s) + '"' + (p === r.Portal && s === r.Section ? ' selected' : '') + '>' + esc(p + ' › ' + s) + '</option>')).join('') : '';
+  return '<div class="body edit"><label>Ask</label><textarea id="eText">' + esc(r.Text) + '</textarea><label>Notes (just for you)</label><textarea id="eNotes" style="min-height:40px">' + esc(r.Notes) + '</textarea>' +
+    (top ? '<label>Section</label><select id="eSec">' + secOpts + '</select>' : '') +
+    '<div class="src" style="margin-top:6px">' + esc(r.Source || '') + '</div><div class="row"><button class="btn primary sm" data-act="esave" data-id="' + r.ID + '">Save</button><button class="btn sm" data-act="ecancel">Cancel</button></div></div>';
+}
+function addBox(){ return '<div class="edit addrow"><textarea id="aText" placeholder="' + (adding.parent ? 'New sub-task' : 'New ask') + '&hellip;"></textarea><div class="row"><button class="btn primary sm" data-act="asave">Add</button><button class="btn sm" data-act="acancel">Cancel</button><span class="src" style="align-self:center">Starts as &ldquo;Not sent&rdquo;.</span></div></div>'; }
+function addSecBox(p){ return '<div class="edit card" style="padding:12px 16px"><label>New section in ' + esc(p) + '</label><input id="sName" placeholder="Section name"><div class="row"><button class="btn primary sm" data-act="ssave" data-p="' + esc(p) + '">Add section</button><button class="btn sm" data-act="acancel">Cancel</button></div></div>'; }
+function prioView(){
+  const open = rows().filter(r => !r.Parent && !closed(r) && hitSelf(r));
+  return [...LISTS.prio, ''].map(p => { const a = open.filter(r => (r.Priority || '') === p);
+    return '<div class="pgroup"><h3>' + (p || 'No priority yet') + ' <span class="cnt">' + a.length + '</span></h3>' + (a.length ? '<div class="card"><div class="secbody">' +
+      portals().flatMap(po => sections(po).flatMap(s => a.filter(r => r.Portal === po && r.Section === s).sort(byOrder))).map(r => '<div class="where" style="margin-top:8px">' + esc(r.Portal + ' › ' + r.Section) + '</div>' + askHtml(r, 0)).join('') + '</div></div>' : '<div class="empty">None.</div>') + '</div>'; }).join('');
+}
+
+/* ---------- Copy for Renée: everything not sent, with what I already asked for around it ---------- */
+function copyText(){
+  const ns = rows().filter(r => r.Status === 'Not sent'), sent = new Set(), out = [];
+  const topsWith = portals().flatMap(p => sections(p).flatMap(s => tops(p, s).filter(t => [t, ...desc(t)].some(r => r.Status === 'Not sent')).map(t => ({p, s, t}))));
+  let lastP = '', lastS = '', n = 0;
+  const line = (r, depth) => { const isNew = r.Status === 'Not sent'; if (isNew) sent.add(r.ID);
+    const k = kids(r.ID).filter(x => x.Status === 'Not sent' || [x, ...desc(x)].some(y => y.Status === 'Not sent') || isNew);
+    return '   '.repeat(depth) + '- ' + (isNew ? '' : '(Already asked) ') + r.Text + '\n' + k.map(x => line(x, depth + 1)).join(''); };
+  topsWith.forEach(({p, s, t}) => {
+    if (p !== lastP){ out.push('\n' + p.toUpperCase()); lastP = p; lastS = ''; }
+    if (s !== lastS){ out.push(s + ':'); lastS = s; n = 0; }
+    n++; const isNew = t.Status === 'Not sent'; if (isNew) sent.add(t.ID);
+    const k = kids(t.ID).filter(x => isNew || [x, ...desc(x)].some(y => y.Status === 'Not sent'));
+    out.push((n + '. ' + (isNew ? '' : '(Already asked) ') + t.Text + '\n' + k.map(x => line(x, 1)).join('')).trimEnd());
+  });
+  return {text:'Hi Renée! A few portal updates when you have a chance:\n' + out.join('\n').replace(/\n{3,}/g, '\n\n') + '\n\nThank you!', ids:[...sent], count:ns.length};
+}
+function openCopy(){
+  const c = copyText();
+  $('#mTitle').textContent = 'Copy for Renée';
+  if (!c.count){ $('#mBody').innerHTML = '<p>Everything has been sent. Add an ask (it starts as &ldquo;Not sent&rdquo;) and it will show up here.</p>'; $('#mFoot').innerHTML = '<button class="btn" data-act="mclose">Close</button>'; }
+  else { $('#mBody').innerHTML = '<p class="sub">Everything marked &ldquo;Not sent&rdquo; (' + c.count + '), with what you already asked for next to it, so Ren&eacute;e sees the whole ask. Edit it here before you copy if you like.</p><textarea id="cText">' + esc(c.text) + '</textarea>';
+    $('#mFoot').innerHTML = '<button class="btn" data-act="mclose">Close</button><button class="btn primary" data-act="ccopy">Copy</button><button class="btn red" data-act="csent">Mark these ' + c.count + ' as sent</button>'; }
+  $('#modal').classList.add('on'); $('#modal')._ids = c.ids;
+}
+
+/* ---------- actions ---------- */
+function siblings(r){ return r.Parent ? kids(r.Parent) : tops(r.Portal, r.Section); }
+document.addEventListener('click', async e => {
+  const x = e.target.closest('[data-act]'); if (!x || x.tagName === 'SELECT') return; const a = x.dataset.act, id = x.dataset.id, r = id ? byId(id) : null;
+  if (a === 'view'){ UI.view = x.dataset.v; saveUI(); editing = adding = null; render(); scrollTo(0, 0); return; }
+  if (a === 'fstatus'){ UI.status = x.dataset.v; UI.open = {}; saveUI(); render(); return; }
+  if (a === 'fprio'){ UI.prio = x.dataset.v; saveUI(); render(); return; }
+  if (a === 'sec'){ const k = x.dataset.k; UI.shut[k] = !UI.shut[k]; saveUI(); render(); return; }
+  if (a === 'expand' || a === 'collapse'){ UI.shut = {}; UI.open = {}; if (a === 'collapse') document.querySelectorAll('.sech').forEach(s => UI.shut[s.dataset.k] = true); else rows().forEach(r => { if (kids(r.ID).length) UI.open[r.ID] = true; }); saveUI(); render(); return; }
+  if (a === 'kids'){ const ks = kids(id), autoOpen = words().length || UI.status === 'notsent', was = UI.open[id] !== undefined ? UI.open[id] : !!autoOpen && ks.length; UI.open[id] = !was; saveUI(); render(); return; }
+  if (a === 'done'){ const on = x.checked; commit(D => { const q = D.asks.rows.find(z => z.ID === id); if (!q) return; q.Status = on ? 'Done' : (/^Added|^Saved|^Added by/.test(q.Source) || !q.Source ? 'Not sent' : 'Sent to Renée'); q.Done = on ? today() : ''; }, (on ? 'Done: ' : 'Not done: ') + r.Text.slice(0, 80)); return; }
+  if (a === 'up' || a === 'down'){ const sib = siblings(r), i = sib.findIndex(z => z.ID === id), j = a === 'up' ? i - 1 : i + 1; if (j < 0 || j >= sib.length) return;
+    const ids = sib.map(z => z.ID); [ids[i], ids[j]] = [ids[j], ids[i]]; const base = Math.min(...sib.map(z => num(z.Order, 0)));
+    commit(D => ids.forEach((z, k) => { const q = D.asks.rows.find(y => y.ID === z); if (q) q.Order = String(base + k); }), 'Moved ' + a + ': ' + r.Text.slice(0, 60)); return; }
+  if (a === 'edit'){ editing = id; adding = null; render(); return; }
+  if (a === 'ecancel' || a === 'acancel'){ editing = adding = null; render(); return; }
+  if (a === 'esave'){ const t = $('#eText').value.trim(), nt = $('#eNotes').value.trim(), sec = $('#eSec') ? $('#eSec').value.split('|') : null; if (!t){ toast('The ask can&rsquo;t be empty.'); return; }
+    editing = null; commit(D => { const q = D.asks.rows.find(z => z.ID === id); if (!q) return; q.Text = t; q.Notes = nt;
+      if (sec && (sec[0] !== q.Portal || sec[1] !== q.Section)){ const move = [q, ...(function d(p){ return D.asks.rows.filter(z => z.Parent === p).flatMap(z => [z, ...d(z.ID)]); })(q.ID)]; move.forEach(z => { z.Portal = sec[0]; z.Section = sec[1]; }); } }, 'Edited: ' + t.slice(0, 80)); return; }
+  if (a === 'add'){ adding = {portal:x.dataset.p, section:x.dataset.s}; editing = null; render(); return; }
+  if (a === 'addkid'){ adding = {parent:id}; editing = null; UI.open[id] = true; render(); return; }
+  if (a === 'addsec'){ adding = {newSec:x.dataset.p}; editing = null; render(); $('#sName').focus(); return; }
+  if (a === 'ssave'){ const nm = $('#sName').value.trim(), p = x.dataset.p; if (!nm) return; adding = {portal:p, section:nm};
+    commit(D => { if (!D.secs.rows.some(z => z.Portal === p && z.Section === nm)) D.secs.rows.push({Portal:p, Section:nm, Order:String(D.secs.rows.length + 1), Note:''}); }, 'Added section: ' + p + ' › ' + nm); return; }
+  if (a === 'asave'){ const t = $('#aText').value.trim(); if (!t){ toast('Type the ask first.'); return; } const ad = adding; adding = null;
+    commit(D => { const nid = (() => { let m = 0; D.asks.rows.forEach(z => { const n = parseInt(String(z.ID).replace(/\D/g, ''), 10); if (n > m) m = n; }); return 'A' + String(m + 1).padStart(4, '0'); })();
+      const par = ad.parent ? D.asks.rows.find(z => z.ID === ad.parent) : null, maxO = Math.max(0, ...D.asks.rows.map(z => num(z.Order, 0)));
+      D.asks.rows.push({ID:nid, Parent:ad.parent || '', Portal:par ? par.Portal : ad.portal, Section:par ? par.Section : ad.section, Text:t, Status:'Not sent', Priority:'', Order:String(maxO + 1), Source:'Added ' + fmtD(today()), Added:today(), Notes:'', Done:''}); }, 'Added: ' + t.slice(0, 80)); return; }
+  if (a === 'copy'){ openCopy(); return; }
+  if (a === 'mclose'){ $('#modal').classList.remove('on'); return; }
+  if (a === 'ccopy'){ try { await navigator.clipboard.writeText($('#cText').value); toast('&#10003; Copied. Paste it into Teams.'); } catch(err){ $('#cText').select(); document.execCommand('copy'); toast('&#10003; Copied.'); } return; }
+  if (a === 'csent'){ const ids = $('#modal')._ids || []; if (!confirm('Mark these ' + ids.length + ' items as "Sent to Renée"?')) return; $('#modal').classList.remove('on');
+    commit(D => D.asks.rows.forEach(z => { if (ids.includes(z.ID) && z.Status === 'Not sent') z.Status = 'Sent to Renée'; }), 'Marked ' + ids.length + ' items sent to Renée'); return; }
+});
+document.addEventListener('change', e => { const x = e.target, a = x.dataset && x.dataset.act, id = x.dataset && x.dataset.id; if (!a || !id) return; const r = byId(id);
+  if (a === 'status'){ const v = x.value; commit(D => { const q = D.asks.rows.find(z => z.ID === id); if (q){ q.Status = v; q.Done = v === 'Done' ? (q.Done || today()) : ''; } }, 'Status ' + v + ': ' + r.Text.slice(0, 70)); }
+  if (a === 'prio'){ const v = x.value; commit(D => { const q = D.asks.rows.find(z => z.ID === id); if (q) q.Priority = v; }, 'Priority ' + (v || 'none') + ': ' + r.Text.slice(0, 70)); }
+});
+let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { UI.q = e.target.value; render(); }, 180); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if ($('#modal').classList.contains('on')) $('#modal').classList.remove('on'); else if (editing || adding){ editing = adding = null; render(); } } });
+$('#connectBtn').onclick = connect;
+tryAuto();
+</script>
+</body>
+</html>
