@@ -364,7 +364,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.72</span>
+    <span class="vbadge">LL v1.73</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -382,7 +382,7 @@ body.bulk-on .toast{bottom:86px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.72';
+const VERSION = 'LL v1.73';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -933,7 +933,7 @@ const C = {
   schoolF:{h:'School / Account', w:'22%', s:l => schoolSort(l.school || ''), v:l => '<div class="acc-n sch-link"' + (l.school ? ' data-act="openSchool" data-acct="' + esc(l.school) + '" title="Open the ' + esc(schoolFull(l.school) || l.school) + ' page (colors, notes)"' : '') + '>' + schoolLogo(l.school, 'sm') + '<span>' + esc(schoolFull(l.school) || l.school) + (schoolFull(l.school) ? '<span class="sch">' + esc(schoolCode(l.school)) + '</span>' : '') + '</span></div>'},   // LL v1.19
   type: {h:'Type', w:'9%', s:l => l.type, v:l => esc(l.type)},
   ver:  {h:'Ver', w:'5%', s:l => l.ver, v:l => esc(l.ver) || '<span class="muted">&mdash;</span>'},
-  size: {h:'Size (H × W)', w:'14%', s:l => parseFloat(l.specH) || 0, v:l => '<div class="szt"><span>Spec</span> ' + (l.specH || l.specW ? fmtNum(l.specH) + ' × ' + fmtNum(l.specW) : '&mdash;') + '</div><div class="szt"><span>DST</span> ' + (l.dstH || l.dstW ? fmtNum(l.dstH) + ' × ' + fmtNum(l.dstW) : '&mdash;') + '</div>' + (sizeCheck(l) === 'CHECK' ? '<span class="chk-bad" title="Spec and DST sizes differ by more than 0.05&quot;">CHECK</span>' : '')},   // LL v1.50: Spec over DST
+  size: {h:'Size (W × H)', w:'14%', s:l => parseFloat(l.specW) || 0, v:l => '<div class="szt"><span>Spec</span> ' + (l.specH || l.specW ? fmtNum(l.specW) + ' × ' + fmtNum(l.specH) : '&mdash;') + '</div><div class="szt"><span>DST</span> ' + (l.dstH || l.dstW ? fmtNum(l.dstW) + ' × ' + fmtNum(l.dstH) : '&mdash;') + '</div>' + (sizeCheck(l) === 'CHECK' ? '<span class="chk-bad" title="Spec and DST sizes differ by more than 0.05&quot;">CHECK</span>' : '')},   // LL v1.50: Spec over DST
   clrs: {h:'# Stops', w:'7%', s:l => parseFloat(l.clrs) || 0, v:l => esc(l.clrs) || '<span class="muted">&mdash;</span>'},
   files:{h:'Files', w:'15%', s:l => FILES.filter(([k]) => l[k]).length + (l.boxSt === 'Uploaded' ? 0.5 : 0), v:l => FILES.map(([k, n]) => '<span class="ft ' + (l[k] ? 'on' : 'off') + '">' + n + '</span>').join('') + (l.boxSt === 'Uploaded' ? '<span class="ft box" title="Uploaded to the Box drive">Box</span>' : '')},
   status:{h:'Status', w:'11%', s:l => l.status, v:l => esc(l.status) || '<span class="muted">&mdash;</span>'},
@@ -1078,7 +1078,7 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
     grid('Thread colors &amp; size', [
       ['Thread colors (Madeira)', '<textarea data-f="threads" data-id="' + id + '">' + esc(l.threads) + '</textarea>' + '<div class="ccdrop" data-ccdrop="1" data-id="' + id + '">Drop a color card PDF or DST <button class="btn light small" data-act="ccPick" data-id="' + id + '">Choose</button></div>', '38%'],
       ['# Stops', inp('clrs'), '8%'],
-      ['Size (H × W)', '<div class="szr"><span>Spec</span>' + inp('specH') + '<i>×</i>' + inp('specW') + '</div><div class="szr"><span>DST</span>' + inp('dstH') + '<i>×</i>' + inp('dstW') + '</div>' + '<div class="gszb"><span id="sc-' + id + '" class="gsz">' + scText(l) + '</span></div>', '30%']]);
+      ['Size (W × H)', '<div class="szr"><span>Spec</span>' + inp('specW') + '<i>×</i>' + inp('specH') + '</div><div class="szr"><span>DST</span>' + inp('dstW') + '<i>×</i>' + inp('dstH') + '</div>' + '<div class="gszb"><span id="sc-' + id + '" class="gsz">' + scText(l) + '</span></div>', '30%']]);
   // LL v1.61: one Status drop-down on the right, every status control stacked so they're quick to scan (Flag is now part of Setup Check)
   const srow = (label, val) => '<tr><th>' + label + '</th><td>' + val + '</td></tr>';
   const lu = k => '<div class="lu" id="lu-' + k + '-' + id + '">' + luText(l, k) + '</div>';   // LL v1.69: last updated
