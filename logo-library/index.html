@@ -364,7 +364,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.71</span>
+    <span class="vbadge">LL v1.72</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -377,12 +377,12 @@ body.bulk-on .toast{bottom:86px}
 <div class="toast" id="toast"></div>
 <div class="lb" id="lb" hidden><div class="lb-box" role="dialog" aria-modal="true"><div class="lb-hd"><span class="lb-t" id="lbT"></span><span class="lb-s" id="lbS"></span><button class="lb-x" id="lbX" title="Close (Esc)">&times;</button></div><div class="lb-img" id="lbImg"></div></div></div>
 <input type="file" id="picFile" accept="image/*" hidden>
-<div class="lb" id="crop" hidden><div class="lb-box"><div class="lb-hd"><span class="lb-t" id="cropT">Crop picture</span><span class="lb-s">Drag a box around the part to keep</span><button class="lb-x" id="cropX" title="Close (Esc)">&times;</button></div>
-<div class="crop-wrap"><canvas id="cropC"></canvas></div><div class="crop-acts"><span class="note">The old picture moves to Images\DELETE.</span><button class="btn light" id="cropReset">Reset</button><button class="btn" id="cropSave">Save crop</button></div></div></div>
+<div class="lb" id="crop" hidden><div class="lb-box"><div class="lb-hd"><span class="lb-t" id="cropT">Crop picture</span><span class="lb-s">Drag a box around the part to keep</span><span id="cropPg" hidden><button class="btn light small" id="cropPrev">&lsaquo;</button> <span class="lb-s" id="cropPgT"></span> <button class="btn light small" id="cropNext">&rsaquo;</button></span><button class="lb-x" id="cropX" title="Close (Esc)">&times;</button></div>
+<div class="crop-wrap"><canvas id="cropC"></canvas></div><div class="crop-acts"><span class="note" id="cropN">The old picture moves to Images\DELETE.</span><button class="btn light" id="cropWhole" hidden>Use whole picture</button><button class="btn light" id="cropReset">Reset</button><button class="btn" id="cropSave">Save crop</button></div></div></div>
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.71';
+const VERSION = 'LL v1.72';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -660,16 +660,43 @@ async function moveToDelete(name){   // never delete: the old picture moves to I
   await d.removeEntry(name); imgUrl.delete(name);
 }
 // ---------------- Crop a picture (LL v1.21) ----------------
-const CR = {l:null, k:'', img:null, sc:1, r:null, drag:null};
+const CR = {l:null, k:'', img:null, sc:1, r:null, drag:null, file:null, pdf:null, pg:1, tok:0};
 async function openCrop(l, k){
   const name = l.img[k]; if (!name) return;
   const u = dirHandle ? await loadImg(name) : ''; if (!u){ toast('Couldn&rsquo;t open ' + esc(name) + '. Reconnect Excel (top right).'); return; }
-  const im = new Image(); im.onload = () => {
-    Object.assign(CR, {l, k, img:im, r:null, drag:null}); CR.sc = Math.min(1, 760 / im.naturalWidth, Math.min(560, window.innerHeight * 0.66) / im.naturalHeight);
-    const c = document.getElementById('cropC'); c.width = Math.round(im.naturalWidth * CR.sc); c.height = Math.round(im.naturalHeight * CR.sc);
-    document.getElementById('cropT').textContent = 'Crop: ' + (l.emb || l.id) + ' · ' + SLOTS.find(x => x[0] === k)[1];
-    document.getElementById('crop').hidden = false; drawCrop();
-  }; im.src = u;
+  const im = new Image(); im.onload = () => { CR.tok++; showCrop(l, k, im, im.naturalWidth, im.naturalHeight, null, null, 1); }; im.src = u;
+}
+function showCrop(l, k, img, w, h, file, pdf, pg){   // LL v1.72: file = a new picture / PDF that isn't saved yet
+  Object.assign(CR, {l, k, img, r:null, drag:null, file, pdf, pg}); CR.sc = Math.min(1, 760 / w, Math.min(560, window.innerHeight * 0.66) / h);
+  const c = document.getElementById('cropC'), $ = i => document.getElementById(i); c.width = Math.round(w * CR.sc); c.height = Math.round(h * CR.sc);
+  $('cropT').textContent = 'Crop: ' + (l.emb || l.id) + ' · ' + SLOTS.find(x => x[0] === k)[1];
+  $('cropN').textContent = !file || l.img[k] ? 'The old picture moves to Images\\DELETE.' : 'Nothing is saved until you click a button here.';
+  $('cropWhole').hidden = !file; $('cropWhole').textContent = pdf ? 'Use whole page' : 'Use whole picture';
+  $('cropPg').hidden = !pdf || pdf.numPages < 2; if (pdf){ $('cropPgT').textContent = 'Page ' + pg + ' of ' + pdf.numPages; $('cropPrev').disabled = pg <= 1; $('cropNext').disabled = pg >= pdf.numPages; }
+  $('crop').hidden = false; drawCrop();
+}
+// LL v1.72: drop (or pick) a picture or a PDF spec sheet for Spec Artwork -> crop it first, then save
+const isPdfFile = f => /\.pdf$/i.test(f.name || '') || f.type === 'application/pdf';
+async function loadPdfJs(){ if (!window.pdfjsLib){ await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; } }
+async function openNewArt(l, k, file){
+  if (!dirHandle || !(await permOk(dirHandle, true))){ toast('Connect Excel first (top right).'); return; }
+  const tok = ++CR.tok;
+  if (isPdfFile(file)){
+    toast('Opening the spec sheet&hellip;');
+    try { await loadPdfJs(); const pdf = await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; if (tok === CR.tok) await showPdfPage(l, k, file, pdf, 1); }
+    catch(e){ toast('Couldn&rsquo;t open that PDF (' + esc(e.message || e.name) + ').', 6000); }
+    return;
+  }
+  if (!/^image\//.test(file.type)){ toast('Drop a picture or a PDF spec sheet here.'); return; }
+  const u = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { if (tok === CR.tok) showCrop(l, k, im, im.naturalWidth, im.naturalHeight, file, null, 1); };
+  im.onerror = () => { URL.revokeObjectURL(u); toast('Couldn&rsquo;t open that picture.'); }; im.src = u;
+}
+async function showPdfPage(l, k, file, pdf, n){   // drawn large (3600 px long side) so a small crop stays sharp
+  const tok = ++CR.tok, pg = await pdf.getPage(n), v = pg.getViewport({scale:1}), vp = pg.getViewport({scale:3600 / Math.max(v.width, v.height)});
+  const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+  await pg.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+  if (tok === CR.tok) showCrop(l, k, c, c.width, c.height, file, pdf, n);
 }
 function drawCrop(){
   const c = document.getElementById('cropC'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(CR.img, 0, 0, c.width, c.height);
@@ -682,17 +709,24 @@ function drawCrop(){
   c.addEventListener('pointerdown', e => { CR.drag = pt(e); CR.r = null; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', e => { if (!CR.drag) return; const p = pt(e), a = CR.drag; CR.r = {x:Math.min(a.x, p.x), y:Math.min(a.y, p.y), w:Math.abs(p.x - a.x), h:Math.abs(p.y - a.y)}; drawCrop(); });
   c.addEventListener('pointerup', () => { CR.drag = null; });
-  const close = () => { document.getElementById('crop').hidden = true; CR.img = null; };
+  const close = () => { document.getElementById('crop').hidden = true; CR.img = CR.file = CR.pdf = null; CR.tok++; };
   document.getElementById('cropX').onclick = close;
   document.getElementById('crop').addEventListener('click', e => { if (e.target.id === 'crop') close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('crop').hidden) close(); });
   document.getElementById('cropReset').onclick = () => { CR.r = null; drawCrop(); };
+  const turn = d => { const {l, k, file, pdf, pg} = CR; if (pdf && pg + d >= 1 && pg + d <= pdf.numPages) showPdfPage(l, k, file, pdf, pg + d).catch(e => toast('Couldn&rsquo;t open that page (' + esc(e.message || e.name) + ').')); };
+  document.getElementById('cropPrev').onclick = () => turn(-1); document.getElementById('cropNext').onclick = () => turn(1);
+  document.getElementById('cropWhole').onclick = () => {
+    const {l, k, file, pdf, img} = CR; if (!file) return;
+    const put = f => { close(); putPicture(l, k, f).then(ok => ok && toast('Picture saved.')); };
+    if (pdf) img.toBlob(b => put(new File([b], 'spec.jpg', {type:'image/jpeg'})), 'image/jpeg', 0.92); else put(file);
+  };
   document.getElementById('cropSave').onclick = () => {
     const r = CR.r; if (!r || r.w < 8 || r.h < 8){ toast('Drag a box on the picture first.'); return; }
     const sx = Math.round(r.x / CR.sc), sy = Math.round(r.y / CR.sc), sw = Math.round(r.w / CR.sc), sh = Math.round(r.h / CR.sc);
     const o = document.createElement('canvas'); o.width = sw; o.height = sh; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, sw, sh); g.drawImage(CR.img, sx, sy, sw, sh, 0, 0, sw, sh);
-    const png = /\.png$/i.test(CR.l.img[CR.k]), l = CR.l, k = CR.k;
-    o.toBlob(b => { close(); putPicture(l, k, new File([b], 'crop' + (png ? '.png' : '.jpg'), {type:png ? 'image/png' : 'image/jpeg'})).then(() => toast('Cropped. The old picture is in Images\\DELETE.')); }, png ? 'image/png' : 'image/jpeg', 0.92);
+    const png = /\.png$/i.test(CR.file ? CR.file.name : CR.l.img[CR.k]), l = CR.l, k = CR.k, had = !!CR.l.img[CR.k];
+    o.toBlob(b => { close(); putPicture(l, k, new File([b], 'crop' + (png ? '.png' : '.jpg'), {type:png ? 'image/png' : 'image/jpeg'})).then(ok => ok && toast(had ? 'Cropped. The old picture is in Images\\DELETE.' : 'Cropped and saved.')); }, png ? 'image/png' : 'image/jpeg', 0.92);
   };
 })();
 // ---------------- Color card PDF / DST -> thread colors, stops, DST size (LL v1.43) ----------------
@@ -716,7 +750,7 @@ function parseCard(items){   // Wilcom "Production Worksheet" or Pulse / Tajima 
   return r;
 }
 async function readCardPdf(file){
-  if (!window.pdfjsLib){ await loadScript(PDFJS + 'pdf.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }
+  await loadPdfJs();
   const pdf = await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise; let items = [];
   for (let i = 1; i <= pdf.numPages; i++) items = items.concat((await (await pdf.getPage(i)).getTextContent()).items.map(x => x.str));
   return parseCard(items);
@@ -767,7 +801,7 @@ async function putPicture(l, slot, file){
     let name = base + ext, i = 2; while (await fileExists(d, name)) name = base + ' (' + (i++) + ')' + ext;
     const w = await (await d.getFileHandle(name, {create:true})).createWritable(); await w.write(file); await w.close();
     imgUrl.delete(name); if (old) imgUrl.delete(old);   // LL v1.21: show the new picture, not the cached old one
-    l.img[slot] = name; logEdit(l, s[1] + ' picture', old, name + (old ? ' (old one moved to Images\\DELETE)' : '')); touch(); render();
+    l.img[slot] = name; logEdit(l, s[1] + ' picture', old, name + (old ? ' (old one moved to Images\\DELETE)' : '')); touch(); render(); return true;
   } catch(e){ toast('Couldn&rsquo;t save the picture (' + esc(e.name) + ').'); }
 }
 async function removePicture(l, slot){
@@ -1026,7 +1060,7 @@ function cardHtml(l){   // LL v1.17: Excel-style rows (label | value); pictures 
   const inp = (f, w, ph) => '<input data-f="' + f + '" data-id="' + id + '" value="' + esc(l[f]) + '"' + (w ? ' style="width:' + w + '"' : '') + (f === 'school' ? ' list="schoolList"' : '') + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   const sel = (f, list, blank) => '<select data-f="' + f + '" data-id="' + id + '">' + opt(list, l[f], blank) + '</select>';
   const row = (label, val) => '<tr><th>' + label + '</th><td>' + val + '</td></tr>', head = t => '<tr class="xh"><td colspan="2">' + t + '</td></tr>';
-  const pic = ([k, label]) => '<div class="pic"><div class="lbl">' + label + '</div><div class="big" data-drop="' + k + '" data-id="' + id + '"' + (l.img[k] ? ' data-pop="' + k + '" title="Click to see it bigger (or drop a new picture here)"' : ' title="Drop a picture here"') + '>' + (l.img[k] ? '<img data-img="' + esc(l.img[k]) + '" alt="" hidden><span>&hellip;</span>' : '<span>No picture</span>') + '</div>' +
+  const pic = ([k, label]) => '<div class="pic"><div class="lbl">' + label + '</div><div class="big" data-drop="' + k + '" data-id="' + id + '"' + (l.img[k] ? ' data-pop="' + k + '" title="Click to see it bigger (or drop a new ' + (k === 'spec' ? 'picture or PDF spec sheet' : 'picture') + ' here)"' : ' title="Drop a ' + (k === 'spec' ? 'picture or PDF spec sheet' : 'picture') + ' here"') + '>' + (l.img[k] ? '<img data-img="' + esc(l.img[k]) + '" alt="" hidden><span>&hellip;</span>' : '<span>No picture</span>') + '</div>' +
     '<div class="fn">' + esc(l.img[k]) + '</div><div class="acts">' + (l.img[k] ? [['pic', 'Replace picture', ICO.rep], ['crop', 'Crop picture', ICO.crop], ['unpic', 'Remove picture (moves to Images\\DELETE)', ICO.del]].map(([a, t, ic]) => '<button class="ibtn' + (a === 'unpic' ? ' del' : '') + '" data-act="' + a + '" data-slot="' + k + '" data-id="' + id + '" title="' + t + '" aria-label="' + t + '">' + ic + '</button>').join('') : '<button class="btn light small" data-act="pic" data-slot="' + k + '" data-id="' + id + '">Add</button>') + '</div>' +
     (state.tab === 'check' && SEWS.includes(k) && l.img[k] ? '<div class="sewmv"><span class="lbl2">Belongs in:</span>' + [['bar', 'Barrett'], ['qd', 'QD'], ['sew', 'Other']].map(([t, n]) => '<button' + (t === k ? ' class="on" disabled' : ' data-act="sewMove" data-slot="' + k + '" data-to="' + t + '" data-id="' + id + '"') + '>' + n + '</button>').join('') + '</div>' : '') + '</div>';
   const pics = '<div class="pics strip">' + SLOTS.filter(([k]) => k !== 'sew' || l.img.sew).map(pic).join('') + '</div>';   // LL v1.52: no "Drop a picture…" note
@@ -1551,7 +1585,7 @@ page.addEventListener('click', async e => {
     if (a === 'crop' && l){ openCrop(l, act.dataset.slot); return; }
     if (a === 'ckToggle' && l){ setField(l, act.dataset.f, !l[act.dataset.f]); refreshRow(l); return; }   // LL v1.46
     if (a === 'ccPick' && l){ const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.pdf,.dst,application/pdf'; fi.onchange = () => { if (fi.files[0]) applyCardFile(l, fi.files[0]); }; fi.click(); return; }   // LL v1.43
-    if (a === 'pic' && l){ pickFor = [l.id, act.dataset.slot]; const fi = document.getElementById('picFile'); fi.value = ''; fi.click(); return; }
+    if (a === 'pic' && l){ pickFor = [l.id, act.dataset.slot]; const fi = document.getElementById('picFile'); fi.accept = act.dataset.slot === 'spec' ? 'image/*,.pdf,application/pdf' : 'image/*'; fi.value = ''; fi.click(); return; }
     if (a === 'unpic' && l){ removePicture(l, act.dataset.slot); return; }
     return;
   }
@@ -1697,12 +1731,13 @@ page.addEventListener('keydown', e => { const t = e.target; if (e.key === 'Enter
   if (!(e.key === 'Enter' && (e.ctrlKey || e.metaKey) && t.classList && t.classList.contains('note-in'))) return;   // LL v1.08: Ctrl+Enter saves the note
   e.preventDefault(); if (addNote(t.dataset.nid, t.value)){ render(); toast('Note added.'); } });
 page.addEventListener('toggle', e => { const d = e.target; if (d.dataset && d.dataset.hist) histOpen[d.dataset.hist] = d.open; if (d.dataset && d.dataset.fold) foldOpen[d.dataset.fold] = d.open; }, true);
-document.getElementById('picFile').onchange = e => { const f = e.target.files[0], l = pickFor && byId(pickFor[0]); if (f && l) putPicture(l, pickFor[1], f); };
+document.getElementById('picFile').onchange = e => { const f = e.target.files[0], l = pickFor && byId(pickFor[0]); if (f && l) (pickFor[1] === 'spec' ? openNewArt : putPicture)(l, pickFor[1], f); };
 page.addEventListener('dragover', e => { const d = e.target.closest('[data-drop],[data-ccdrop]'); if (d){ e.preventDefault(); d.classList.add('over'); } });
 page.addEventListener('dragleave', e => { const d = e.target.closest('[data-drop],[data-ccdrop]'); if (d) d.classList.remove('over'); });
 page.addEventListener('drop', e => { const d = e.target.closest('[data-ccdrop]'); if (!d) return; e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0], l = byId(d.dataset.id); if (f && l) applyCardFile(l, f); });   // LL v1.43
 page.addEventListener('drop', e => { const d = e.target.closest('[data-drop]'); if (!d) return; e.preventDefault(); d.classList.remove('over');
   const f = e.dataTransfer.files[0], l = byId(d.dataset.id), k = d.dataset.drop; if (!f || !l) return;
+  if (k === 'spec'){ openNewArt(l, k, f); return; }   // LL v1.72: crop box opens first, so nothing is replaced until she saves
   if (d.classList.contains('th') && l.img[k] && !confirm('Replace the ' + SLOTS.find(x => x[0] === k)[1] + ' picture for ' + (l.emb || l.id) + '?\n(The old one moves to Images\\DELETE.)')) return;   // LL v1.39: table drops ask first
   putPicture(l, k, f); });
 window.addEventListener('dragover', e => { if (!e.target.closest || !e.target.closest('[data-drop],[data-ccdrop]')) e.preventDefault(); });   // a picture dropped outside a box does nothing (instead of opening the file)
