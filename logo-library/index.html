@@ -364,7 +364,7 @@ body.bulk-on .toast{bottom:86px}
   <div class="header-left">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand-sub">Logo Library</div>
-    <span class="vbadge">LL v1.73</span>
+    <span class="vbadge">LL v1.74</span>
   </div>
   <div class="header-right">
     <div class="msearch"><input id="msearch" placeholder="&#128269; Search logos&hellip;" autocomplete="off"><button id="msclear" title="Clear">&times;</button></div>
@@ -382,7 +382,7 @@ body.bulk-on .toast{bottom:86px}
 <script>
 // Logo Library (LL vX.YZ). The page code is on GitHub; the data is not. It lives only in "Logo Library.xlsx" + the Images folder
 // in Noelle's OneDrive (CLAUDE AI\CLAUDE\Logo Library), opened with the File System Access API (Edge/Chrome). Started from a copy of v13.
-const VERSION = 'LL v1.73';
+const VERSION = 'LL v1.74';
 const XLSX_NAME = 'Logo Library.xlsx', IMG_DIR = 'Images', DELETE_DIR = 'DELETE', LS_DATA = 'logoLibrary_data_v1', LS_UI = 'logoLibrary_ui_v1';
 const BY = 'Noelle';
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1437,7 +1437,7 @@ async function warehouseExcel(btn){
     if (!window.JSZip) await loadScript(JSZIP);
     const wb = new ExcelJS.Workbook(); wb.creator = 'Rhoback Logo Library ' + VERSION;
     const ws = wb.addWorksheet('Kit Info', {views:[{state:'frozen', ySplit:3}], pageSetup:{orientation:'landscape', fitToPage:true, fitToWidth:1, fitToHeight:0, printTitlesRow:'3:3'}});
-    const H = [['Logo', 15], ['School / Account', 18], ['Display Name', 58], ['Product Color', 24], ['SKU', 36], ['Insignia Placement', 15], ['Insignia URL', 24], ['EMB ID', 20], ['Ver', 6], ['Thread Colors (Madeira)', 40], ['# Stops', 8], ['Size H × W (in)', 13], ['Sew-Out Status', 16]];
+    const H = [['Logo', 15], ['School / Account', 18], ['Display Name', 58], ['Product Color', 24], ['SKU', 36], ['Insignia Placement', 15], ['Insignia URL', 24], ['EMB ID', 20], ['Ver', 6], ['Thread Colors (Madeira)', 40], ['# Stops', 8], ['Size W × H (in)', 13], ['Sew-Out Status', 16]];
     ws.columns = H.map(([, w]) => ({width:w}));
     const NAVY = 'FF1B2A4A', d = new Date(), today = pad(d.getMonth() + 1) + '/' + pad(d.getDate()) + '/' + String(d.getFullYear()).slice(2);
     ws.mergeCells(1, 1, 1, H.length); ws.getCell(1, 1).value = 'Rhoback Embroidery: Kit Info for the Warehouse'; ws.getCell(1, 1).font = {bold:true, size:16, color:{argb:NAVY}}; ws.getRow(1).height = 26;
@@ -1451,7 +1451,7 @@ async function warehouseExcel(btn){
     let band = false, last = null;
     rows.forEach(({p, l}, k) => {
       const r = 4 + k, key = l ? l.id : 'x' + embOf(p); if (key !== last){ band = !band; last = key; }
-      const size = l ? (l.specH || l.specW ? fmtNum(l.specH) + ' × ' + fmtNum(l.specW) : l.dstH || l.dstW ? fmtNum(l.dstH) + ' × ' + fmtNum(l.dstW) : '') : '';
+      const size = l ? (l.specH || l.specW ? fmtNum(l.specW) + ' × ' + fmtNum(l.specH) : l.dstH || l.dstW ? fmtNum(l.dstW) + ' × ' + fmtNum(l.dstH) : '') : '';
       const row = ws.getRow(r);
       row.values = [null, l ? l.school : '', p.name, p.color, p.sku, p.place, p.dst, l ? l.emb : embOf(p) + ' (no logo yet)', l ? l.ver : '', l ? l.threads : '', l && l.clrs !== '' ? (isFinite(+l.clrs) ? +l.clrs : l.clrs) : '', size, sewStatus(l)];
       row.height = 62;
