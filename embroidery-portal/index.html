@@ -516,6 +516,9 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 .emb-card-foot{display:flex;gap:10px;justify-content:flex-end}
 .emb-sew-toggle{cursor:pointer;user-select:none;font-size:13px;font-weight:700;color:var(--navy);padding:8px 10px;background:#F3F5FA;border:1px solid var(--line);border-radius:6px}
 .emb-sew-toggle:hover{border-color:#C4CDE8}
+.cost-h{font-weight:700;font-size:13px;margin:12px 0 4px}.cost-row{display:flex;align-items:center;gap:10px;font-size:13px;padding:4px 0;border-bottom:1px solid var(--line)}.cost-row b{min-width:76px}.cost-row .cost-rm{margin-left:auto}
+.cost-add{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px}.emb-card .cost-add input:not([type=checkbox]){width:auto;flex:none}.emb-card .cost-add .cost-amt{width:96px}.cost-add label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;color:inherit}
+.cost-rev{font-size:11px;font-weight:700;color:#8a4b00;background:#fdebd3;border-radius:4px;padding:1px 6px}.cost-tot{margin-top:12px;font-size:14px;font-weight:700}.cost-link{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#1d5fa8;text-decoration:underline;cursor:pointer}
 .emb-fee-chk{display:flex;align-items:center;gap:8px;font-size:13px;padding:3px 0;cursor:pointer}
 .emb-fee-chk input{width:16px;height:16px;accent-color:var(--navy)}
 .fee-waived-tag{font-size:11px;font-weight:700;color:#2e7d32;background:#e2f5dc;border-radius:8px;padding:2px 8px}
@@ -557,7 +560,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.88</span></div></div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.89</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -585,7 +588,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.88';
+const VERSION = 'EP v2.89';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -813,7 +816,7 @@ const COLS = [['ID','id'],['Logo','logo'],['Account','account'],['Sales Rep','re
 function buildWorkbook(){
   const wb = XLSX.utils.book_new();
   const rows = DB.logos.concat(DB.hidden || []).map(l => COLS.map(([, k]) => k === 'scratch' ? (l.scratch ? 'Yes' : 'No') : k === 'filesText' ? (l.files || []).map(f => f.name).join('; ')
-    : k === 'extra' ? JSON.stringify({files:l.files || [], dir:l.dir || '', sewReq:l.sewReq || null, sheetFile:l.sheetFile || '', emailLink:l.emailLink || '', followUps:l.followUps || [], apprFu:l.apprFu || '', school:l.school || '', project:l.project || '', assigned:l.assigned || '', logoStatus:l.logoStatus || '', comms:l.comms || [], digitized:l.digitized == null ? null : !!l.digitized, rushFee:!!l.rushFee, invoiceSent:l.invoiceSent || '', claimedBy:l.claimedBy || '', approvedBy:l.approvedBy || '', approvedAt:l.approvedAt || '', rush:!!l.rush, sewUrgent:!!l.sewUrgent, bar:l.bar || [], snoozeUntil:l.snoozeUntil || '', waitThreads:!!l.waitThreads, barPhoto:l.barPhoto || '', apprRem:l.apprRem || [], apprContact:l.apprContact || '', poDate:l.poDate || '', priority:l.priority || '', ack:l.ack || null, sewOk:l.sewOk || null, lineSheet:l.lineSheet || '', mailSel:l.mailSel || null, claimLocked:!!l.claimLocked, feeWaived:!!l.feeWaived, feeWaivedReason:l.feeWaivedReason || '', sewRejects:l.sewRejects || [], custRejects:l.custRejects || []})
+    : k === 'extra' ? JSON.stringify({files:l.files || [], dir:l.dir || '', sewReq:l.sewReq || null, sheetFile:l.sheetFile || '', emailLink:l.emailLink || '', followUps:l.followUps || [], apprFu:l.apprFu || '', school:l.school || '', project:l.project || '', assigned:l.assigned || '', logoStatus:l.logoStatus || '', comms:l.comms || [], digitized:l.digitized == null ? null : !!l.digitized, rushFee:!!l.rushFee, invoiceSent:l.invoiceSent || '', claimedBy:l.claimedBy || '', approvedBy:l.approvedBy || '', approvedAt:l.approvedAt || '', rush:!!l.rush, sewUrgent:!!l.sewUrgent, bar:l.bar || [], snoozeUntil:l.snoozeUntil || '', waitThreads:!!l.waitThreads, barPhoto:l.barPhoto || '', apprRem:l.apprRem || [], apprContact:l.apprContact || '', poDate:l.poDate || '', priority:l.priority || '', ack:l.ack || null, sewOk:l.sewOk || null, lineSheet:l.lineSheet || '', mailSel:l.mailSel || null, claimLocked:!!l.claimLocked, feeWaived:!!l.feeWaived, feeWaivedReason:l.feeWaivedReason || '', sewRejects:l.sewRejects || [], custRejects:l.custRejects || [], digBy:l.digBy || undefined, costs:(l.costs || []).length ? l.costs : undefined})
     : k === 'sewSentDate' ? (l.sewSentDate || '') + (l.sewSentDate && l.sewSentTime ? ' ' + l.sewSentTime : '') : (l[k] == null ? '' : l[k])));
   const ws = XLSX.utils.aoa_to_sheet([COLS.map(c => c[0])].concat(rows));
   ws['!cols'] = COLS.map(([h, k]) => ({wch: k === 'extra' ? 20 : ['logo','account','threadNotes','submitNotes','filesText'].includes(k) ? 30 : Math.max(12, h.length + 2)}));
@@ -872,7 +875,7 @@ function readWorkbook(buf){
     if (tm){ let h = +tm[1]; if (tm[3]) h = h % 12 + (/p/i.test(tm[3]) ? 12 : 0); l.sewSentTime = pad(h) + ':' + tm[2]; l.sewSentDate = ss.replace(/[ T].*$/, ''); }
     ['submitted','inHand','sewSentDate','sentDate','approvedDate','completedDate'].forEach(k => { l[k] = normDate(l[k]); });
     const st = STATUSES.find(s => s.toLowerCase() === String(l.status).toLowerCase()); if (st) l.status = st;
-    try { const x = JSON.parse(get(COLS[COLS.length - 1][0]) || '{}'); l.files = x.files || []; l.dir = x.dir || ''; l.sewReq = x.sewReq || null; l.sheetFile = x.sheetFile || ''; l.school = x.school || ''; l.project = x.project || ''; l.assigned = x.assigned || ''; l.logoStatus = x.logoStatus || ''; l.comms = x.comms || []; l.digitized = x.digitized == null ? null : !!x.digitized; l.rushFee = !!x.rushFee; l.invoiceSent = x.invoiceSent || ''; l.claimedBy = x.claimedBy || ''; l.approvedBy = x.approvedBy || ''; l.approvedAt = x.approvedAt || ''; l.rush = !!x.rush; l.sewUrgent = !!x.sewUrgent; l.bar = x.bar || []; l.snoozeUntil = x.snoozeUntil || ''; l.waitThreads = !!x.waitThreads; l.barPhoto = x.barPhoto || ''; l.apprRem = x.apprRem || []; l.apprContact = x.apprContact || ''; l.poDate = x.poDate || ''; l.priority = x.priority || ''; l.sewOk = x.sewOk || null; if (x.ack) l.ack = x.ack; l.lineSheet = x.lineSheet || ''; l.mailSel = x.mailSel || null; l.claimLocked = !!x.claimLocked; l.feeWaived = !!x.feeWaived; l.feeWaivedReason = x.feeWaivedReason || ''; l.sewRejects = x.sewRejects || []; l.custRejects = x.custRejects || []; if (x.emailLink) l.emailLink = x.emailLink; if (x.followUps && x.followUps.length) l.followUps = x.followUps; if (x.apprFu) l.apprFu = x.apprFu; } catch(e){}
+    try { const x = JSON.parse(get(COLS[COLS.length - 1][0]) || '{}'); l.files = x.files || []; l.dir = x.dir || ''; l.sewReq = x.sewReq || null; l.sheetFile = x.sheetFile || ''; l.school = x.school || ''; l.project = x.project || ''; l.assigned = x.assigned || ''; l.logoStatus = x.logoStatus || ''; l.comms = x.comms || []; l.digitized = x.digitized == null ? null : !!x.digitized; l.rushFee = !!x.rushFee; l.invoiceSent = x.invoiceSent || ''; l.claimedBy = x.claimedBy || ''; l.approvedBy = x.approvedBy || ''; l.approvedAt = x.approvedAt || ''; l.rush = !!x.rush; l.sewUrgent = !!x.sewUrgent; l.bar = x.bar || []; l.snoozeUntil = x.snoozeUntil || ''; l.waitThreads = !!x.waitThreads; l.barPhoto = x.barPhoto || ''; l.apprRem = x.apprRem || []; l.apprContact = x.apprContact || ''; l.poDate = x.poDate || ''; l.priority = x.priority || ''; l.sewOk = x.sewOk || null; if (x.ack) l.ack = x.ack; l.lineSheet = x.lineSheet || ''; l.mailSel = x.mailSel || null; l.claimLocked = !!x.claimLocked; l.feeWaived = !!x.feeWaived; l.feeWaivedReason = x.feeWaivedReason || ''; l.sewRejects = x.sewRejects || []; l.custRejects = x.custRejects || []; if (x.digBy) l.digBy = x.digBy; if (x.costs && x.costs.length) l.costs = x.costs; if (x.emailLink) l.emailLink = x.emailLink; if (x.followUps && x.followUps.length) l.followUps = x.followUps; if (x.apprFu) l.apprFu = x.apprFu; } catch(e){}
     if (!l.id) l.id = 'EP-X' + Math.random().toString(36).slice(2, 7);
     db.logos.push(l);
   });
@@ -1363,6 +1366,25 @@ function commBox(l){   // EP v2.81: live portal layout
     (done.length ? '<details class="emb-hist" style="margin-top:8px"><summary>Resolved (' + done.length + ')</summary><div style="margin-top:8px">' + done.map(msg).join('') + '</div></details>' : '') +
     (list.length || msgOpen[l.id] ? '' : '<div class="emb-dim">No messages yet. Use "+ New message" to start a conversation.</div>'));
 }
+// ================= EP v2.89: costs, typed in by hand on the logo card =================
+// l.digBy = who digitized it; l.costs = [{id, kind:'dig'|'sew', amt, rev, date}]. No entry = no cost yet ($0 is a real entry).
+const COST_KINDS = [['dig', 'Digitizing cost'], ['sew', 'Sew-out cost']];
+const money = n => n == null || isNaN(n) ? '&mdash;' : '$' + Number(n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const costSum = a => Math.round(a.reduce((t, c) => t + c.amt, 0) * 100) / 100;
+const costOf = (l, kind) => (l.costs || []).filter(c => !kind || c.kind === kind);
+function costDate(l, kind){   // the first cost starts on the logo's own date, so past logos land in the right month; later ones start on today
+  if (costOf(l, kind).length) return todayIso();
+  if (kind === 'sew') return l.sewSentDate || l.completedDate || todayIso();
+  const h = DB.history.filter(e => e.id === l.id && e.kind === 'Status' && / > Digitizing$/.test(e.what)).map(e => e.ts).sort()[0];
+  return h ? h.slice(0, 10) : l.submitted || todayIso(); }
+function costBox(l){ const id = esc(l.id), all = costOf(l);
+  const names = [...new Set(['QDigitizing'].concat(DB.logos.map(x => x.digBy).filter(Boolean)))].sort();
+  return ebox('', 'Costs', '<span class="emb-private">private</span>',
+    ef('Digitized by', '<input data-edit="digBy" data-id="' + id + '" value="' + esc(l.digBy || '') + '" list="digByList" placeholder="Pick or type who digitized it"><datalist id="digByList">' + names.map(n => '<option value="' + esc(n) + '">').join('') + '</datalist>') +
+    COST_KINDS.map(([k, t]) => '<div class="cost-h">' + t + '</div>' +
+      costOf(l, k).map(c => '<div class="cost-row"><b>' + money(c.amt) + '</b><span class="emb-dim">' + fmt(c.date) + '</span>' + (c.rev ? '<span class="cost-rev">Revision</span>' : '') + '<button class="btn light small cost-rm" data-x="cost-rm" data-id="' + id + '" data-c="' + esc(c.id) + '">Remove</button></div>').join('') +
+      '<div class="cost-add" data-k="' + k + '" data-id="' + id + '"><span>$</span><input class="cost-amt" type="number" min="0" step="0.01" placeholder="0.00" aria-label="' + t + '"><input class="cost-date" type="date" value="' + costDate(l, k) + '" aria-label="Date of the cost"><label><input type="checkbox" class="cost-isrev"> For a revision</label><button class="btn small" data-x="cost-add" data-k="' + k + '" data-id="' + id + '">Add</button></div>').join('') +
+    '<div class="cost-tot">Total for this logo: ' + (all.length ? money(costSum(all)) : '&mdash;') + '</div>'); }
 function cardBody(l, top){   // EP v2.81: the live portal's drop-down; Department and its own fields are the last rows of box 1
   const id = esc(l.id); dstMeasure(l);   // EP v2.15
   const notes = DB.notes.filter(n => n.id === l.id).sort((a, b) => b.ts.localeCompare(a.ts));
@@ -1409,7 +1431,7 @@ function cardBody(l, top){   // EP v2.81: the live portal's drop-down; Departmen
   const histBox = ebox(7, 'History', '', '<details class="emb-hist"><summary>Show history (' + hist.length + ' entr' + (hist.length === 1 ? 'y' : 'ies') + ')</summary>' +
     (hist.length ? hist.map(h => '<div class="emb-hist-row"><span class="emb-hist-date">' + fmt(h.ts) + ' ' + time12(h.ts) + '</span><span>' + esc(h.what) + '</span><span class="emb-hist-by">' + esc(h.by || '') + '</span></div>').join('') : '<div class="emb-dim">No history yet.</div>') + '</details>');
   return '<div class="emb-card">' + top + '<div class="emb-card-cols"><div class="emb-col">' + details + notesBox + commBox(l) + '</div>' +
-    '<div class="emb-col">' + files + sewBox(l) + sheetBox(l) + fee + histBox +
+    '<div class="emb-col">' + files + sewBox(l) + sheetBox(l) + fee + costBox(l) + histBox +
     '<div class="emb-card-foot"><button class="btn light small" style="color:#6B7385" data-x="archive" data-id="' + id + '">Archive</button><button class="emb-btn-del" data-x="delete" data-id="' + id + '">Delete</button></div></div></div></div>';
 }
 function card(l, ncols){ return '<tr class="card-row"><td class="card-cell" colspan="' + ncols + '">' + cardBody(l, TODO_OFF ? '' : todoStrip(l)) + '</td></tr>'; }
@@ -1597,6 +1619,12 @@ document.addEventListener('click', async e => {
     if (l.status === 'Send Invoice'){ setStatus(l, 'Need to Upload', AUTO); touch(); openLogo(l); toast('Marked sent. Moved to Need to Upload. (No email goes out from this page.)', 6000); return; }   // EP v2.12
     touch(); render(); toast('Marked sent. (No email goes out from this page.)', 6000); return; }
   if (act === 'fee-undo'){ l.invoiceSent = ''; log(l, 'Edit', 'Invoice sent undone'); touch(); render(); return; }
+  if (act === 'cost-add'){ const w = x.closest('.cost-add'), k = x.dataset.k, a = w.querySelector('.cost-amt'), amt = Math.round(parseFloat(a.value) * 100) / 100, date = w.querySelector('.cost-date').value, rev = w.querySelector('.cost-isrev').checked;   // EP v2.89
+    if (!(amt >= 0)){ toast('Type the cost first.'); a.focus(); return; } if (!date){ toast('Pick the date.'); return; }
+    (l.costs = l.costs || []).push({id:'C' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), kind:k, amt, rev, date});
+    log(l, 'Edit', COST_KINDS.find(z => z[0] === k)[1] + ' added: $' + amt.toFixed(2) + ' (' + fmt(date) + (rev ? ', for a revision' : '') + ')'); touch(); render(); return; }
+  if (act === 'cost-rm'){ const c = (l.costs || []).find(z => z.id === x.dataset.c); if (!c) return; l.costs = l.costs.filter(z => z !== c);
+    log(l, 'Edit', COST_KINDS.find(z => z[0] === c.kind)[1] + ' removed: $' + c.amt.toFixed(2) + ' (' + fmt(c.date) + (c.rev ? ', for a revision' : '') + ')'); touch(); render(); return; }
   if (act === 'note-add'){
     const t = document.querySelector('.note-in[data-id="' + l.id + '"]'), text = t ? t.value.trim() : ''; if (!text) return;
     DB.notes.push({ts:nowStamp(), id:l.id, text, by:ME}); log(l, 'Note', 'Internal note: ' + text); touch(); render();
@@ -1607,7 +1635,8 @@ document.addEventListener('click', async e => {
     log(l, 'Deleted', 'Deleted ' + l.logo); DB.logos = DB.logos.filter(z => z !== l); touch(); render();
   }
 }, true);
-const LABELS = {poDate:'PO date', priority:'Priority level', apprContact:'Approval contact', submitNotes:'Rep Notes', rep:'Sales Rep', assigned:'Assigned To', logoStatus:'Logo Status', school:'School', project:'Project name', dept:'Department', account:'Account', logo:'Logo / Design Name', size:'Size', sizeNotes:'Size notes', count:'Number of Thread Colors', colorType:'Color Type', threadNotes:'Thread Color Notes', placement:'Placement', inHand:'In Hand Date', sewSentDate:'Sent to Barrett date', sewSentTime:'Sent to Barrett time'};
+const LABELS = {digBy:'Digitized by', poDate:'PO date', priority:'Priority level', apprContact:'Approval contact', submitNotes:'Rep Notes', rep:'Sales Rep', assigned:'Assigned To', logoStatus:'Logo Status', school:'School', project:'Project name', dept:'Department', account:'Account', logo:'Logo / Design Name', size:'Size', sizeNotes:'Size notes', count:'Number of Thread Colors', colorType:'Color Type', threadNotes:'Thread Color Notes', placement:'Placement', inHand:'In Hand Date', sewSentDate:'Sent to Barrett date', sewSentTime:'Sent to Barrett time'};
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cost-amt')){ e.preventDefault(); e.target.closest('.cost-add').querySelector('[data-x="cost-add"]').click(); } });   // EP v2.89
 document.addEventListener('keydown', e => { if (!(e.key === 'Enter' && (e.ctrlKey || e.metaKey))) return;   // EP v2.05
   const t = e.target; let b = null;
   if (t.classList.contains('note-in')) b = document.querySelector('[data-x="note-add"][data-id="' + t.dataset.id + '"]');
@@ -2640,6 +2669,33 @@ function rpReps(r){   // sales reps: reply time, waiting on them, approval time,
     return {rep, reply:avg(replies), wait:avg(wait), appr:avg(appr), reminders:L.flatMap(l => l.apprRem || []).filter(t => inR(new Date(t), r)).length, submitted:L2.length, completed:comp.length,
       perReq:avg(comp.map(s => bizHoursBetween(rpSubmitAt(s.l), s.to)))};
   }); }
+// EP v2.89: costs. A cost counts in the range its date is in. Averages only use logos that have that cost.
+const needsDig = l => l.type === 'Digitize' || digOf(l) || !!l.digBy;
+const costMissing = l => [needsDig(l) && !costOf(l, 'dig').length ? 'Digitizing' : '', !costOf(l, 'sew').length ? 'Sew-out' : ''].filter(Boolean);
+function rpCosts(r, dept){
+  const rows = rpLogos(dept).map(l => { const c = costOf(l).filter(z => inR(parseIso(z.date), r)); return {l, c, all:costSum(c), dig:costSum(c.filter(z => z.kind === 'dig')), sew:costSum(c.filter(z => z.kind === 'sew')), hasD:c.some(z => z.kind === 'dig'), hasS:c.some(z => z.kind === 'sew')}; });
+  const w = rows.filter(x => x.c.length), D = w.filter(x => x.hasD), S = w.filter(x => x.hasS), T = (a, k) => Math.round(a.reduce((t, x) => t + x[k], 0) * 100) / 100;
+  const by = {}; w.forEach(x => { const k = x.l.digBy || ''; (by[k] = by[k] || []).push(x); });
+  const rev = w.flatMap(x => x.c).filter(z => z.rev), total = T(w, 'all');
+  return {n:w.length, total, avg:avg(w.map(x => x.all)), dig:T(D, 'dig'), digN:D.length, digAvg:avg(D.map(x => x.dig)), sew:T(S, 'sew'), sewN:S.length, sewAvg:avg(S.map(x => x.sew)),
+    rev:costSum(rev), revN:rev.length, revPct:total ? Math.round(costSum(rev) / total * 100) : null,
+    by:Object.keys(by).sort((a, b) => !a - !b || a.localeCompare(b)).map(k => { const d = by[k].filter(x => x.hasD); return {who:k, n:by[k].length, digAvg:avg(d.map(x => x.dig)), avg:avg(by[k].map(x => x.all)), total:T(by[k], 'all')}; }),
+    missing:rows.filter(x => (x.c.length || inR(rpSubmitAt(x.l), r)) && costMissing(x.l).length).map(x => x.l)}; }
+function rpCostCard(R, card, tbl){
+  const c = rpCosts(R), y = rpCosts(rpRange('year')), a = rpCosts(rpRange('all')), per = DEPTS.map(d => rpCosts(R, d)), pc = x => x.revPct == null ? '' : ' (' + x.revPct + '%)';
+  const none = c.missing.filter(l => !costOf(l).length).length, some = c.missing.length - none;
+  return card('Costs &middot; ' + esc(R[2]), tbl(['', esc(R[2]), 'This year', 'All time'], [
+      ['Total spent', money(c.total), money(y.total), money(a.total)],
+      ['Average total cost per logo (digitizing + sew-outs)', money(c.avg), money(y.avg), money(a.avg)],
+      ['Average digitizing cost per logo', money(c.digAvg), money(y.digAvg), money(a.digAvg)],
+      ['Average sew-out cost per logo', money(c.sewAvg), money(y.sewAvg), money(a.sewAvg)],
+      ['Spent on revisions', money(c.rev) + pc(c), money(y.rev) + pc(y), money(a.rev) + pc(a)],
+      ['Logos with a cost', c.n, y.n, a.n]]) +
+    '<div class="rp-sub">By department</div>' + tbl(['Department', 'Logos', 'Total spent', 'Avg total', 'Avg digitizing', 'Avg sew-out', 'Revisions'], DEPTS.map((d, i) => { const x = per[i]; return [esc(d), x.n, money(x.total), money(x.avg), money(x.digAvg), money(x.sewAvg), money(x.rev) + pc(x)]; })) +
+    '<div class="rp-sub">By who digitized it</div>' + (c.by.length ? tbl(['Digitized by', 'Logos', 'Total spent', 'Avg total', 'Avg digitizing'], c.by.map(x => [x.who ? esc(x.who) : '<span class="muted">(not filled in)</span>', x.n, money(x.total), money(x.avg), money(x.digAvg)])) : '<div class="muted">No costs in this range.</div>') +
+    '<div class="rp-sub">Missing costs</div>' + (c.missing.length ? '<button class="cost-link" data-rp="costMiss">' + c.missing.length + ' logo' + (c.missing.length === 1 ? ' is' : 's are') + ' missing a cost</button> <span class="muted" style="font-size:12px">' + none + ' with no costs yet, ' + some + ' with only one of the two</span>' +
+      (rpt.costMiss ? tbl(['Request', 'Logo', 'Dept', 'Status', 'Submitted', 'Missing'], c.missing.map(l => [esc(reqNo(l)), esc(l.logo), esc(DEPT_ABBR[l.dept] || l.dept || ''), esc(l.status), fmt(isoOf(rpSubmitAt(l))), costMissing(l).join(' + ')])) : '') : '<div class="muted">None in this range.</div>') +
+    '<div class="note">Only logos with a cost count in the averages. A blank cost isn&rsquo;t $0. Costs go by the date on the cost.</div>'); }
 function renderReports(tab){
   const R = rpRange(), Y = rpRange('year'), A = rpRange('all'), m = rpMetrics(R), my = rpMetrics(Y), ma = rpMetrics(A);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '&mdash;';
@@ -2665,6 +2721,7 @@ function renderReports(tab){
     ['Approved on the first try', m.firstTry + ' of ' + m.approvedN, my.firstTry + ' of ' + my.approvedN, ma.firstTry + ' of ' + ma.approvedN],
     ['Approval reminders sent', m.reminders, my.reminders, ma.reminders],
     ['Met the goal (submitted &rarr; approval sheet sent)', m.met + ' of ' + m.runs.length + ' (' + pct(m.met, m.runs.length) + ')', my.met + ' of ' + my.runs.length + ' (' + pct(my.met, my.runs.length) + ')', ma.met + ' of ' + ma.runs.length + ' (' + pct(ma.met, ma.runs.length) + ')']]));
+  h += rpCostCard(R, card, tbl);   // EP v2.89
   // 2. Time in each status, overall and by department
   const per = DEPTS.map(d => rpMetrics(R, d));
   h += card('How long each step takes &middot; ' + esc(R[2]), tbl(['Status', 'All departments'].concat(DEPTS.map(d => esc(DEPT_ABBR[d] || d))), RP_STATUSES.map(st => [esc(st), rpH(m.byStatus[st])].concat(per.map(x => rpH(x.byStatus[st]))))) +
@@ -2716,6 +2773,12 @@ function rpText(R, m){ const g = goalAt(new Date()), L = [];
   L.push('Requests submitted: ' + m.submitted.length, 'Requests completed: ' + m.completed.length, 'Average submitted to Completed: ' + rpHt(m.whole));
   L.push('Barrett, sent to sew-out photo: ' + rpHt(m.barrett) + ' (' + m.barrettN + ' sew-outs)', 'Follow-ups to Barrett: ' + m.followUps);
   L.push('Average revisions per logo: ' + (m.revAvg == null ? '-' : m.revAvg.toFixed(2)), 'Approved on the first try: ' + m.firstTry + ' of ' + m.approvedN, '');
+  { const c = rpCosts(R), $ = n => n == null ? '-' : money(n);   // EP v2.89
+    L.push('Costs:', '  Total spent: ' + $(c.total) + ' (' + c.n + ' logo' + (c.n === 1 ? '' : 's') + ' with a cost)', '  Average total cost per logo (digitizing + sew-outs): ' + $(c.avg), '  Average digitizing cost per logo: ' + $(c.digAvg), '  Average sew-out cost per logo: ' + $(c.sewAvg),
+      '  Spent on revisions: ' + $(c.rev) + (c.revPct == null ? '' : ' (' + c.revPct + '%)'));
+    if (!rpt.dept) DEPTS.forEach(d => { const x = rpCosts(R, d); if (x.n) L.push('  ' + d + ': ' + $(x.total) + ' total, ' + $(x.avg) + ' average per logo'); });
+    c.by.forEach(x => L.push('  Digitized by ' + (x.who || '(not filled in)') + ': ' + $(x.avg) + ' average per logo (' + x.n + ')'));
+    L.push('  Logos missing a cost: ' + c.missing.length, ''); }
   L.push('Goal: ' + g.hours + ' business hours from submitted to approval sheet sent (since ' + fmt(g.start) + ')');
   L.push('Met the goal: ' + m.met + ' of ' + m.runs.length + (m.runs.length ? ' (' + Math.round(m.met / m.runs.length * 100) + '%)' : ''), 'Average time: ' + rpHt(m.goalAvg), '');
   L.push('Time in each step:'); RP_STATUSES.forEach(st => L.push('  ' + st + ': ' + rpHt(m.byStatus[st])));
@@ -2724,6 +2787,7 @@ document.addEventListener('click', async e => { const b = e.target.closest('[dat
   if (k === 'mode'){ rpt.mode = b.dataset.v; if (rpt.mode !== 'custom'){ rpt.from = ''; rpt.to = ''; } render(); return; }
   if (k === 'gen'){ rpt.preview = true; render(); return; }
   if (k === 'close'){ rpt.preview = false; render(); return; }
+  if (k === 'costMiss'){ rpt.costMiss = !rpt.costMiss; render(); return; }   // EP v2.89
   const R = rpRange(), txt = () => rpText(R, rpMetrics(R));
   if (k === 'copy'){ try { await navigator.clipboard.writeText(txt()); toast('&#10003; Report copied.'); } catch(err){ toast('Couldn&rsquo;t copy. Try again.'); } return; }
   if (k === 'send'){ location.href = 'mailto:' + encodeURIComponent(rpt.to_) + '?subject=' + encodeURIComponent('Embroidery report: ' + R[2]) + '&body=' + encodeURIComponent(txt()); return; }
