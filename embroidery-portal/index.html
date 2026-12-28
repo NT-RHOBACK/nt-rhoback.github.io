@@ -560,7 +560,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
-<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.89</span></div></div>
+<div class="top-bar">Rhoback &mdash; Embroidery Management System<div class="top-info"><button class="savepill warn" id="savePill" type="button">&#9729; Connect Excel</button><span class="vbadge">EP v2.90</span></div></div>
 <div class="header">
   <div class="header-left">
     <div class="brand">RHOBACK</div>
@@ -588,7 +588,7 @@ select.st option{background:#fff;color:#1b2033;font-weight:400}
 // EP v1.46: Noelle's own Embroidery Portal, for requests that don't all go through the NetSuite portal.
 // Layout = the approved logo layout draft v21. Data lives only in "Embroidery Portal.xlsx" in a OneDrive folder
 // Noelle picks (File System Access API); attached files go in a "Files" folder beside it. Nothing is sent to GitHub.
-const VERSION = 'EP v2.89';
+const VERSION = 'EP v2.90';
 const ME = 'Noelle';
 const XLSX_NAME = 'Embroidery Portal.xlsx', FILES_DIR = 'Files', DELETE_DIR = 'DELETE', SEED_NAME = 'portal-logos.json', SEWSENT_NAME = 'sew-sent.json', SUBMITTED_NAME = 'submitted-times.json', TODO_IMPORT_NAME = 'todo-import.json';
 const LS_DATA = 'embroideryPortal_data_v1', LS_UI = 'embroideryPortal_ui_v1', SS_TAB = 'embroideryPortal_tab';
@@ -2696,6 +2696,17 @@ function rpCostCard(R, card, tbl){
     '<div class="rp-sub">Missing costs</div>' + (c.missing.length ? '<button class="cost-link" data-rp="costMiss">' + c.missing.length + ' logo' + (c.missing.length === 1 ? ' is' : 's are') + ' missing a cost</button> <span class="muted" style="font-size:12px">' + none + ' with no costs yet, ' + some + ' with only one of the two</span>' +
       (rpt.costMiss ? tbl(['Request', 'Logo', 'Dept', 'Status', 'Submitted', 'Missing'], c.missing.map(l => [esc(reqNo(l)), esc(l.logo), esc(DEPT_ABBR[l.dept] || l.dept || ''), esc(l.status), fmt(isoOf(rpSubmitAt(l))), costMissing(l).join(' + ')])) : '') : '<div class="muted">None in this range.</div>') +
     '<div class="note">Only logos with a cost count in the averages. A blank cost isn&rsquo;t $0. Costs go by the date on the cost.</div>'); }
+// EP v2.90: digitizer turnaround = business hours from moving to Digitizing until it moves on; each time a logo goes to the digitizer counts once, in the range it came back
+function rpDig(r, dept){
+  const sp = rpLogos(dept).flatMap(l => rpSpans(l).filter(x => x.done && x.st === 'Digitizing' && x.next !== 'Archive' && inR(x.to, r)).map(x => ({who:l.digBy || '', h:bizHoursBetween(x.from, x.to)})));
+  const by = {}; sp.forEach(x => (by[x.who] = by[x.who] || []).push(x.h));
+  return {n:sp.length, avg:avg(sp.map(x => x.h)), by}; }
+const rpDigWho = (...a) => [...new Set(a.flatMap(x => Object.keys(x.by)))].sort((x, y) => !x - !y || x.localeCompare(y));
+function rpDigCard(R, card0, tbl){ const card = (t, b, note) => card0(t, b + note);
+  const c = rpDig(R), y = rpDig(rpRange('year')), a = rpDig(rpRange('all'));
+  return card('Digitizer turnaround &middot; ' + esc(R[2]), a.n ? tbl(['Digitized by', 'Files back', esc(R[2]), 'This year', 'All time'], [['All digitizers', c.n, rpH(c.avg), rpH(y.avg), rpH(a.avg)]].concat(
+      rpDigWho(c, y, a).map(w => [w ? esc(w) : '<span class="muted">(not filled in)</span>', (c.by[w] || []).length, rpH(avg(c.by[w] || [])), rpH(avg(y.by[w] || [])), rpH(avg(a.by[w] || []))]))) : '<div class="muted">No logos have come back from a digitizer yet.</div>',
+    '<div class="note">From when a logo moves to Digitizing until it moves on, in business hours. If it goes back to the digitizer, that counts as another one. Fill in &ldquo;Digitized by&rdquo; on the logo card to split it by digitizer.</div>'); }
 function renderReports(tab){
   const R = rpRange(), Y = rpRange('year'), A = rpRange('all'), m = rpMetrics(R), my = rpMetrics(Y), ma = rpMetrics(A);
   const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '&mdash;';
@@ -2726,6 +2737,7 @@ function renderReports(tab){
   const per = DEPTS.map(d => rpMetrics(R, d));
   h += card('How long each step takes &middot; ' + esc(R[2]), tbl(['Status', 'All departments'].concat(DEPTS.map(d => esc(DEPT_ABBR[d] || d))), RP_STATUSES.map(st => [esc(st), rpH(m.byStatus[st])].concat(per.map(x => rpH(x.byStatus[st]))))) +
     '<div class="note">' + DEPTS.map(d => esc(DEPT_ABBR[d] || d) + ' = ' + esc(d)).join(' &middot; ') + '</div>');
+  h += rpDigCard(R, card, tbl);   // EP v2.90
   // 3. Barrett
   const days = Object.keys(m.photoDays).sort(), mx = Math.max(1, ...Object.values(m.photoDays));
   h += card('Barrett &middot; ' + esc(R[2]), '<div class="rp-kpis"><div><b>' + rpH(m.barrett) + '</b><span>average from sent to sew-out photo (' + m.barrettN + ')</span></div><div><b>' + m.followUps + '</b><span>follow-ups sent</span></div><div><b>' + (m.fuPer == null ? '&mdash;' : m.fuPer.toFixed(1)) + '</b><span>follow-ups per logo sent</span></div></div>' +
@@ -2772,6 +2784,7 @@ function rpText(R, m){ const g = goalAt(new Date()), L = [];
   L.push('Embroidery report: ' + R[2] + (rpt.dept ? ' (' + rpt.dept + ')' : '') + (rpt.person ? ' (' + rpt.person + ')' : ''), '');
   L.push('Requests submitted: ' + m.submitted.length, 'Requests completed: ' + m.completed.length, 'Average submitted to Completed: ' + rpHt(m.whole));
   L.push('Barrett, sent to sew-out photo: ' + rpHt(m.barrett) + ' (' + m.barrettN + ' sew-outs)', 'Follow-ups to Barrett: ' + m.followUps);
+  { const c = rpDig(R); L.push('Digitizer turnaround: ' + rpHt(c.avg) + ' (' + c.n + ' file' + (c.n === 1 ? '' : 's') + ' back)'); rpDigWho(c).forEach(w => L.push('  ' + (w || '(not filled in)') + ': ' + rpHt(avg(c.by[w])) + ' (' + c.by[w].length + ')')); }   // EP v2.90
   L.push('Average revisions per logo: ' + (m.revAvg == null ? '-' : m.revAvg.toFixed(2)), 'Approved on the first try: ' + m.firstTry + ' of ' + m.approvedN, '');
   { const c = rpCosts(R), $ = n => n == null ? '-' : money(n);   // EP v2.89
     L.push('Costs:', '  Total spent: ' + $(c.total) + ' (' + c.n + ' logo' + (c.n === 1 ? '' : 's') + ' with a cost)', '  Average total cost per logo (digitizing + sew-outs): ' + $(c.avg), '  Average digitizing cost per logo: ' + $(c.digAvg), '  Average sew-out cost per logo: ' + $(c.sewAvg),
