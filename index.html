@@ -182,6 +182,19 @@ table.t th{background:#fafbfc;color:var(--ink3);font-size:11px;font-weight:700;l
 .drawer .dh b{color:var(--navy);font-size:16px}
 #toast{background:var(--navy2);border-radius:10px}
 #tip{background:var(--navy2)}
+/* HUB v1.06: links + projects on the Dashboard */
+.dp{padding:9px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 104px auto;gap:10px;align-items:center}
+.dp .name{text-align:left;font-size:14px}
+.dp .desc{color:var(--ink2);font-size:13px;overflow-wrap:anywhere}
+.dp select{font:inherit;font-size:13px;border:1px solid var(--axis);border-radius:7px;padding:4px 6px;background:#fff;color:var(--navy);width:100%}
+.lk .acts{white-space:nowrap;margin-left:10px}
+.dash-links .lk{padding:6px 0}
+.dash-links .lk .n{font-size:14px}
+@media (min-width:801px){.proj{grid-template-columns:minmax(0,1fr) 130px 110px 90px 44px}}
+.eform{display:grid;gap:14px}
+.eform label{font-size:13px;font-weight:600;color:var(--navy)}
+.eform label.ck{font-weight:500;display:flex;gap:8px;align-items:center}
+.eform .fld{margin-top:4px;font-weight:400}
 </style>
 </head>
 <body>
@@ -190,7 +203,7 @@ table.t th{background:#fafbfc;color:var(--ink3);font-size:11px;font-weight:700;l
   <div class="top">
     <div class="ridge"><span class="r"></span><span class="n"></span></div>
     <div class="brand">My Hub</div>
-    <span class="vbadge" id="vbadge">HUB v1.05</span>
+    <span class="vbadge" id="vbadge">HUB v1.06</span>
     <div class="spacer"></div>
     <div class="pill" id="epPill" title="Your Embroidery Portal Excel"><span class="dot"></span><span>Embroidery Portal</span></div>
     <div class="pill" id="savePill"><span class="dot"></span><span>Not connected</span></div>
@@ -225,7 +238,7 @@ table.t th{background:#fafbfc;color:var(--ink3);font-size:11px;font-weight:700;l
 
 <script>
 'use strict';
-const VERSION = 'HUB v1.05';
+const VERSION = 'HUB v1.06';
 const LS_KEY = 'myHub_data_v1', LS_UI = 'myHub_ui_v1';
 const PATHS = {
   ep: 'Embroidery Portal/Embroidery Portal.xlsx',
@@ -234,7 +247,7 @@ const PATHS = {
   hubDir: 'My Hub', hub: 'My Hub/My Hub.xlsx', cal: 'My Hub/calendar.json',
   map: '00 FOLDER MAP - start here.md'   // in the CLAUDE AI folder
 };
-// Pages on this site (no private links here: those live in My Hub.xlsx > Links)
+// Pages on this site: copied ONCE into My Hub.xlsx > Links (group My pages), then she edits them there. No private links here.
 const SITE_LINKS = [
   {name:'Embroidery Portal', url:'/embroidery-portal/', note:'My requests (Excel in OneDrive)'},
   {name:'Logo Library', url:'/logo-library/', note:'All logos, kits, setup check'},
@@ -326,7 +339,7 @@ async function tryAuto(){
 }
 async function afterConnect(){
   $('#connectCard').classList.add('hide');
-  await loadHub();
+  await loadHub(); seedPageLinks();
   await Promise.all([loadEP(), loadIndex(), loadCal(), loadMap(), loadLive()]);
   render();
   setInterval(refreshAll, 120000);
@@ -349,8 +362,8 @@ async function loadHub(){
   const wb = XLSX.read(buf, {type:'array'});
   HUB.timeLog = sheetRows(wb,'Time Log').filter(r=>r['Start']).map(r=>({id:r['ID']||uid(), start:r['Start'], end:r['End']||'', cat:r['Working on'], note:r['Note']||''}));
   HUB.projects = {};
-  sheetRows(wb,'Projects').forEach(r=>{ if(r['Folder']) HUB.projects[r['Folder']] = {status:r['Status']||'', hours:r['Hours left']??'', notes:r['Notes']||''}; });
-  HUB.links = sheetRows(wb,'Links').filter(r=>r['Name']&&r['URL']).map(r=>({group:r['Group']||'My links', name:r['Name'], url:r['URL']}));
+  sheetRows(wb,'Projects').forEach(r=>{ if(r['Folder']) HUB.projects[r['Folder']] = {status:r['Status']||'', hours:r['Hours left']??'', notes:r['Notes']||'', name:r['Name']||'', hidden:r['Hidden']==='Yes', own:r['Added by me']==='Yes'}; });
+  HUB.links = sheetRows(wb,'Links').filter(r=>r['Name']&&r['URL']).map(r=>({group:r['Group']||'My links', name:r['Name'], url:r['URL'], note:r['Note']||'', under:r['Under']||'', quick:r['Top of Dashboard']==='Yes'}));
   HUB.settings = {...DEFAULT_SETTINGS};
   sheetRows(wb,'Settings').forEach(r=>{ if(r['Key']) HUB.settings[r['Key']] = String(r['Value']??''); });
   HUB.extraSheets = {};
@@ -364,9 +377,9 @@ function buildHubWorkbook(){
   const tl = [['ID','Date','Start','End','Minutes','Working on','Note']].concat(
     [...HUB.timeLog].sort((a,b)=>a.start<b.start?-1:1).map(b=>[b.id, b.start.slice(0,10), b.start, b.end, b.end?Math.round(minutesOf(b)):'', b.cat, b.note||'']));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(tl), 'Time Log');
-  const pr = [['Folder','Status','Hours left','Notes']].concat(Object.entries(HUB.projects).map(([k,v])=>[k, v.status||'', v.hours??'', v.notes||'']));
+  const pr = [['Folder','Status','Hours left','Notes','Name','Hidden','Added by me']].concat(Object.entries(HUB.projects).map(([k,v])=>[k, v.status||'', v.hours??'', v.notes||'', v.name||'', v.hidden?'Yes':'', v.own?'Yes':'']));
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(pr), 'Projects');
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Group','Name','URL']].concat(HUB.links.map(l=>[l.group,l.name,l.url]))), 'Links');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Group','Name','URL','Note','Under','Top of Dashboard']].concat(HUB.links.map(l=>[l.group,l.name,l.url,l.note||'',l.under||'',l.quick?'Yes':'']))), 'Links');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Key','Value']].concat(Object.entries(HUB.settings))), 'Settings');
   for(const [n,ws] of Object.entries(HUB.extraSheets||{})) XLSX.utils.book_append_sheet(wb, ws, n);
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Saved at', new Date().toISOString()], ['Saved by', VERSION]]), 'Info');
@@ -475,15 +488,15 @@ function isOffDay(day){ return calEvents(day).some(e=>e.kind==='off' && e.s<=tim
 /* ---------- time tracking ---------- */
 function running(){ return HUB.timeLog.find(b=>!b.end); }
 function categories(){
-  const act = IDX.filter(p=>(HUB.projects[p.folder]?.status||'')==='Active').map(p=>p.folder);
+  const act = shownProjects().filter(p=>(HUB.projects[p.folder]?.status||'')==='Active').map(p=>p.folder);
   return FIXED_CATS.concat(act);
 }
 function switchTo(cat){
   const now = new Date(), r = running();
   if(r){ r.end = localIso(now); if(minutesOf(r) < 1) HUB.timeLog = HUB.timeLog.filter(b=>b!==r); }
-  if(r && r.cat===cat){ scheduleSave(); render(); toast('Stopped: '+cat); return; }
+  if(r && r.cat===cat){ scheduleSave(); render(); toast('Stopped: '+projName(cat)); return; }
   HUB.timeLog.push({id:uid(), start:localIso(now), end:'', cat, note:''});
-  scheduleSave(); render(); toast('Working on: '+cat);
+  scheduleSave(); render(); toast('Working on: '+projName(cat));
 }
 function stopNow(at){ const r=running(); if(!r) return; r.end = at || localIso(new Date()); scheduleSave(); render(); }
 function blocksOn(day){ return HUB.timeLog.filter(b=>b.start.slice(0,10)===day).sort((a,b)=>a.start<b.start?-1:1); }
@@ -499,7 +512,7 @@ function workload(){
   const logos = epOpenLogos().length, tasks = epOpenTasks().length;
   const logoH = logos*num(setting('minPerLogo'),20)/60, taskH = tasks*num(setting('minPerTask'),30)/60;
   let projH = 0, guessed = 0;
-  for(const p of IDX){ const v = HUB.projects[p.folder]||{}; if(v.status!=='Active' && v.status!=='Waiting') continue;
+  for(const p of shownProjects()){ const v = HUB.projects[p.folder]||{}; if(v.status!=='Active' && v.status!=='Waiting') continue;
     if(v.hours===''||v.hours==null){ projH += num(setting('defaultProjectHours'),4); guessed++; } else projH += num(v.hours); }
   // open hours over the next 10 workdays
   let avail = 0, meet = 0, days = 0;
@@ -538,10 +551,10 @@ function renderBanners(){
   const r = running(), now = new Date(), today = ymd(now);
   if(r && r.start.slice(0,10) < today){
     const d = r.start.slice(0,10), guess = setting('dayEnd');
-    b.innerHTML = `<div class="banner"><b>You were still on "${esc(r.cat)}" from ${esc(fmtDay(d))} at ${esc(hm(parseLocal(r.start)))}.</b> When did you stop?
+    b.innerHTML = `<div class="banner"><b>You were still on "${esc(projName(r.cat))}" from ${esc(fmtDay(d))} at ${esc(hm(parseLocal(r.start)))}.</b> When did you stop?
       <input type="time" class="fld" style="width:auto" id="stopAt" value="${guess}"><button class="btn primary" data-act="stopOld" data-day="${d}">Save</button></div>`;
   } else if(r && UI.keep!==r.id && (now - parseLocal(r.start)) > 3*3600000){
-    b.innerHTML = `<div class="banner blue"><b>Still working on "${esc(r.cat)}"?</b> <span class="muted">Started ${esc(hm(parseLocal(r.start)))} (${dur(minutesOf(r))}).</span>
+    b.innerHTML = `<div class="banner blue"><b>Still working on "${esc(projName(r.cat))}"?</b> <span class="muted">Started ${esc(hm(parseLocal(r.start)))} (${dur(minutesOf(r))}).</span>
       <button class="btn" data-act="keep">Yes, keep going</button> or I stopped at <input type="time" class="fld" style="width:auto" id="stopAt" value="${pad(now.getHours())}:${pad(now.getMinutes())}"><button class="btn primary" data-act="stopToday">Save</button></div>`;
   } else if(now >= timeOn(today, setting('dayEnd')) && isWorkday(now) && !UI['fixed_'+today] && UI.tab!=='time'){
     b.innerHTML = `<div class="banner blue"><b>End of the day:</b> take 1 minute to check your time for today. <button class="btn primary" data-act="goFix">Check my day</button> <button class="btn link" data-act="fixedOk">Looks right</button></div>`;
@@ -553,9 +566,9 @@ function woCard(){
   const cats = categories();
   return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Working on</h2>
       <span class="muted small">One click to switch. Click it again to stop.</span></div>
-    <div class="wo-now" style="margin-top:10px">${r ? `<span class="big">${esc(r.cat)}</span><span class="muted" id="woClock">${dur(minutesOf(r))}</span><button class="btn" data-act="stop">Stop</button>` : `<span class="muted">Nothing running. Pick what you're working on:</span>`}</div>
-    <div class="wo-grid">${cats.map(c=>`<button class="wo ${r&&r.cat===c?'on':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-    ${IDX.length && !cats.slice(FIXED_CATS.length).length ? `<p class="tiny muted" style="margin:10px 0 0">Mark projects as Active on the Projects tab and they show up here.</p>`:''}</div>`;
+    <div class="wo-now" style="margin-top:10px">${r ? `<span class="big">${esc(projName(r.cat))}</span><span class="muted" id="woClock">${dur(minutesOf(r))}</span><button class="btn" data-act="stop">Stop</button>` : `<span class="muted">Nothing running. Pick what you're working on:</span>`}</div>
+    <div class="wo-grid">${cats.map(c=>`<button class="wo ${r&&r.cat===c?'on':''}" data-cat="${esc(c)}">${esc(projName(c))}</button>`).join('')}</div>
+    ${allProjects().length && !cats.slice(FIXED_CATS.length).length ? `<p class="tiny muted" style="margin:10px 0 0">Mark projects as Active on the Projects tab and they show up here.</p>`:''}</div>`;
 }
 function workloadCard(){
   const w = workload(), st = statusOf(w.ratio), pct = Math.min(w.ratio,1.5)/1.5*100;
@@ -609,11 +622,13 @@ function vDash(){
     <div class="card tight"><div class="stat">${dur(tracked)}</div><div class="stat-lbl">Time tracked today</div></div>
   </div>
   <div class="grid" style="margin-bottom:16px">${woCard()}</div>
+  <div class="grid g2" style="margin-bottom:16px;align-items:start">${dashProjects()}${dashLinks()}</div>
   <div class="grid g2"><div class="grid">${tasksCard()}</div><div class="grid">${calCard(today)}${workloadCard()}</div></div>`;
 }
 const QUICK = ['Embroidery Portal', 'Logo Library', 'Thread Color Matrix', 'Barrett portal demo'];
 function quickLinks(){
-  return `<div class="quick">${QUICK.map(n=>SITE_LINKS.find(l=>l.name===n)).filter(Boolean).map(l=>`<a href="${l.url}">${esc(l.name)}</a>`).join('')}</div>`;
+  const q = HUB.links.filter(l=>l.quick);
+  return q.length ? `<div class="quick">${q.map(l=>linkA(l,'')).join('')}</div>` : '';
 }
 // Today = just what's on my list today
 function vToday(){
@@ -705,7 +720,7 @@ function vTime(){
   const [a,b,lbl] = rangeDates(); const tr = timeRows();
   const day = UI.fixDay || ymd(new Date()), blocks = blocksOn(day), cats = categories();
   const allCats = [...new Set(cats.concat(blocks.map(x=>x.cat)))];
-  const projRows = IDX.map(p=>{ const all = HUB.timeLog.filter(x=>x.cat===p.folder); if(!all.length) return null;
+  const projRows = allProjects().map(p=>{ const all = HUB.timeLog.filter(x=>x.cat===p.folder); if(!all.length) return null;
       const wk = ymd(startOfWeek(new Date())); return {p, week: all.filter(x=>x.start.slice(0,10)>=wk).reduce((s,x)=>s+minutesOf(x),0), total: all.reduce((s,x)=>s+minutesOf(x),0), last: all.map(x=>x.start).sort().pop()}; }).filter(Boolean);
   return `<h1>My time</h1><p class="sub">Where your time goes: what you track with "Working on", plus meetings from your calendar.</p>
   <div class="grid" style="margin-bottom:16px">${woCard()}</div>
@@ -719,13 +734,13 @@ function vTime(){
     ${blocks.length ? `<table class="t blocks"><tr><th>Start</th><th>End</th><th>Working on</th><th></th></tr>${blocks.map(x=>`<tr data-id="${x.id}">
       <td><input type="time" value="${x.start.slice(11,16)}" data-f="start"></td>
       <td>${x.end ? `<input type="time" value="${x.end.slice(11,16)}" data-f="end">` : '<span class="tag blue">Running</span>'}</td>
-      <td><select data-f="cat">${allCats.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></td>
+      <td><select data-f="cat">${allCats.map(c=>`<option value="${esc(c)}" ${c===x.cat?'selected':''}>${esc(projName(c))}</option>`).join('')}</select></td>
       <td><button class="btn link" data-act="delBlock" title="Remove this time" aria-label="Remove this time">×</button></td></tr>`).join('')}</table>` : `<p class="empty">No time tracked on this day.</p>`}
     <div class="row" style="margin-top:10px"><button class="btn" data-act="addBlock">+ Add time</button>${day===ymd(new Date())?`<button class="btn link small" data-act="fixedOk">Looks right</button>`:''}</div>
     <h3>Calendar that day</h3>${calEvents(day).filter(e=>e.kind==='meeting').map(e=>`<div class="small"><span class="time">${esc(hm(e.s)+' – '+hm(e.e))}</span> ${esc(e.subject)}</div>`).join('') || '<p class="empty">No meetings.</p>'}
   </div>
   <div class="card"><h2>Time on projects</h2>
-    ${projRows.length ? `<table class="t"><tr><th>Project</th><th class="n">This week</th><th class="n">Total</th><th class="n">Last worked</th></tr>${projRows.sort((x,y)=>y.total-x.total).map(r=>`<tr><td>${esc(r.p.folder)}</td><td class="n">${dur(r.week)}</td><td class="n">${dur(r.total)}</td><td class="n">${esc(fmtDay(r.last.slice(0,10)))}</td></tr>`).join('')}</table>` : `<p class="empty">When you track time on a project with "Working on", it shows up here.</p>`}
+    ${projRows.length ? `<table class="t"><tr><th>Project</th><th class="n">This week</th><th class="n">Total</th><th class="n">Last worked</th></tr>${projRows.sort((x,y)=>y.total-x.total).map(r=>`<tr><td>${esc(projName(r.p.folder))}</td><td class="n">${dur(r.week)}</td><td class="n">${dur(r.total)}</td><td class="n">${esc(fmtDay(r.last.slice(0,10)))}</td></tr>`).join('')}</table>` : `<p class="empty">When you track time on a project with "Working on", it shows up here.</p>`}
   </div></div>`;
 }
 function drawTimeChart(){
@@ -736,47 +751,140 @@ function drawTimeChart(){
   const max = Math.max(...rows.map(r=>r.v));
   let g = '';
   rows.forEach((r,i)=>{ const y = i*rowH + 4, w = Math.max(2, (W-LBL-R)*r.v/max), bh = 18;
-    g += `<text x="${LBL-10}" y="${y+bh/2+4}" text-anchor="end">${esc(r.k.length>34 ? r.k.slice(0,33)+'…' : r.k)}</text>`;
+    g += `<text x="${LBL-10}" y="${y+bh/2+4}" text-anchor="end">${esc(projName(r.k).length>34 ? projName(r.k).slice(0,33)+'…' : projName(r.k))}</text>`;
     g += `<path d="M${LBL},${y} L${LBL+w-4},${y} Q${LBL+w},${y} ${LBL+w},${y+4} L${LBL+w},${y+bh-4} Q${LBL+w},${y+bh} ${LBL+w-4},${y+bh} L${LBL},${y+bh} Z" fill="${r.gray?'#c2c2c2':r.cal?'#9aa3c4':'#29304E'}"/>`;
-    g += `<rect class="bar" x="0" y="${y-4}" width="${W}" height="${rowH}" fill="transparent" tabindex="0" data-tip="${esc(r.k)}: ${dur(r.v)}"/>`;
+    g += `<rect class="bar" x="0" y="${y-4}" width="${W}" height="${rowH}" fill="transparent" tabindex="0" data-tip="${esc(projName(r.k))}: ${dur(r.v)}"/>`;
     g += `<text class="val" x="${LBL+w+8}" y="${y+bh/2+4}">${dur(r.v)}</text>`; });
   g += `<line x1="${LBL}" x2="${LBL}" y1="0" y2="${H}" stroke="#c2c2c2"/>`;
   el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Time by category">${g}</svg>`;
 }
 
-/* projects */
-function vProjects(){
-  if(!IDX.length) return `<h1>Projects</h1><p class="empty">Couldn't read your project index.</p>`;
-  const order = {'Active':0,'Waiting':1,'':2,'On hold':3,'Done':4};
-  const list = [...IDX].sort((a,b)=>(order[HUB.projects[a.folder]?.status||'']-order[HUB.projects[b.folder]?.status||'']) || (b.updated||'').localeCompare(a.updated||''));
-  const spent = f => HUB.timeLog.filter(x=>x.cat===f).reduce((s,x)=>s+minutesOf(x),0);
-  return `<h1>Projects</h1><p class="sub">Everything you work on with Claude, from your project index. Set a status and hours left so the workload meter stays honest.</p>
-  <div class="card"><div class="proj" style="padding-top:0"><span class="small muted"><b>Project</b></span><span class="small muted"><b>Status</b></span><span class="small muted"><b>Hours left</b></span><span class="small muted"><b>Time spent</b></span></div>
-  ${list.map(p=>{ const v = HUB.projects[p.folder]||{}; return `<div class="proj" data-folder="${esc(p.folder)}">
-    <div><div class="name"><button class="btn link" data-act="overview">${esc(p.folder)}</button> <span class="tiny muted">· updated ${esc(p.updated)}</span></div><div class="desc" data-act="more" title="Click to read more">${esc(plainStatus(p.status))}</div></div>
-    <select data-f="status"><option value="">Set status</option>${PROJ_STATUSES.map(s=>`<option ${v.status===s?'selected':''}>${s}</option>`).join('')}</select>
-    <input type="number" min="0" step="1" placeholder="${v.status==='Active'||v.status==='Waiting'?'guess '+esc(setting('defaultProjectHours')):'–'}" value="${esc(v.hours??'')}" data-f="hours">
-    <span class="small">${spent(p.folder) ? dur(spent(p.folder)) : '<span class="muted">–</span>'}</span></div>`; }).join('')}</div>`;
+/* projects: from the project index, plus the ones she adds herself (HUB v1.06). "folder" is the fixed key; "name" is only what shows. */
+function projName(k){ return HUB.projects[k]?.name || k; }
+function allProjects(){
+  const own = Object.keys(HUB.projects).filter(k=>HUB.projects[k].own && !IDX.some(p=>p.folder===k)).map(k=>({title:k, folder:k, status:'', updated:'', own:true}));
+  return IDX.concat(own);
 }
+function shownProjects(){ return allProjects().filter(p=>!HUB.projects[p.folder]?.hidden); }
+function statusOpts(cur){ return `<option value="">Set status</option>${PROJ_STATUSES.map(s=>`<option ${cur===s?'selected':''}>${s}</option>`).join('')}`; }
+function dashProjects(){
+  const shown = shownProjects(), by = s => shown.filter(p=>(HUB.projects[p.folder]?.status||'')===s).sort((a,b)=>projName(a.folder).localeCompare(projName(b.folder)));
+  const none = by('').length;
+  const row = p=>{ const v = HUB.projects[p.folder]||{}; return `<div class="dp" data-folder="${esc(p.folder)}">
+    <div><button class="btn link name" data-act="${p.own?'editProj':'overview'}">${esc(projName(p.folder))}</button>${v.notes?`<div class="desc">${esc(v.notes)}</div>`:''}</div>
+    <select data-f="status" aria-label="Status of ${esc(projName(p.folder))}">${statusOpts(v.status)}</select>
+    <button class="btn link small" data-act="editProj" aria-label="Edit ${esc(projName(p.folder))}">Edit</button></div>`; };
+  const sec = s=>{ const l = by(s); return l.length ? `<h3>${s}</h3>${l.map(row).join('')}` : ''; };
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My projects</h2><button class="btn" data-act="addProj">+ Add project</button></div>
+    ${sec('Active')+sec('Waiting') || '<p class="empty">No Active or Waiting projects.</p>'}
+    <p class="small muted" style="margin:12px 0 0">${none?`${none} project${none===1?' has':'s have'} no status yet, so ${none===1?"it isn't":"they aren't"} shown here. `:''}<button class="btn link small" data-tab="projects">All projects →</button></p></div>`;
+}
+function vProjects(){
+  const all = allProjects();
+  const order = {'Active':0,'Waiting':1,'':2,'On hold':3,'Done':4};
+  const srt = l=>l.sort((a,b)=>(order[HUB.projects[a.folder]?.status||'']-order[HUB.projects[b.folder]?.status||'']) || (b.updated||'').localeCompare(a.updated||''));
+  const list = srt(shownProjects()), hid = srt(all.filter(p=>HUB.projects[p.folder]?.hidden));
+  const spent = f => HUB.timeLog.filter(x=>x.cat===f).reduce((s,x)=>s+minutesOf(x),0);
+  const row = p=>{ const v = HUB.projects[p.folder]||{}; return `<div class="proj" data-folder="${esc(p.folder)}">
+    <div><div class="name"><button class="btn link" style="text-align:left" data-act="${p.own?'editProj':'overview'}">${esc(projName(p.folder))}</button> <span class="tiny muted">· ${p.own?'added by me':'updated '+esc(p.updated)}</span></div>
+      ${v.notes?`<div class="small muted">${esc(v.notes)}</div>`:''}${p.status?`<div class="desc" data-act="more" title="Click to read more">${esc(plainStatus(p.status))}</div>`:''}</div>
+    <select data-f="status">${statusOpts(v.status)}</select>
+    <input type="number" min="0" step="1" placeholder="${v.status==='Active'||v.status==='Waiting'?'guess '+esc(setting('defaultProjectHours')):'–'}" value="${esc(v.hours??'')}" data-f="hours">
+    <span class="small">${spent(p.folder) ? dur(spent(p.folder)) : '<span class="muted">–</span>'}</span>
+    <button class="btn link small" data-act="editProj" aria-label="Edit ${esc(projName(p.folder))}">Edit</button></div>`; };
+  return `<div class="row" style="justify-content:space-between"><h1>Projects</h1><button class="btn primary" style="margin-top:20px" data-act="addProj">+ Add project</button></div>
+  <p class="sub">Everything you work on with Claude, plus projects you add. Active and Waiting ones show on your Dashboard.</p>
+  ${IDX.length?'':`<p class="empty">Couldn't read your project index, so only projects you added are listed.</p>`}
+  <div class="card"><div class="proj" style="padding-top:0"><span class="small muted"><b>Project</b></span><span class="small muted"><b>Status</b></span><span class="small muted"><b>Hours left</b></span><span class="small muted"><b>Time spent</b></span><span></span></div>
+  ${list.map(row).join('')}</div>
+  ${hid.length?`<p style="margin:14px 0"><button class="btn" data-act="showHidden">${UI.showHidden?'Close':'Show'} hidden projects (${hid.length})</button></p>${UI.showHidden?`<div class="card">${hid.map(row).join('')}</div>`:''}`:''}`;
+}
+function openDrawer(title, html){ $('#drTitle').textContent = title; $('#drExtra').innerHTML = ''; $('#drBody').innerHTML = html; $('#drawer').classList.add('on'); const f = $('#drBody input'); if(f) f.focus(); }
+function closeDrawer(){ $('#drawer').classList.remove('on'); }
+function openProjForm(key){
+  const v = key ? HUB.projects[key]||{} : {status:'Active'}, own = key && allProjects().find(p=>p.folder===key)?.own;
+  openDrawer(key ? 'Edit project' : 'Add project', `<form class="eform" id="projForm" data-key="${esc(key||'')}">
+    <label>Name<input class="fld" id="pfN" value="${esc(key?projName(key):'')}"></label>
+    <label>Status<select class="fld" id="pfS">${statusOpts(v.status)}</select></label>
+    <label>Note<textarea class="fld" id="pfT" rows="3" placeholder="What's next, or who you're waiting on">${esc(v.notes||'')}</textarea></label>
+    <label>Hours left<input class="fld" id="pfH" type="number" min="0" step="any" value="${esc(v.hours??'')}"></label>
+    ${key?`<label class="ck"><input type="checkbox" id="pfX" ${v.hidden?'checked':''}> Hide this project</label><p class="tiny muted" style="margin:-8px 0 0">Hidden projects don't show on the Dashboard or in "Working on", and don't count in your workload. They stay at the bottom of the Projects tab.</p>`:''}
+    <div class="row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="closeForm">Cancel</button><span class="spacer"></span>${own?`<button class="btn link" type="button" data-act="delProj" data-key="${esc(key)}">Remove project</button>`:''}</div>
+    ${key&&!own?'<p class="tiny muted">Changing the name here only changes how it shows in My Hub. The project folder and logs keep their name.</p>':''}</form>`);
+}
+function saveProjForm(f){
+  const key = f.dataset.key, n = $('#pfN').value.trim(); if(!n){ toast('Add a project name.'); return; }
+  const same = x => x.toLowerCase()===n.toLowerCase();
+  if([...new Set(Object.keys(HUB.projects).concat(FIXED_CATS))].some(k=>k!==key && (same(k) || same(projName(k))))){ toast('You already have something with that name.'); return; }
+  const k = key || n, old = HUB.projects[k]||{}, st = $('#pfS').value;
+  let notes = $('#pfT').value.trim(); if(st!==(old.status||'')) notes = dropGuess(notes);
+  HUB.projects[k] = {...old, name:n===k?'':n, status:st, notes, hours:$('#pfH').value, hidden:!!$('#pfX')?.checked, own:key?!!old.own:true};
+  scheduleSave(); closeDrawer(); render(); toast('Project saved.');
+}
+function dropGuess(t){ return String(t||'').replace(/\s*\(status guessed by Claude[^)]*\)/g,'').trim(); }   // once she sets a status it isn't a guess
+
 /* folder map */
 function vMap(){
   if(!rootDir) return `<h1>Folder map</h1><div class="card"><p>To see your folder map, reconnect and pick the <b>CLAUDE AI</b> folder (the one above CLAUDE).</p><button class="btn primary" data-act="pickAgain">Pick folder</button></div>`;
   if(!MAP) return `<h1>Folder map</h1><p class="empty">Couldn't find "00 FOLDER MAP - start here.md" in your CLAUDE AI folder.</p>`;
   return `<h1>Folder map</h1><p class="sub">Read live from <b>CLAUDE AI\\00 FOLDER MAP - start here.md</b>. ${setting('localPath') ? 'Click a blue path to copy it, then paste it in File Explorer’s address bar.' : ''}</p><div class="card md">${md(MAP, true)}</div>`;
 }
-/* links */
-function vLinks(){
-  const groups = {}; HUB.links.forEach((l,i)=>{ (groups[l.group]=groups[l.group]||[]).push({...l,i}); });
-  return `<h1>Links</h1><p class="sub">Your pages on this site, plus your own links. Your own links are saved in My Hub.xlsx, not on GitHub.</p>
-  <div class="grid g2"><div class="card"><h2>My pages</h2>
-    ${SITE_LINKS.map(l=>`<div class="lgroup"><div class="lk"><div><a class="n" href="${l.url}">${esc(l.name)}</a><div class="tiny muted">${esc(l.note)}</div></div><span class="tiny muted">${esc(l.url)}</span></div>
-      ${l.kids ? `<div class="kids">${l.kids.map(k=>`<div class="lk child"><div><a class="n" href="${k.url}">${esc(k.name)}</a><div class="tiny muted">${esc(k.note)}</div></div><span class="tiny muted">${esc(k.url)}</span></div>`).join('')}</div>` : ''}</div>`).join('')}
-  </div>
-  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My links</h2><button class="btn" data-act="addLink">+ Add link</button></div>
-    ${Object.keys(groups).length ? Object.entries(groups).map(([g,ls])=>`<h3>${esc(g)}</h3>${ls.map(l=>`<div class="lk"><a class="n" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a><span><button class="btn link small" data-act="editLink" data-i="${l.i}">Edit</button> · <button class="btn link small" data-act="delLink" data-i="${l.i}">Remove</button></span></div>`).join('')}`).join('') : '<p class="empty">No links yet.</p>'}
-    <div id="linkForm"></div></div></div>`;
+/* links: all in My Hub.xlsx > Links, all editable (HUB v1.06) */
+function seedPageLinks(){
+  if(HUB.settings.pageLinksAdded==='Yes') return;
+  const abs = u => new URL(u, 'https://nt-rhoback.github.io').href, add = [];
+  const put = (l, under)=>{ const url = abs(l.url); if(!HUB.links.some(x=>x.url===url)) add.push({group:'My pages', name:l.name, url, note:l.note||'', under, quick:QUICK.includes(l.name)}); };
+  SITE_LINKS.forEach(l=>{ put(l,''); (l.kids||[]).forEach(k=>put(k,l.name)); });
+  HUB.links = add.concat(HUB.links); HUB.settings.pageLinksAdded = 'Yes'; scheduleSave();
 }
-
+function linkA(l, cls='n'){ const here = l.url.startsWith('https://nt-rhoback.github.io/'); return `<a class="${cls}" href="${/^https?:\/\//i.test(l.url)?esc(l.url):'#'}"${here?'':' target="_blank" rel="noopener"'}>${esc(l.name)}</a>`; }
+// [{group, items:[{l,i,kids:[{l,i}]}]}] in saved order
+function linkTree(){
+  const g = new Map();
+  HUB.links.forEach((l,i)=>{ if(!g.has(l.group)) g.set(l.group, []); g.get(l.group).push({l,i,kids:[]}); });
+  return [...g].map(([group,all])=>{ const isKid = x => x.l.under && all.some(y=>y!==x && !y.l.under && y.l.name===x.l.under);
+    const items = all.filter(x=>!isKid(x)); all.filter(isKid).forEach(x=>items.find(y=>!y.l.under && y.l.name===x.l.under).kids.push(x)); return {group, items}; });
+}
+function siblings(i){ for(const g of linkTree()) for(const list of [g.items, ...g.items.map(x=>x.kids)]) if(list.some(x=>x.i===i)) return list; return []; }
+function linkRow(x, list, full, kid){ const n = list.indexOf(x), nm = esc(x.l.name);
+  return `<div class="lk${kid?' child':''}"><div>${linkA(x.l)}${full&&x.l.note?`<div class="tiny muted">${esc(x.l.note)}</div>`:''}</div><span class="acts">${full&&list.length>1?`<button class="btn link small" data-act="upLink" data-i="${x.i}" ${n?'':'style="visibility:hidden"'} aria-label="Move ${nm} up" title="Move up">↑</button> &nbsp;<button class="btn link small" data-act="downLink" data-i="${x.i}" ${n<list.length-1?'':'style="visibility:hidden"'} aria-label="Move ${nm} down" title="Move down">↓</button> &nbsp;`:''}<button class="btn link small" data-act="editLink" data-i="${x.i}" aria-label="Edit ${nm}">Edit</button></span></div>`; }
+function linkGroup(g, full){ return g.items.map(x=>`<div class="lgroup">${linkRow(x,g.items,full)}${x.kids.length?`<div class="kids">${x.kids.map(k=>linkRow(k,x.kids,full,true)).join('')}</div>`:''}</div>`).join(''); }
+function dashLinks(){
+  return `<div class="card dash-links"><div class="row" style="justify-content:space-between"><h2 style="margin:0">My links</h2><button class="btn" data-act="addLink">+ Add link</button></div>
+    ${linkTree().map(g=>`<h3>${esc(g.group)}</h3>${linkGroup(g,false)}`).join('') || '<p class="empty">No links yet.</p>'}
+    <p class="small" style="margin:12px 0 0"><button class="btn link small" data-tab="links">Change the order →</button></p></div>`;
+}
+function vLinks(){
+  return `<div class="row" style="justify-content:space-between"><h1>Links</h1><button class="btn primary" style="margin-top:20px" data-act="addLink">+ Add link</button></div>
+  <p class="sub">All your links. They're saved in My Hub.xlsx, not on GitHub. Use the arrows to change the order.</p>
+  <div class="grid g2" style="align-items:start">${linkTree().map(g=>`<div class="card"><h2>${esc(g.group)}</h2>${linkGroup(g,true)}</div>`).join('') || '<p class="empty">No links yet.</p>'}</div>`;
+}
+function openLinkForm(i){
+  const l = i==null ? {group:'', name:'', url:'https://', note:'', under:''} : HUB.links[i], groups = [...new Set(HUB.links.map(x=>x.group))];
+  const parents = HUB.links.filter(x=>x!==l && !x.under), hasKids = i!=null && HUB.links.some(x=>x.group===l.group && x.under===l.name);
+  editingLink = i==null ? null : l;
+  openDrawer(i==null ? 'Add link' : 'Edit link', `<form class="eform" id="linkForm">
+    <label>Name<input class="fld" id="lfN" value="${esc(l.name)}"></label>
+    <label>Link<input class="fld" id="lfU" value="${esc(l.url)}"></label>
+    <label>Group<input class="fld" id="lfG" list="lfGs" value="${esc(l.group)}" placeholder="Pick one or type a new one"><datalist id="lfGs">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
+    <label>Note (optional)<input class="fld" id="lfT" value="${esc(l.note||'')}"></label>
+    ${hasKids?'':`<label>Nest under (optional)<select class="fld" id="lfP"><option value="">Not nested</option>${parents.map(x=>`<option value="${HUB.links.indexOf(x)}" ${l.under===x.name&&l.group===x.group?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`}
+    <label class="ck"><input type="checkbox" id="lfQ" ${l.quick?'checked':''}> Also show at the very top of the Dashboard</label>
+    <div class="row"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" data-act="closeForm">Cancel</button><span class="spacer"></span>${i==null?'':'<button class="btn link" type="button" data-act="delLink">Remove link</button>'}</div></form>`);
+}
+let editingLink = null;
+function saveLinkForm(){
+  const n = $('#lfN').value.trim(); let u = $('#lfU').value.trim();
+  if(u && !/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://'+u;
+  let ok = false; try{ ok = /^https?:$/.test(new URL(u).protocol); }catch(e){}
+  if(!n || !ok){ toast('Add a name and a web link, like https://rhoback.com'); return; }
+  const p = $('#lfP') && $('#lfP').value!=='' ? HUB.links[+$('#lfP').value] : null;
+  const l = {name:n, url:u, group:p ? p.group : ($('#lfG').value.trim()||'My links'), note:$('#lfT').value.trim(), under:p ? p.name : '', quick:$('#lfQ').checked};
+  if(HUB.links.some(x=>x!==editingLink && x.group===l.group && x.name.toLowerCase()===n.toLowerCase())){ toast('That group already has a link with that name.'); return; }
+  if(editingLink){ const o = editingLink; if(!o.under) HUB.links.forEach(x=>{ if(x!==o && x.group===o.group && x.under===o.name){ x.group = l.group; x.under = l.name; } }); Object.assign(o, l); }
+  else HUB.links.push(l);
+  scheduleSave(); closeDrawer(); render(); toast('Link saved.');
+}
 
 /* ---------- Turnaround (live NetSuite portal, from live-portal.json; HUB v1.03) ---------- */
 // Business hours = weekday hours (weekends don't count), same as the 11/10 baseline with Will.
@@ -966,16 +1074,18 @@ document.addEventListener('click', async e=>{
   if(a==='overview' && pr) openOverview(pr.dataset.folder);
   if(a==='more') t.classList.toggle('open');
   if(a==='pickAgain') connect();
-  if(a==='addLink' || a==='editLink'){ const l = a==='editLink' ? HUB.links[+t.dataset.i] : {group:'My links', name:'', url:''};
-    $('#linkForm').innerHTML = `<div class="grid" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
-      <input class="fld" id="lfN" placeholder="Name" value="${esc(l.name)}"><input class="fld" id="lfU" placeholder="https://..." value="${esc(l.url)}"><input class="fld" id="lfG" placeholder="Group" value="${esc(l.group)}">
-      <div class="row"><button class="btn primary" data-act="saveLink" data-i="${a==='editLink'?t.dataset.i:''}">Save link</button><button class="btn" data-act="cancelLink">Cancel</button></div></div>`; }
-  if(a==='cancelLink') $('#linkForm').innerHTML='';
-  if(a==='saveLink'){ const n=$('#lfN').value.trim(), u=$('#lfU').value.trim(), g=$('#lfG').value.trim()||'My links';
-    if(!n || !/^https?:\/\//.test(u)){ toast('Add a name and a link that starts with https://'); return; }
-    const l = {group:g, name:n, url:u}; if(t.dataset.i!=='') HUB.links[+t.dataset.i]=l; else HUB.links.push(l); scheduleSave(); render(); }
-  if(a==='delLink'){ const i=+t.dataset.i, l=HUB.links[i]; HUB.links.splice(i,1); scheduleSave(); render(); showUndo('Link removed.', ()=>{ HUB.links.splice(i,0,l); scheduleSave(); render(); }); }
+  if(a==='addLink') openLinkForm(null);
+  if(a==='editLink') openLinkForm(+t.dataset.i);
+  if(a==='upLink' || a==='downLink'){ const i=+t.dataset.i, sib=siblings(i), n=sib.findIndex(x=>x.i===i), o=sib[n+(a==='upLink'?-1:1)];
+    if(o){ [HUB.links[i], HUB.links[o.i]] = [HUB.links[o.i], HUB.links[i]]; scheduleSave(); render(); $(`[data-act="${a}"][data-i="${o.i}"]`)?.focus(); } }
+  if(a==='delLink' && editingLink){ const l=editingLink, i=HUB.links.indexOf(l); HUB.links.splice(i,1); scheduleSave(); closeDrawer(); render(); showUndo('Link removed.', ()=>{ HUB.links.splice(i,0,l); scheduleSave(); render(); }); }
+  if(a==='addProj') openProjForm('');
+  if(a==='editProj' && pr) openProjForm(pr.dataset.folder);
+  if(a==='showHidden'){ UI.showHidden=!UI.showHidden; render(); }
+  if(a==='closeForm') closeDrawer();
+  if(a==='delProj'){ const k=t.dataset.key, v=HUB.projects[k]; delete HUB.projects[k]; scheduleSave(); closeDrawer(); render(); showUndo('Project removed.', ()=>{ HUB.projects[k]=v; scheduleSave(); render(); }); }
 });
+document.addEventListener('submit', e=>{ e.preventDefault(); if(e.target.id==='projForm') saveProjForm(e.target); if(e.target.id==='linkForm') saveLinkForm(); });
 function showUndo(msg, fn){
   const t = $('#toast'); t.innerHTML = esc(msg)+' <button class="btn link" style="color:#c4cbe3;margin-left:8px">Undo</button>'; t.style.display='block';
   t.querySelector('button').onclick = ()=>{ fn(); t.style.display='none'; };
@@ -992,7 +1102,8 @@ document.addEventListener('change', e=>{
     scheduleSave(); render(); return; }
   const pr = t.closest('[data-folder]');
   if(pr && t.dataset.f){ const p = HUB.projects[pr.dataset.folder] = HUB.projects[pr.dataset.folder]||{status:'',hours:'',notes:''};
-    p[t.dataset.f] = t.value; scheduleSave(); render(); }
+    p[t.dataset.f] = t.value; if(t.dataset.f==='status') p.notes = dropGuess(p.notes); scheduleSave(); render();
+    if(t.dataset.f==='status' && UI.tab==='dash' && t.value!=='Active' && t.value!=='Waiting') toast('Moved off the Dashboard. It\u2019s still on the Projects tab.', 4000); }
 });
 document.addEventListener('pointermove', e=>{
   const tip = $('#tip'), t = e.target.closest && e.target.closest('[data-tip]');
